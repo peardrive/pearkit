@@ -61,3 +61,6 @@ export * from './MediaTile/MediaTile';
 // Forms & overlays
 export * from './TextField/TextField';
 export * from './Dialog/Dialog';
+
+// In-app tools
+export * from './DebugNotes/DebugNotesButton';
