@@ -213,7 +213,11 @@ describe('compatibility from THE family table', () => {
     ['WAN 2.2 LoRA on the WAN 2.2 engine', { family: 'wan22' }, { engine: 'wan22' }, 'ok'],
     ['WAN 2.1 LoRA on the WAN 2.2 engine: loads, drifts', { family: 'wan21' }, { engine: 'wan22' }, 'warn'],
     ['generic WAN LoRA (version unknown) on either WAN engine', { family: 'wan' }, { engine: 'wan21' }, 'ok'],
-    ['WAN 2.2 5B LoRA on the A14B engine (the unrelated-LoRA failure)', { family: 'wan225b' }, { engine: 'wan22' }, 'warn'],
+    ['WAN 2.2 5B LoRA on the A14B engine (the unrelated-LoRA failure): does not load', { family: 'wan225b' }, { engine: 'wan22' }, 'bad'],
+    ['WAN 2.2 LoRA on the 2.1 backend ("pure chaos"): refused, not drift', { family: 'wan22' }, { engine: 'wan21' }, 'bad'],
+    ['Hunyuan LoRA on the LTX engine: different architecture', { family: 'hunyuan' }, { engine: 'ltx23' }, 'bad'],
+    ['a user free label the patterns can place ("Krea2" → Flux) in a video graph', { family: 'Krea2' }, { engine: 'wan22', modality: 'video' }, 'bad'],
+    ['the same free label on a Flux checkpoint', { family: 'Krea2' }, { family: 'flux' }, 'ok'],
     ['MiniMax LoRA on the MiniMax engine (the incident: used to read as incompatible)', { family: 'minimaxh3' }, { engine: 'minimaxh3' }, 'ok'],
     ['MiniMax LoRA on the WAN engine', { family: 'minimaxh3' }, { engine: 'wan22' }, 'bad'],
     ['MiniMax LoRA on a WAN model', { family: 'minimaxh3' }, { family: 'wan22' }, 'bad'],
@@ -284,9 +288,11 @@ describe('compatibility from THE family table', () => {
     expect(t.labelOf('unknownthing')).toBe('unknownthing');
     expect(t.tagOf('wan21')).toBe('family/wan/wan21');
     expect(t.tagOf('flux')).toBe('family/flux');
-    expect(t.forEngine('wan22')).toEqual({ ok: ['wan22', 'wan'], warn: ['wan225b', 'wan21'] });
+    expect(t.tagOf('ltx')).toBe('family/ltx');
+    expect(t.forEngine('wan22')).toEqual({ ok: ['wan22', 'wan'], warn: ['wan21'] });
+    expect(t.forEngine('wan21')).toEqual({ ok: ['wan21', 'wan'], warn: [] });
     expect(t.forEngine('minimaxh3')).toEqual({ ok: ['minimaxh3'], warn: [] });
-    expect(t.forEngine('ltx23')).toEqual({ ok: ['ltx'], warn: ['hunyuan', 'cogvideo', 'mochi'] });
+    expect(t.forEngine('ltx23')).toEqual({ ok: ['ltx'], warn: [] });
     expect(modeOf('Wan Video 2.2 I2V-A14B')).toBe('i2v');
     expect(modeOf('wan2.2_t2v_lightx2v')).toBe('t2v');
     expect(modeOf('nothing')).toBeNull();

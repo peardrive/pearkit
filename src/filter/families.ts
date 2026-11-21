@@ -23,16 +23,21 @@ export const FAMILIES: FamilyDef[] = [
   // ---- video ----
   {
     family: 'wan225b', label: 'WAN 2.2 5B', group: 'wan', modality: 'video', version: '2.2-5b',
-    // the TI2V-5B is its own transformer: a 5B LoRA on the A14B engine is the "unrelated LoRA" failure (explore.ts excluded it by hand)
+    // the TI2V-5B is its own transformer: its LoRAs do not fit the A14B stacks and theirs do not fit it (shape mismatch, not drift)
+    rejects: ['wan22', 'wan21', 'wan'],
     match: [both(WAN, String.raw`(?:^|[^0-9a-z])5b(?:[^0-9a-z]|$)`)],
   },
   {
     family: 'wan22', label: 'WAN 2.2', group: 'wan', modality: 'video', version: '2.2', slots: ['high', 'low'],
+    // a 2.1 LoRA on the 2.2 high/low stack loads and drifts (the group's warn); a 5B LoRA does not load at all
+    rejects: ['wan225b'],
     aliases: ['wan2.2', 'wan 2.2', 'wan22-i2v', 'wan22-t2v', 'wan video 2.2'],
     match: [both(WAN, String.raw`2[._]2`)],
   },
   {
     family: 'wan21', label: 'WAN 2.1', group: 'wan', modality: 'video', version: '2.1',
+    // the 2.1 backends (VACE / ATI) choke on 2.2 high/low LoRAs ("pure chaos", compose.js) and on 5B LoRAs — not a drift, a refusal
+    rejects: ['wan22', 'wan225b'],
     aliases: ['wan2.1', 'wan 2.1', 'wan21-t2v', 'wan video 2.1'],
     match: [both(WAN, String.raw`2[._]1`)],
   },
@@ -43,12 +48,12 @@ export const FAMILIES: FamilyDef[] = [
     // the owner's label "MiniMaxH3", the MiniMax/ folder, "MH3", or "H3" as its own token ("H3_Motion_Booster") — never "h3" inside a longer word
     match: [String.raw`minimax|${tok('mh3')}|${tok('h3')}`],
   },
-  { family: 'hunyuan', label: 'Hunyuan', group: 'video-other', modality: 'video', aliases: ['hyv'], match: [String.raw`hunyuan|${tok('hyv')}`] },
-  { family: 'cogvideo', label: 'CogVideo', group: 'video-other', modality: 'video', aliases: ['cog'], match: ['cogvideo'] },
-  { family: 'ltx', label: 'LTX', group: 'video-other', modality: 'video', aliases: ['ltxv', 'ltx 2.3', 'ltx23'], match: [String.raw`${tok('ltx')}|ltxv`] },
-  { family: 'mochi', label: 'Mochi', group: 'video-other', modality: 'video', match: [tok('mochi')] },
+  { family: 'hunyuan', label: 'Hunyuan', group: 'hunyuan', modality: 'video', aliases: ['hyv'], match: [String.raw`hunyuan|${tok('hyv')}`] },
+  { family: 'cogvideo', label: 'CogVideo', group: 'cogvideo', modality: 'video', aliases: ['cog'], match: ['cogvideo'] },
+  { family: 'ltx', label: 'LTX', group: 'ltx', modality: 'video', aliases: ['ltxv', 'ltx 2.3', 'ltx23'], match: [String.raw`${tok('ltx')}|ltxv`] },
+  { family: 'mochi', label: 'Mochi', group: 'mochi', modality: 'video', match: [tok('mochi')] },
   // ---- image ----
-  { family: 'flux', label: 'Flux', group: 'flux', modality: 'image', aliases: ['flux / krea', 'flux.1 d', 'flux.1 s', 'krea'], match: [tok('flux')] },
+  { family: 'flux', label: 'Flux', group: 'flux', modality: 'image', aliases: ['flux / krea', 'flux.1 d', 'flux.1 s', 'krea'], match: [tok('flux'), 'krea'] },
   { family: 'qwen', label: 'Qwen', group: 'qwen', modality: 'image', match: ['qwen'] },
   { family: 'animagine', label: 'Animagine', group: 'sdxl', modality: 'image', match: ['animagine'] },
   // word boundary: must NOT match "animation" / "anime"
@@ -71,9 +76,6 @@ export const FAMILIES: FamilyDef[] = [
     ],
   },
 ];
-
-/** Groups whose members are video models (the miner's VIDEO_GROUPS). */
-export const VIDEO_GROUPS = new Set(['wan', 'video-other', 'minimax']);
 
 /** The i2v / t2v / v2v / t2i mode of a LoRA or a graph, read from any text (the miner's modality regexes, same order). */
 export type GenMode = 'i2v' | 'v2v' | 't2v' | 't2i';

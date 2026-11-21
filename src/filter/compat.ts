@@ -22,6 +22,8 @@ export interface FamilyDef {
   version?: string;
   /** Other spellings seen in metadata, lowercased on lookup ('wan video 2.2', 'pony-v6'). The label is always an alias. */
   aliases?: string[];
+  /** Group-mates whose LoRAs this family's model / engine still cannot load (a shape mismatch, not a drift): 'bad', never 'warn'. */
+  rejects?: string[];
   /** Patterns (regex SOURCE strings, or RegExps) that identify the family when metadata is missing; tested case-insensitively. */
   match?: Array<string | RegExp>;
 }
@@ -84,8 +86,10 @@ export function createCompat(families: FamilyDef[]): CompatTable {
   const modeCheck = (have: string | null | undefined, want: string | null | undefined, slot: Compat): Compat =>
     have && want && lc(have) !== lc(want) ? 'warn' : slot;
   const compat = (subject: CompatSubject, ctx: CompatContext): Compat => {
-    const sub = subject.family ? get(subject.family) : undefined;
-    const tgt = ctx.family ? get(ctx.family) : undefined;
+    // a subject family may be a free label from a user ('Krea2'): the table's patterns get a say before it counts as unknown
+    const sub = subject.family ? (get(subject.family) ?? familyOf(subject.family)) : undefined;
+    const tgt = ctx.family ? (get(ctx.family) ?? familyOf(ctx.family)) : undefined;
+    const rejects = (t: FamilyDef | undefined, s: FamilyDef | undefined) => !!(t && s && (t.rejects ?? []).map(lc).includes(lc(s.family)));
     const subGroup = sub?.group ?? lc(subject.group) ?? '';
     // modality is decisive: an image LoRA in a video graph is never fine
     const subMod = subject.modality ?? sub?.modality ?? 'any';
@@ -96,14 +100,16 @@ export function createCompat(families: FamilyDef[]): CompatTable {
     // the target: a family, or an engine
     if (tgt) {
       if (sub && sub.family === tgt.family) return fine();
+      if (rejects(tgt, sub)) return 'bad'; // a group-mate the target still cannot load (5B on A14B, 2.2 on the 2.1 backend)
       if (subGroup && subGroup === tgt.group) return 'warn'; // WAN 2.1 LoRA on a 2.2 model: loads, drifts
       return 'bad';
     }
     if (ctx.engine) {
       const eng = lc(ctx.engine);
-      if ((sub?.engines ?? []).map(lc).includes(eng)) return fine();
-      const groupMates = families.filter((f) => f.group === subGroup);
-      if (groupMates.some((f) => (f.engines ?? []).map(lc).includes(eng))) return 'warn';
+      const onEngine = families.filter((f) => (f.engines ?? []).map(lc).includes(eng));
+      if (sub && onEngine.includes(sub)) return fine();
+      if (onEngine.some((f) => rejects(f, sub))) return 'bad';
+      if (onEngine.some((f) => f.group === subGroup)) return 'warn';
       return 'bad';
     }
     return sub ? 'ok' : 'warn';
@@ -122,7 +128,7 @@ export function createCompat(families: FamilyDef[]): CompatTable {
       const eng = lc(engine);
       const ok = families.filter((f) => (f.engines ?? []).map(lc).includes(eng));
       const groups = new Set(ok.map((f) => f.group));
-      const warn = families.filter((f) => !ok.includes(f) && groups.has(f.group));
+      const warn = families.filter((f) => !ok.includes(f) && groups.has(f.group) && !ok.some((o) => (o.rejects ?? []).includes(f.family)));
       return { ok: ok.map((f) => f.family), warn: warn.map((f) => f.family) };
     },
   };
