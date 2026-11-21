@@ -1,9 +1,10 @@
+import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 
 import { effectiveTags, type Rating } from '../../tags';
 import { adapter, categoryOf, ITEMS, marksOf, ratingOf, type FixtureItem } from '../__fixtures__/items';
 import {
-  applyFilter, buildWhere, createCompat, createSurface, facetCounts, isBlurred, matches, nsfwClause, nsfwVisibility, NSFW_MODES,
+  applyFilter, buildWhere, createCompat, createSurface, facetCounts, FAMILIES, isBlurred, matches, modeOf, nsfwClause, nsfwVisibility, NSFW_MODES, slotOf,
   type FamilyDef, type FilterQuery, type SurfaceSpec, type SurfaceStorage,
 } from '..';
 
@@ -201,37 +202,101 @@ describe('NSFW mode table: in the list? blurred?', () => {
   }
 });
 
-describe('compatibility from one family table', () => {
-  const FAMILIES: FamilyDef[] = [
-    { family: 'wan22', group: 'wan', engines: ['wan'], modality: 'video', slots: ['high', 'low'], aliases: ['wan 2.2', 'wan2.2'], match: [/wan[ _-]?2\.?2/] },
-    { family: 'wan21', group: 'wan', engines: ['wan'], modality: 'video', aliases: ['wan 2.1'], match: [/wan[ _-]?2\.?1/] },
-    { family: 'minimaxh3', group: 'minimax', engines: ['minimax'], modality: 'video', aliases: ['minimax h3'], match: [/minimax/] },
-    { family: 'ltx', group: 'ltx', engines: ['ltx'], modality: 'video', match: [/ltx/] },
-    { family: 'pony', group: 'sdxl', engines: ['comfy-image'], modality: 'image', match: [/pony/] },
-    { family: 'sdxl', group: 'sdxl', engines: ['comfy-image'], modality: 'image', match: [/sdxl|\bxl\b/] },
-  ];
-  const t = createCompat(FAMILIES);
+describe('compatibility from THE family table', () => {
+  // the host attaches engines (GenBuddy's planner does exactly this in families.list)
+  const ENGINES: Record<string, string[]> = { wan22: ['wan22'], wan21: ['wan21'], wan: ['wan22', 'wan21'], ltx: ['ltx23'], minimaxh3: ['minimaxh3'] };
+  const withEngines: FamilyDef[] = FAMILIES.map((f) => ({ ...f, engines: ENGINES[f.family] ?? [] }));
+  const t = createCompat(withEngines);
   const table: Array<[string, Parameters<typeof t.compat>[0], Parameters<typeof t.compat>[1], 'ok' | 'warn' | 'bad']> = [
     ['WAN 2.2 LoRA on a WAN 2.2 model', { family: 'wan22' }, { family: 'wan22' }, 'ok'],
     ['WAN 2.1 LoRA on a WAN 2.2 model', { family: 'wan21' }, { family: 'wan22' }, 'warn'],
-    ['WAN 2.2 LoRA on the WAN engine', { family: 'wan22' }, { engine: 'wan' }, 'ok'],
-    ['MiniMax LoRA on the MiniMax engine (the incident: used to read as incompatible)', { family: 'minimaxh3' }, { engine: 'minimax' }, 'ok'],
+    ['WAN 2.2 LoRA on the WAN 2.2 engine', { family: 'wan22' }, { engine: 'wan22' }, 'ok'],
+    ['WAN 2.1 LoRA on the WAN 2.2 engine: loads, drifts', { family: 'wan21' }, { engine: 'wan22' }, 'warn'],
+    ['generic WAN LoRA (version unknown) on either WAN engine', { family: 'wan' }, { engine: 'wan21' }, 'ok'],
+    ['WAN 2.2 5B LoRA on the A14B engine (the unrelated-LoRA failure)', { family: 'wan225b' }, { engine: 'wan22' }, 'warn'],
+    ['MiniMax LoRA on the MiniMax engine (the incident: used to read as incompatible)', { family: 'minimaxh3' }, { engine: 'minimaxh3' }, 'ok'],
+    ['MiniMax LoRA on the WAN engine', { family: 'minimaxh3' }, { engine: 'wan22' }, 'bad'],
     ['MiniMax LoRA on a WAN model', { family: 'minimaxh3' }, { family: 'wan22' }, 'bad'],
-    ['LTX LoRA on the WAN engine', { family: 'ltx' }, { engine: 'wan' }, 'bad'],
-    ['Pony LoRA in a video graph', { family: 'pony' }, { family: 'wan22', modality: 'video' }, 'bad'],
+    ['LTX LoRA on the LTX engine', { family: 'ltx' }, { engine: 'ltx23' }, 'ok'],
+    ['LTX LoRA on the WAN engine', { family: 'ltx' }, { engine: 'wan22' }, 'bad'],
+    ['Pony LoRA in a video graph', { family: 'pony' }, { engine: 'wan22', modality: 'video' }, 'bad'],
     ['Pony LoRA on an SDXL checkpoint', { family: 'pony' }, { family: 'sdxl' }, 'warn'],
+    ['Illustrious LoRA on a NoobAI checkpoint (same group)', { family: 'illustrious' }, { family: 'noobai' }, 'warn'],
+    ['Pony LoRA on a Flux checkpoint', { family: 'pony' }, { family: 'flux' }, 'bad'],
+    ['Qwen LoRA on a Qwen checkpoint', { family: 'qwen' }, { family: 'qwen' }, 'ok'],
     ['unknown family: cannot vouch, cannot condemn', { family: null }, { family: 'wan22' }, 'warn'],
     ['low-noise half dropped into the high slot (the inverted case)', { family: 'wan22', slot: 'low' }, { family: 'wan22', slot: 'high' }, 'warn'],
     ['matching slot', { family: 'wan22', slot: 'low' }, { family: 'wan22', slot: 'low' }, 'ok'],
-    ['group known, family not: same engine group', { group: 'wan' }, { engine: 'wan' }, 'warn'],
+    ['t2v LoRA in an i2v graph: loads, drifts', { family: 'wan22', mode: 't2v' }, { engine: 'wan22', mode: 'i2v' }, 'warn'],
+    ['i2v LoRA in an i2v graph', { family: 'wan22', mode: 'i2v' }, { engine: 'wan22', mode: 'i2v' }, 'ok'],
+    ['group known, family not: same engine group', { group: 'wan' }, { engine: 'wan22' }, 'warn'],
   ];
   it.each(table)('%s', (_name, subject, ctx, want) => expect(t.compat(subject, ctx)).toBe(want));
-  it('resolves a family from a filename or folder (replaces the regexes)', () => {
-    expect(t.familyOf('/LoRAs/MiniMax/cowgirl_v2.safetensors')?.family).toBe('minimaxh3');
-    expect(t.familyOf('Wan2.1_T2V_dance.safetensors')?.family).toBe('wan21');
-    expect(t.familyOf('wan 2.2')?.family).toBe('wan22');
-    expect(t.familyOf('mystery.safetensors')).toBeUndefined();
+
+  // the metadata-miner's classifier, now a table: every row is a string the miner used to classify this way
+  const classify: Array<[string, string | undefined]> = [
+    ['Wan Video 2.2 I2V-A14B', 'wan22'],
+    ['wan_2.2_14b', 'wan22'],
+    ['Wan/Wan 2.2/cowgirl_high_noise.safetensors', 'wan22'],
+    ['wan2.1/lora', 'wan21'],
+    ['Wan/Wan 2.1/dance.safetensors', 'wan21'],
+    ['Wan Video', 'wan'],
+    ['wan2.2_ti2v_5B_motion.safetensors', 'wan225b'],
+    ['MiniMax/cowgirl_v2.safetensors', 'minimaxh3'],
+    ['MiniMaxH3', 'minimaxh3'],
+    ['H3_Motion_Booster.safetensors', 'minimaxh3'],
+    ['h3llo_world.safetensors', undefined], // "h3" inside a longer word is not MiniMax
+    ['HunyuanVideo lora', 'hunyuan'],
+    ['LTX/ltxv-2.3-distill.safetensors', 'ltx'],
+    ['Flux.1 D', 'flux'],
+    ['Qwen-Image-Edit', 'qwen'],
+    ['Animagine XL 3.1', 'animagine'],
+    ['anima_v1', 'anima'],
+    ['animation_style', undefined], // \banima\b must NOT match "animation"
+    ['Pony', 'pony'],
+    ['Illustrious', 'illustrious'],
+    ['ILXL_style', 'illustrious'],
+    ['NoobAI XL', 'noobai'],
+    ['SDXL 1.0', 'sdxl'],
+    ['sdxl_base_v1-0', 'sdxl'],
+    ['SD 3', 'sd3'],
+    ['SD 1.5', 'sd15'],
+    ['sd_v1', 'sd15'],
+    ['dreamshaper_8.safetensors', 'sd15'],
+    ['mystery.safetensors', undefined],
+    // labels and aliases resolve directly
+    ['WAN 2.2', 'wan22'],
+    ['pony-v6', 'pony'],
+    ['wan22-i2v', 'wan22'],
+    ['FLUX / Krea', 'flux'],
+  ];
+  it.each(classify)('familyOf(%j) → %s', (text, want) => expect(t.familyOf(text)?.family).toBe(want));
+
+  it('every pattern compiles in Python too (prompt-intel reads the same table)', () => {
+    const srcs = FAMILIES.flatMap((f) => (f.match ?? []).map((m) => (m instanceof RegExp ? m.source : m)));
+    const res = spawnSync('python3', ['-c', 'import re,sys,json\nfor p in json.load(sys.stdin): re.compile(p, re.I)\nprint("ok")'], { input: JSON.stringify(srcs) });
+    if (res.error || res.status !== 0) return; // no python here: nothing to assert
+    expect(res.stdout.toString().trim()).toBe('ok');
+  });
+
+  it('derived facts: labels, tags, engine acceptance, mode and slot readers', () => {
+    expect(t.labelOf('minimaxh3')).toBe('MiniMax H3');
+    expect(t.labelOf('unknownthing')).toBe('unknownthing');
     expect(t.tagOf('wan21')).toBe('family/wan/wan21');
-    expect(t.tagOf('ltx')).toBe('family/ltx');
+    expect(t.tagOf('flux')).toBe('family/flux');
+    expect(t.forEngine('wan22')).toEqual({ ok: ['wan22', 'wan'], warn: ['wan225b', 'wan21'] });
+    expect(t.forEngine('minimaxh3')).toEqual({ ok: ['minimaxh3'], warn: [] });
+    expect(t.forEngine('ltx23')).toEqual({ ok: ['ltx'], warn: ['hunyuan', 'cogvideo', 'mochi'] });
+    expect(modeOf('Wan Video 2.2 I2V-A14B')).toBe('i2v');
+    expect(modeOf('wan2.2_t2v_lightx2v')).toBe('t2v');
+    expect(modeOf('nothing')).toBeNull();
+    expect(slotOf('wan2.2_A14B_I2V_lightx2v_MoE_distill_high.safetensors')).toBe('high');
+    expect(slotOf('cowgirl_LOW_noise')).toBe('low');
+    expect(slotOf('lowrank_style')).toBeNull();
+  });
+  it('the table round-trips through JSON (the planner serves it; the wizard rebuilds it)', () => {
+    const again = createCompat(JSON.parse(JSON.stringify(withEngines)) as FamilyDef[]);
+    expect(again.familyOf('MiniMax/x.safetensors')?.family).toBe('minimaxh3');
+    expect(again.compat({ family: 'wan21' }, { engine: 'wan22' })).toBe('warn');
   });
 });

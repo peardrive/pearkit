@@ -47,7 +47,7 @@ Fields come from an **adapter**, registered once per item type: `{ key(item), ge
 
 **NSFW is a facet.** `hide` removes `questionable` and `explicit`; `blur` keeps them and `isBlurred()` says which tiles blur; `show` does nothing. `sensitive` is never gated. An unrated item passes every mode.
 
-**Compatibility is a derived field** from one family table: `createCompat(families).compat(subject, ctx)` → `ok | warn | bad`. Same family ok, same group warn (a WAN 2.1 LoRA on a 2.2 model), different group bad, modality mismatch bad, unknown warn, wrong slot warn. `familyOf(nameOrPath)` replaces the folder and filename regexes.
+**Compatibility is a derived field** from THE family table, `FAMILIES` in `filter/families.ts` (family, label, group, modality, version, slots, aliases, match patterns). A host attaches the one thing only it knows, which engines run each family, and serves the result (GenBuddy: the planner's `families.list`). `createCompat(families)` then answers everything: `compat(subject, ctx)` → `ok | warn | bad` (same family ok, same group warn: a WAN 2.1 LoRA on a 2.2 model loads and drifts; different group bad; modality mismatch bad; unknown warn; wrong slot or wrong i2v/t2v mode warn), `familyOf(nameOrPath)` (labels, aliases, then the patterns in table order; replaces every folder and filename regex), `labelOf`, `tagOf`, `forEngine(engine)` → the ok and warn family lists. The patterns are regex source strings in the subset JavaScript and Python share, so prompt-intel compiles the same table with `re`. `modeOf(text)` and `slotOf(text)` read a LoRA's i2v/t2v mode and WAN 2.2 high/low slot from any text, one rule each.
 
 **A surface in code.**
 

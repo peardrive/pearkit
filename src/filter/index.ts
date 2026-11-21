@@ -8,5 +8,6 @@ export * from './types';
 export * from './evaluate';
 export * from './nsfw';
 export * from './compat';
+export * from './families';
 export * from './facets';
 export * from './surface';
