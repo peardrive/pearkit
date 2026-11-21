@@ -37,6 +37,8 @@ export interface Surface<T> {
   setOption(facetKey: string, option: string, on: boolean): void;
   setUntagged(facetKey: string, on: boolean): void;
   setToggle(facetKey: string, on: boolean): void;
+  /** Replace one facet's whole state (a host's per-open defaults, e.g. "this stage's tag on, untagged off"). */
+  setFacet(facetKey: string, state: FacetState): void;
   /** Turn every option of a facet on (never clears: the old master-row toggle blanked views). `items` supply the options for a defaultOn:false facet. */
   allOn(facetKey: string, items?: readonly T[]): void;
   /** Only this option on (and the untagged bucket off). `items` supply the other options for a defaultOn facet. */
@@ -145,6 +147,11 @@ export function createSurface<T>(spec: SurfaceSpec, opts: SurfaceOptions<T>): Su
       edit(k, (s) => {
         s.toggle = on;
       }),
+    setFacet: (k, state) => {
+      facet(k);
+      st = { ...st, facets: { ...st.facets, [k]: clone(state) } };
+      changed();
+    },
     allOn: (k, items = []) =>
       edit(k, (s, f) => {
         if (f.defaultOn === false) s.on = [...new Set([...(s.on ?? []), ...facetOptions(f, items, opts.adapter)])];

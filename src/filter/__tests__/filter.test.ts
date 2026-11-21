@@ -87,19 +87,21 @@ const REVIEW: SurfaceSpec = {
   id: 'review',
   facets: [
     { key: 'category', kind: 'enum', options: ['unseen', 'viewed', 'up', 'done', 'down'] },
-    { key: 'tags', kind: 'tags', namespace: 'route', untagged: true },
+    // the route-tag axis speaks about KEPT items only: a tag left on a discarded / undecided item is an orphan
+    { key: 'tags', kind: 'tags', namespace: 'route', untagged: true, onlyWhen: { category: { $in: ['up', 'done'] } } },
     { key: 'superseded', kind: 'toggle', label: 'show older versions', whenOff: false, defaultOn: false },
     { key: 'rating', kind: 'nsfw' },
   ],
   persist: true,
 };
+const kept = (it: FixtureItem) => ['up', 'done'].includes(categoryOf(it));
 const IMAGES = (process: string): SurfaceSpec => ({
   id: 'images',
   facets: [
     { key: 'kind', kind: 'enum', options: ['image', 'video'] },
     { key: 'category', kind: 'enum', options: ['unseen', 'viewed', 'up', 'done', 'down'] },
-    // keep buckets: untagged + this stage's own tag on, other stages' tags off (additive specificity)
-    { key: 'tags', kind: 'tags', namespace: 'route', untagged: true, defaultOn: false },
+    // keep buckets: untagged + this stage's own tag on, other stages' tags off (additive specificity); keeps only
+    { key: 'tags', kind: 'tags', namespace: 'route', untagged: true, defaultOn: false, onlyWhen: { category: 'up' } },
     { key: 'superseded', kind: 'toggle', whenOff: false, defaultOn: false },
     { key: 'rating', kind: 'nsfw' },
   ],
@@ -115,11 +117,12 @@ describe('facet counts = the filter with that facet lifted', () => {
       const states = { ...(spec.defaults ?? {}), category: { off: ['down'] }, superseded: { toggle: false }, rating: { mode: 'hide' as const } };
       const counts = facetCounts(spec, states, pool, adapter);
       for (const f of spec.facets) {
-        const lifted = applyFilter(pool, { where: buildWhere(spec, states, pool, adapter, f.key) }, adapter);
+        // a scoped facet (onlyWhen) counts only the items it speaks about
+        const lifted = applyFilter(pool, { where: buildWhere(spec, states, pool, adapter, f.key) }, adapter).filter((it) => !f.onlyWhen || matches(it, f.onlyWhen, adapter));
         const field = f.field ?? f.key;
         for (const [opt, n] of Object.entries(counts[f.key])) {
           let expected: number;
-          if (f.kind === 'toggle') expected = lifted.filter((it) => adapter.get(it, field) !== f.whenOff).length;
+          if (f.kind === 'toggle') expected = lifted.filter((it) => adapter.get(it, field) !== (opt === 'off' ? f.whenOn : f.whenOff)).length;
           else if (f.kind === 'tags' && opt === '') expected = lifted.filter((it) => (adapter.get(it, field) as string[]).length === 0).length;
           else if (f.kind === 'tags') expected = lifted.filter((it) => (adapter.get(it, field) as string[]).some((t) => t === opt || t.startsWith(opt + '/'))).length;
           else expected = lifted.filter((it) => adapter.get(it, field) === opt).length;
@@ -152,15 +155,36 @@ describe('surface defaults produce the documented lists', () => {
     s.setUntagged('tags', true); // "show more": untagged keeps join
     expect(ids(s.apply(pool))).toEqual(ids(pool.filter((it) => categoryOf(it) === 'up' && !it.keptNewer && (tagsOf(it).length === 0 || tagsOf(it).includes('route/image_edit')))));
   });
-  it('isolating one tag in review: untagged off + the other tags off', () => {
+  it('isolating one tag in review: untagged off + the other tags off — kept items only; everything else passes the axis untouched', () => {
     const s = createSurface(REVIEW, { adapter, nsfwMode: () => 'show' });
     s.only('tags', 'route/image_edit', pool);
     const got = s.apply(pool);
-    // the tag facet only constrains items that carry route tags or are kept-untagged; the clause is $under OR nothing → every item shown must carry the tag
-    expect(got.every((it) => tagsOf(it).includes('route/image_edit'))).toBe(true);
-    expect(ids(got)).toEqual(ids(pool.filter((it) => !it.keptNewer && tagsOf(it).includes('route/image_edit'))));
+    expect(ids(got)).toEqual(ids(pool.filter((it) => !it.keptNewer && (!kept(it) || tagsOf(it).includes('route/image_edit')))));
+    expect(got.map((g) => g.id)).toContain('e10'); // the orphan tag on a discarded item: the axis never hides it, never counts it
+    expect(got.map((g) => g.id)).toContain('e11'); // viewed-undecided, untagged: not a kept item, so "Untagged off" does not hide it
     s.allOn('tags', pool);
     expect(ids(s.apply(pool))).toEqual(ids(pool.filter((it) => !it.keptNewer)));
+  });
+  it('a scoped facet offers options and counts from its scope only', () => {
+    const s = createSurface(REVIEW, { adapter, nsfwMode: () => 'show' });
+    const opts = s.options('tags', pool);
+    expect(opts.every((o) => pool.some((it) => kept(it) && tagsOf(it).includes(o)))).toBe(true);
+    const c = s.counts(pool).tags;
+    expect(c['']).toBe(pool.filter((it) => kept(it) && !it.keptNewer && tagsOf(it).length === 0).length);
+    expect(c['route/image_edit']).toBe(pool.filter((it) => kept(it) && !it.keptNewer && tagsOf(it).includes('route/image_edit')).length);
+  });
+  it('a toggle with whenOn (the "compatible only" switch) and setFacet (per-open defaults)', () => {
+    const spec: SurfaceSpec = { id: 'pick', facets: [{ key: 'compat', kind: 'toggle', field: 'category', defaultOn: true, whenOn: 'up' }] };
+    const s = createSurface(spec, { adapter, nsfwMode: () => 'show' });
+    expect(ids(s.apply(pool))).toEqual(ids(pool.filter((it) => categoryOf(it) === 'up')));
+    expect(s.counts(pool).compat.off).toBe(pool.filter((it) => categoryOf(it) !== 'up').length); // what turning it off reveals
+    s.setToggle('compat', false);
+    expect(ids(s.apply(pool))).toEqual(ids(pool));
+    const img = createSurface(IMAGES('video_gen'), { adapter, nsfwMode: () => 'show' });
+    img.setFacet('tags', { on: ['route/image_edit'], untagged: false });
+    img.setFacet('category', { off: ['unseen', 'viewed', 'down', 'done'] });
+    expect(ids(img.apply(pool))).toEqual(ids(pool.filter((it) => categoryOf(it) === 'up' && !it.keptNewer && tagsOf(it).includes('route/image_edit'))));
+    expect(img.active()).toBe(1); // tags differ from the spec's defaults; category equals them
   });
   it('persists per surface and restores; reset clears; nsfw mode is never persisted', () => {
     const mem = new Map<string, string>();

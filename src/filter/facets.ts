@@ -1,5 +1,5 @@
 import { isUnder, namespaceOf } from '../tags/grammar';
-import { applyFilter } from './evaluate';
+import { applyFilter, matches } from './evaluate';
 import { nsfwClause, type NsfwMode } from './nsfw';
 import type { Filter, FilterAdapter, FilterCond, FilterPrimitive, FilterQuery } from './types';
 
@@ -25,6 +25,14 @@ export interface FacetSpec {
   defaultOn?: boolean;
   /** toggle: the clause applied while the toggle is OFF (e.g. { superseded: false } hides older versions). */
   whenOff?: FilterCond | FilterPrimitive;
+  /** toggle: the clause applied while the toggle is ON (e.g. { verdict: 'ok' } for a "compatible only" switch). */
+  whenOn?: FilterCond | FilterPrimitive;
+  /**
+   * The facet applies only to items matching this query; every other item passes it untouched, its options
+   * come from those items only and its counts tally only them. GenBuddy's Review: the route-tag axis is for
+   * KEPT items (`{ cat: { $in: ['up', 'done'] } }`); a tag on a discarded item is an orphan and never hides it.
+   */
+  onlyWhen?: FilterQuery;
 }
 
 /** Per-facet state. enum / tags: `off` (defaultOn) or `on` (not defaultOn) lists; `untagged` for the bucket; toggle: boolean; nsfw: the mode. */
@@ -60,12 +68,17 @@ export function isToggleOn(facet: FacetSpec, state: FacetState | undefined): boo
 }
 
 /** The distinct options a facet offers for these items: the spec's list, or what the items carry. */
+/** The items a facet speaks about: all of them, or those matching its `onlyWhen`. */
+export function facetScope<T>(facet: FacetSpec, items: readonly T[], adapter: FilterAdapter<T>): readonly T[] {
+  return facet.onlyWhen ? items.filter((it) => matches(it, facet.onlyWhen, adapter)) : items;
+}
+
 export function facetOptions<T>(facet: FacetSpec, items: readonly T[], adapter: FilterAdapter<T>): string[] {
   const field = facet.field ?? facet.key;
   if (facet.kind === 'enum' && facet.options) return [...facet.options];
   if (facet.kind === 'nsfw') return ['general', 'sensitive', 'questionable', 'explicit'];
   const seen = new Set<string>();
-  for (const it of items) {
+  for (const it of facetScope(facet, items, adapter)) {
     const v = adapter.get(it, field);
     for (const x of Array.isArray(v) ? v : [v]) {
       if (typeof x !== 'string') continue;
@@ -80,6 +93,12 @@ export function facetOptions<T>(facet: FacetSpec, items: readonly T[], adapter: 
 
 /** One facet's contribution to the query; null when it lets everything through. */
 export function facetClause<T>(facet: FacetSpec, state: FacetState | undefined, items: readonly T[], adapter: FilterAdapter<T>): FilterQuery | null {
+  const c = facetClauseRaw(facet, state, items, adapter);
+  // scoped facet: items outside its scope pass it untouched
+  return c && facet.onlyWhen ? { $or: [{ $not: facet.onlyWhen }, c] } : c;
+}
+
+function facetClauseRaw<T>(facet: FacetSpec, state: FacetState | undefined, items: readonly T[], adapter: FilterAdapter<T>): FilterQuery | null {
   const field = facet.field ?? facet.key;
   switch (facet.kind) {
     case 'enum': {
@@ -99,9 +118,10 @@ export function facetClause<T>(facet: FacetSpec, state: FacetState | undefined, 
       if (!or.length) return { [field]: { $in: [] } }; // nothing on: matches nothing
       return or.length === 1 ? or[0] : { $or: or };
     }
-    case 'toggle':
-      if (isToggleOn(facet, state)) return null;
-      return facet.whenOff === undefined ? null : { [field]: facet.whenOff };
+    case 'toggle': {
+      const clause = isToggleOn(facet, state) ? facet.whenOn : facet.whenOff;
+      return clause === undefined ? null : { [field]: clause };
+    }
     case 'nsfw':
       return nsfwClause(state?.mode ?? 'show', field);
     default:
@@ -133,7 +153,8 @@ export function facetCounts<T>(spec: SurfaceSpec, states: SurfaceStates, items: 
   const out: FacetCounts = {};
   for (const f of spec.facets) {
     const field = f.field ?? f.key;
-    const base = applyFilter(items, { text, where: buildWhere(spec, states, items, adapter, f.key) }, adapter);
+    // the other facets applied, this one lifted; a scoped facet tallies only the items it speaks about
+    const base = facetScope(f, applyFilter(items, { text, where: buildWhere(spec, states, items, adapter, f.key) }, adapter), adapter);
     const tally: Record<string, number> = {};
     if (f.kind === 'enum' || f.kind === 'nsfw') {
       for (const o of facetOptions(f, items, adapter)) tally[o] = 0;
@@ -155,9 +176,11 @@ export function facetCounts<T>(spec: SurfaceSpec, states: SurfaceStates, items: 
         for (const o of opts) if (tags.some((t) => isUnder(t, o))) tally[o] += 1;
       }
     } else if (f.kind === 'toggle') {
+      // `on` = items the OFF clause hides (what turning it on reveals); `off` = items the ON clause hides (what turning it off reveals)
       const off = f.whenOff === undefined ? null : ({ [field]: f.whenOff } as FilterQuery);
-      const hidden = off ? base.length - applyFilter(base, { where: off }, adapter).length : 0;
-      tally.on = hidden;
+      const on = f.whenOn === undefined ? null : ({ [field]: f.whenOn } as FilterQuery);
+      tally.on = off ? base.length - applyFilter(base, { where: off }, adapter).length : 0;
+      if (on) tally.off = base.length - applyFilter(base, { where: on }, adapter).length;
     }
     out[f.key] = tally;
   }
