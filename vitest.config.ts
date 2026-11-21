@@ -15,6 +15,15 @@ export default defineConfig({
   test: {
     projects: [
       {
+        // headless modules (tags, filter): plain node tests, no browser, under a second
+        extends: true,
+        test: {
+          name: 'unit',
+          environment: 'node',
+          include: ['src/**/__tests__/**/*.test.ts'],
+        },
+      },
+      {
         extends: true,
         plugins: [
           // The plugin will run tests for the stories defined in your Storybook config
