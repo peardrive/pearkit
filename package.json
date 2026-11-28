@@ -45,8 +45,7 @@
     "tailwind.preset.js",
     "global.css",
     "vite.js",
-    "!**/*.stories.tsx",
-    "!src/stories"
+    "!**/*.stories.tsx"
   ],
   "scripts": {
     "prepare": "bob build && node scripts/fix-alias-declarations.mjs",

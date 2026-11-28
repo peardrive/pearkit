@@ -7,8 +7,15 @@ const require = createRequire(import.meta.url);
 const { pearkit } = require('../vite.js');
 
 // `@/…` is the repo's shorthand for `src/…` (tsconfig paths); Vite has to be told.
-const srcDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
-const srcAlias = { find: /^@\//, replacement: `${srcDir.replace(/\\/g, '/')}/` };
+// The one exception is `@/stories/…`, the dev-only Storybook material at the repo root.
+// Vite applies aliases in order, so the more specific pattern goes first.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const srcDir = path.join(root, 'src');
+const storiesDir = path.join(root, 'stories');
+const aliases = [
+  { find: /^@\/stories\//, replacement: `${storiesDir.replace(/\\/g, '/')}/` },
+  { find: /^@\//, replacement: `${srcDir.replace(/\\/g, '/')}/` },
+];
 
 /**
  * A piece's category is the folder it lives in, and its Storybook section is that folder's
@@ -35,9 +42,9 @@ const config: StorybookConfig = {
       titlePrefix,
       files: '**/*.stories.@(ts|tsx)',
     })),
-    '../src/**/*.mdx',
+    '../stories/**/*.mdx',
     // Whole screens and the internal README story keep explicit `Layouts/…` and `Internal/…` titles.
-    '../src/stories/**/*.stories.@(ts|tsx)',
+    '../stories/**/*.stories.@(ts|tsx)',
   ],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   framework: '@storybook/react-vite',
@@ -52,10 +59,10 @@ const config: StorybookConfig = {
       );
     config.plugins = [...pearkit(), ...own];
     const current = config.resolve?.alias;
-    const aliases = Array.isArray(current)
+    const currentAliases = Array.isArray(current)
       ? current
       : Object.entries(current ?? {}).map(([find, replacement]) => ({ find, replacement }));
-    config.resolve = { ...config.resolve, alias: [...aliases, srcAlias] };
+    config.resolve = { ...config.resolve, alias: [...aliases, ...currentAliases] };
     return config;
   },
 };
