@@ -8,11 +8,11 @@ pearkit is used by other PearDrive apps, so `main` only ever holds released, tag
  issue #63 ─▶ fix/63-tooltip-offset     ─┘                       (merge commit)       + GitHub Release
 ```
 
-| Branch | Holds | Merges in by | Protected |
-| --- | --- | --- | --- |
-| `main` | Released versions only. Every commit is tagged `vX.Y.Z`. | Merge commit from `develop` (or `hotfix/*`) | Yes |
-| `develop` | Everything finished and reviewed, waiting for the next release. | Squash merge | Yes |
-| `<type>/<issue>-<name>` | One issue's work. Deleted after merge. | — | No |
+| Branch                  | Holds                                                           | Merges in by                                | Protected |
+| ----------------------- | --------------------------------------------------------------- | ------------------------------------------- | --------- |
+| `main`                  | Released versions only. Every commit is tagged `vX.Y.Z`.        | Merge commit from `develop` (or `hotfix/*`) | Yes       |
+| `develop`               | Everything finished and reviewed, waiting for the next release. | Squash merge                                | Yes       |
+| `<type>/<issue>-<name>` | One issue's work. Deleted after merge.                          | —                                           | No        |
 
 Reading history:
 
@@ -104,9 +104,9 @@ npm install "github:peardrive/pearkit#v0.2.0"          # exact release
 ## One-time GitHub setup (maintainer)
 
 1. Push `main`, the `v0.2.0` tag and `develop`.
-2. **Settings → General → Pull Requests**: allow *merge commits* and *squash merging*, disable *rebase merging*; set squash commit message to *Pull request title and description*; enable *Automatically delete head branches*.
+2. **Settings → General → Pull Requests**: allow _merge commits_ and _squash merging_, disable _rebase merging_; set squash commit message to _Pull request title and description_; enable _Automatically delete head branches_.
 3. **Settings → Rules → Rulesets → New ruleset → Import a ruleset**, once for each file in [`.github/rulesets/`](../.github/rulesets): `main.json`, `develop.json`, `release-tags.json`.
-4. **Settings → Actions → General → Workflow permissions**: *Read and write permissions* (the Release workflow pushes tags and creates releases).
+4. **Settings → Actions → General → Workflow permissions**: _Read and write permissions_ (the Release workflow pushes tags and creates releases).
 5. **Actions → Repo setup (labels) → Run workflow** to create the labels.
 6. Create a milestone for the next release (`v0.3.0`).
 

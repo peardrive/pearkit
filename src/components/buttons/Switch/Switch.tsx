@@ -26,11 +26,21 @@ const sizes: Record<SwitchSize, { w: number; h: number; thumb: number; pad: numb
  * On or off, as a switch: the track fills with the brand colour and the thumb slides right. A switch reads as a
  * state, where a button reads as an action, so "Camera: on" never looks like "press to turn the camera on".
  */
-export function Switch({ value, onValueChange, disabled, size = 'md', accessibilityLabel, className, style }: SwitchProps) {
+export function Switch({
+  value,
+  onValueChange,
+  disabled,
+  size = 'md',
+  accessibilityLabel,
+  className,
+  style,
+}: SwitchProps) {
   const theme = useTheme();
   const s = sizes[size];
   const x = useRef(new Animated.Value(value ? 1 : 0)).current;
-  useEffect(() => { Animated.timing(x, { toValue: value ? 1 : 0, duration: 160, useNativeDriver: false }).start(); }, [value, x]);
+  useEffect(() => {
+    Animated.timing(x, { toValue: value ? 1 : 0, duration: 160, useNativeDriver: false }).start();
+  }, [value, x]);
   const travel = s.w - s.thumb - s.pad * 2;
   return (
     <Pressable
@@ -40,16 +50,26 @@ export function Switch({ value, onValueChange, disabled, size = 'md', accessibil
       disabled={disabled}
       onPress={() => onValueChange(!value)}
       hitSlop={6}
-      className={cn('justify-center rounded-full', value ? 'bg-primary' : 'bg-overlay/[0.18]', Platform.OS === 'web' && 'cursor-pointer select-none', disabled && 'opacity-40', className)}
+      className={cn(
+        'justify-center rounded-full',
+        value ? 'bg-primary' : 'bg-overlay/[0.18]',
+        Platform.OS === 'web' && 'cursor-pointer select-none',
+        disabled && 'opacity-40',
+        className,
+      )}
       style={[{ width: s.w, height: s.h, padding: s.pad }, style]}
     >
       <Animated.View
-        style={{
-          width: s.thumb, height: s.thumb, borderRadius: s.thumb / 2,
-          backgroundColor: value ? theme.colors['primary-foreground'] : theme.colors.foreground,
-          transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, travel] }) }],
-          boxShadow: '0 1px 2px rgba(0,0,0,0.35)',
-        } as ViewStyle}
+        style={
+          {
+            width: s.thumb,
+            height: s.thumb,
+            borderRadius: s.thumb / 2,
+            backgroundColor: value ? theme.colors['primary-foreground'] : theme.colors.foreground,
+            transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, travel] }) }],
+            boxShadow: '0 1px 2px rgba(0,0,0,0.35)',
+          } as ViewStyle
+        }
       />
     </Pressable>
   );

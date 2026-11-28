@@ -10,5 +10,10 @@ export interface SpacerProps {
 
 /** Pushes siblings apart (`flex-1`) or adds a fixed gap. */
 export function Spacer({ size, className }: SpacerProps) {
-  return <View className={cn(size == null && 'min-h-0 min-w-0 flex-1', className)} style={size != null ? { width: size, height: size } : undefined} />;
+  return (
+    <View
+      className={cn(size == null && 'min-h-0 min-w-0 flex-1', className)}
+      style={size != null ? { width: size, height: size } : undefined}
+    />
+  );
 }

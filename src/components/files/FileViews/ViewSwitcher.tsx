@@ -52,7 +52,11 @@ export function ViewSwitcher({
     if (!current) return null;
     return (
       <Pressable
-        style={[styles.one, { width: size + 6, height: size + 6, borderRadius: corner + 3, backgroundColor: track }, style]}
+        style={[
+          styles.one,
+          { width: size + 6, height: size + 6, borderRadius: corner + 3, backgroundColor: track },
+          style,
+        ]}
         onPress={() => onChange(nextFileView(value, modes))}
         accessibilityRole="button"
         accessibilityLabel={`${current.label}. Change view`}
@@ -64,7 +68,10 @@ export function ViewSwitcher({
   }
 
   return (
-    <View style={[styles.strip, { borderRadius: corner + 3, backgroundColor: track }, style]} accessibilityRole="tablist">
+    <View
+      style={[styles.strip, { borderRadius: corner + 3, backgroundColor: track }, style]}
+      accessibilityRole="tablist"
+    >
       {choices.map((choice) => {
         const chosen = choice.value === value;
         return (

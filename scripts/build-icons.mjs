@@ -20,7 +20,9 @@ const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 const icons = {};
 for (const set of sets) {
   const dir = join(root, 'icons', set);
-  for (const file of readdirSync(dir).filter((f) => f.endsWith('.svg')).sort()) {
+  for (const file of readdirSync(dir)
+    .filter((f) => f.endsWith('.svg'))
+    .sort()) {
     const svg = readFileSync(join(dir, file), 'utf8');
     const paths = [...svg.matchAll(/<path\b[^>]*\/>/g)].map(([tag]) => {
       const p = { d: attr(tag, 'd') };

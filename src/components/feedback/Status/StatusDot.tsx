@@ -18,7 +18,15 @@ export interface StatusDotProps {
   accessibilityLabel?: string;
 }
 
-export function StatusDot({ tone = 'success', size = 8, glow, pulse, className, style, accessibilityLabel }: StatusDotProps) {
+export function StatusDot({
+  tone = 'success',
+  size = 8,
+  glow,
+  pulse,
+  className,
+  style,
+  accessibilityLabel,
+}: StatusDotProps) {
   const theme = useTheme();
   const opacity = useRef(new Animated.Value(1)).current;
 
@@ -44,7 +52,11 @@ export function StatusDot({ tone = 'success', size = 8, glow, pulse, className, 
       accessible={!!accessibilityLabel}
       accessibilityLabel={accessibilityLabel}
       className={cn('rounded-full', className)}
-      style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: theme.colors[statusToken[tone]] }, glowStyle, style]}
+      style={[
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.colors[statusToken[tone]] },
+        glowStyle,
+        style,
+      ]}
     />
   );
   return pulse ? <Animated.View style={{ opacity }}>{dot}</Animated.View> : dot;

@@ -22,7 +22,12 @@ export function Toolbar({ children, bordered = true, dragRegion, className, styl
   return (
     <View
       accessibilityRole="toolbar"
-      className={cn('h-13 w-full flex-row items-center gap-1 px-3.5', bordered && 'border-b border-overlay/[0.06]', dragRegion && 'app-region-drag', className)}
+      className={cn(
+        'h-13 w-full flex-row items-center gap-1 px-3.5',
+        bordered && 'border-b border-overlay/[0.06]',
+        dragRegion && 'app-region-drag',
+        className,
+      )}
       style={style}
     >
       {children}
@@ -43,7 +48,16 @@ export interface ToolbarButtonProps {
 }
 
 /** A 32px tool with a hover tooltip (label + shortcut). */
-export function ToolbarButton({ icon, label, shortcut, onPress, active, disabled, tone, tooltipOpen }: ToolbarButtonProps) {
+export function ToolbarButton({
+  icon,
+  label,
+  shortcut,
+  onPress,
+  active,
+  disabled,
+  tone,
+  tooltipOpen,
+}: ToolbarButtonProps) {
   return (
     <IconButton
       icon={icon}

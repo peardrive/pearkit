@@ -70,26 +70,26 @@ export default function App() {
 
 Then follow the guide for your platform:
 
-| Platform | Setup |
-| --- | --- |
-| **Electron** | `pearkit()` Vite plugin + `pearkit/electron` bridge for the window controls → [docs/electron.md](docs/electron.md) |
-| **React Native** | NativeWind Babel/Metro config + Plus Jakarta Sans fonts → [docs/react-native.md](docs/react-native.md) |
+| Platform         | Setup                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Electron**     | `pearkit()` Vite plugin + `pearkit/electron` bridge for the window controls → [docs/electron.md](docs/electron.md) |
+| **React Native** | NativeWind Babel/Metro config + Plus Jakarta Sans fonts → [docs/react-native.md](docs/react-native.md)             |
 
 ## What's in the box
 
-| Category | Pieces |
-| --- | --- |
-| **Foundations** | `ThemeProvider` · `createTheme` · `Text` (9-step type scale) · `Icon` · `LinearGradient` / `RadialGlow` |
-| **Buttons** | `Button` · `IconButton` · `Chip` · `Kbd` · `Switch` |
-| **Input** | `TextField` · `SearchField` · `LinkField` |
-| **Feedback** | `StatusPill` · `StatusDot` · `CountBadge` · `ProgressBar` · `Tooltip` · `Dialog` · `EmptyState` · `DangerZone` |
-| **People** | `Avatar` · `PeerChip` |
-| **Files** | `Thumbnail` · `MediaTile` · `FileViews` · `Masonry` · `FileHeader` · `ShareRow` · `ShareLinkCard` · `TransferCard` · `QRCode` · `KeyValueList` |
-| **Media** | `Transport` · `Scrubber` · `Waveform` · `Filmstrip` · `TrimStrip` · `MediaPlayer` · `MediaNotice` |
-| **Conversation** | `SocialBar` · `CommentBox` · `CommentThread` |
-| **Frame** | `AppWindow` / `Pane` / `PaneBody` · `Sidebar` · `Toolbar` · `PaneHeader` · `FolderTabs` · `WindowControls` · `DragRegion` · `ResizeHandle` · `Card` · `Divider` · `SectionLabel` · `Spacer` |
-| **Tools** | `DebugNotesButton` · `UpdateNotice` · `NetworkStatusCard` |
-| **Layouts** | Full desktop and mobile PearDrop screens, built only from the pieces above |
+| Category         | Pieces                                                                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Foundations**  | `ThemeProvider` · `createTheme` · `Text` (9-step type scale) · `Icon` · `LinearGradient` / `RadialGlow`                                                                                     |
+| **Buttons**      | `Button` · `IconButton` · `Chip` · `Kbd` · `Switch`                                                                                                                                         |
+| **Input**        | `TextField` · `SearchField` · `LinkField`                                                                                                                                                   |
+| **Feedback**     | `StatusPill` · `StatusDot` · `CountBadge` · `ProgressBar` · `Tooltip` · `Dialog` · `EmptyState` · `DangerZone`                                                                              |
+| **People**       | `Avatar` · `PeerChip`                                                                                                                                                                       |
+| **Files**        | `Thumbnail` · `MediaTile` · `FileViews` · `Masonry` · `FileHeader` · `ShareRow` · `ShareLinkCard` · `TransferCard` · `QRCode` · `KeyValueList`                                              |
+| **Media**        | `Transport` · `Scrubber` · `Waveform` · `Filmstrip` · `TrimStrip` · `MediaPlayer` · `MediaNotice`                                                                                           |
+| **Conversation** | `SocialBar` · `CommentBox` · `CommentThread`                                                                                                                                                |
+| **Frame**        | `AppWindow` / `Pane` / `PaneBody` · `Sidebar` · `Toolbar` · `PaneHeader` · `FolderTabs` · `WindowControls` · `DragRegion` · `ResizeHandle` · `Card` · `Divider` · `SectionLabel` · `Spacer` |
+| **Tools**        | `DebugNotesButton` · `UpdateNotice` · `NetworkStatusCard`                                                                                                                                   |
+| **Layouts**      | Full desktop and mobile PearDrop screens, built only from the pieces above                                                                                                                  |
 
 Where a new piece goes, and the rules that keep app imports from breaking: [AGENTS.md](AGENTS.md).
 
@@ -105,7 +105,7 @@ const blueberry = createTheme(darkTheme, {
   colors: { primary: '#7aa2ff', 'primary-strong': '#8b5cf6', selected: '#1f2a4d' },
 });
 
-<ThemeProvider theme={blueberry}>…</ThemeProvider>   // or "dark" | "light" | "system"
+<ThemeProvider theme={blueberry}>…</ThemeProvider>; // or "dark" | "light" | "system"
 ```
 
 There are 32 colour tokens (surfaces, text, brand, status, window chrome). In Tailwind they're written `bg-primary`, `text-muted`, `border-overlay/[0.08]`; in JS, `useTheme().colors.primary`. See [docs/theming.md](docs/theming.md).
@@ -115,9 +115,9 @@ There are 32 colour tokens (surfaces, text, brand, status, window chrome). In Ta
 ```tsx
 <Sidebar resizable defaultWidth={236} minWidth={200} maxWidth={380} onResizeEnd={saveWidth}>
   <SidebarHeader>
-    <WindowControls />          {/* macOS traffic lights, wired to Electron */}
+    <WindowControls /> {/* macOS traffic lights, wired to Electron */}
     <SidebarSpacer />
-    <SidebarToggle />           {/* collapse to an icon rail */}
+    <SidebarToggle /> {/* collapse to an icon rail */}
   </SidebarHeader>
   <SidebarSection title="Library">
     <SidebarItem icon="grid-1" label="All Shares" count={12} selected />
@@ -159,15 +159,15 @@ tailwind.preset.js · global.css · vite.js
 
 ## Scripts
 
-| Command | |
-| --- | --- |
-| `npm run storybook` | Develop components in isolation |
-| `npm run build-storybook` | Static Storybook in `storybook-static/` |
-| `npm run typecheck` | TypeScript |
-| `npm run prepare` | Build `lib/` (CommonJS, ESM, types) with react-native-builder-bob |
-| `npm run icons` | Regenerate the icon registry from `icons/**/*.svg` |
-| `npm run readme:header` | Re-render this README's header image from its story |
-| `npx changeset` | Describe your change for the changelog (every PR into `develop`) |
+| Command                   |                                                                                        |
+| ------------------------- | -------------------------------------------------------------------------------------- |
+| `npm run storybook`       | Develop components in isolation                                                        |
+| `npm run build-storybook` | Static Storybook in `storybook-static/`                                                |
+| `npm run typecheck`       | TypeScript                                                                             |
+| `npm run prepare`         | Build `lib/` (CommonJS, ESM, types) with react-native-builder-bob                      |
+| `npm run icons`           | Regenerate the icon registry from `icons/**/*.svg`                                     |
+| `npm run readme:header`   | Re-render this README's header image from its story                                    |
+| `npx changeset`           | Describe your change for the changelog (every PR into `develop`)                       |
 | `npm run release:prepare` | Cut a release from `develop` (maintainers, see [docs/releasing.md](docs/releasing.md)) |
 
 ## Contributing

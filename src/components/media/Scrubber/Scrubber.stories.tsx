@@ -26,8 +26,22 @@ const meta: Meta<typeof Scrubber> = {
     frame: { control: 'boolean' },
     disabled: { control: 'boolean' },
   },
-  args: { duration: 92, time: 31, size: 'sm', range: { in: 12, out: 64 }, dimOutside: false, frame: false, disabled: false },
-  decorators: [(Story) => <View style={{ width: 420 }}><Story /></View>],
+  args: {
+    duration: 92,
+    time: 31,
+    size: 'sm',
+    range: { in: 12, out: 64 },
+    dimOutside: false,
+    frame: false,
+    disabled: false,
+  },
+  decorators: [
+    (Story) => (
+      <View style={{ width: 420 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 type Story = StoryObj<typeof Scrubber>;
@@ -44,13 +58,24 @@ function Live(props: Partial<ScrubberProps> & { duration: number; children?: Rea
         {...props}
         time={time}
         range={range}
-        onSeek={(t, done) => { setTime(t); if (done) setLastDone(`seek → ${t.toFixed(2)} s`); }}
-        onRange={range === undefined ? undefined : (r, done) => { setRange(r); if (done) setLastDone(`range → ${r.in.toFixed(2)} – ${r.out.toFixed(2)} s`); }}
+        onSeek={(t, done) => {
+          setTime(t);
+          if (done) setLastDone(`seek → ${t.toFixed(2)} s`);
+        }}
+        onRange={
+          range === undefined
+            ? undefined
+            : (r, done) => {
+                setRange(r);
+                if (done) setLastDone(`range → ${r.in.toFixed(2)} – ${r.out.toFixed(2)} s`);
+              }
+        }
       >
         {props.children}
       </Scrubber>
       <Text variant="micro" tone="subtle">
-        {time.toFixed(2)} s{range ? ` · in ${range.in.toFixed(2)} · out ${range.out.toFixed(2)}` : ''}{lastDone ? ` · ${lastDone}` : ''}
+        {time.toFixed(2)} s{range ? ` · in ${range.in.toFixed(2)} · out ${range.out.toFixed(2)}` : ''}
+        {lastDone ? ` · ${lastDone}` : ''}
       </Text>
     </View>
   );
@@ -66,9 +91,31 @@ export const Variants: Story = {
       <Live duration={92} time={31} range={undefined} label="scrub only · sm" />
       <Live duration={92} time={31} range={undefined} size="md" label="scrub only · md" />
       <Live duration={92} time={31} range={{ in: 12, out: 64 }} label="with a range · the lit span" />
-      <Live duration={92} time={31} range={{ in: 12, out: 64 }} size="md" dimOutside frame label="dim outside + frame · the trim strip's look" />
-      <Live duration={92} time={31} range={{ in: 12, out: 64 }} height={28} dimOutside frame label="over a waveform (children)">
-        <Waveform source={demoPeaks(92)} window={{ from: 0, to: 92 }} className="absolute inset-0" style={{ height: 28 }} opacity={0.45} />
+      <Live
+        duration={92}
+        time={31}
+        range={{ in: 12, out: 64 }}
+        size="md"
+        dimOutside
+        frame
+        label="dim outside + frame · the trim strip's look"
+      />
+      <Live
+        duration={92}
+        time={31}
+        range={{ in: 12, out: 64 }}
+        height={28}
+        dimOutside
+        frame
+        label="over a waveform (children)"
+      >
+        <Waveform
+          source={demoPeaks(92)}
+          window={{ from: 0, to: 92 }}
+          className="absolute inset-0"
+          style={{ height: 28 }}
+          opacity={0.45}
+        />
       </Live>
       <Live duration={92} time={31} range={{ in: 12, out: 64 }} disabled label="disabled" />
     </View>
@@ -76,6 +123,13 @@ export const Variants: Story = {
 };
 
 export const Keyboard: Story = {
-  parameters: { docs: { description: { story: 'Click the bar to focus it, then ← → move the head (shift ×10), I / O set the in / out at the head, Home / End jump.' } } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Click the bar to focus it, then ← → move the head (shift ×10), I / O set the in / out at the head, Home / End jump.',
+      },
+    },
+  },
   render: () => <Live duration={30} time={9} range={{ in: 3, out: 24 }} size="md" />,
 };

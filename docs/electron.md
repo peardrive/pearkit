@@ -26,7 +26,18 @@ module.exports = { plugins: { tailwindcss: {}, autoprefixer: {} } };
 Give the React root a flex container and load the font (bundled, works offline):
 
 ```html
-<style>html, body, #root { height: 100%; margin: 0 } #root { display: flex; flex-direction: column }</style>
+<style>
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+  #root {
+    display: flex;
+    flex-direction: column;
+  }
+</style>
 ```
 
 ```ts

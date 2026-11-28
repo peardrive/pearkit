@@ -24,7 +24,13 @@ const meta: Meta<typeof FolderTabs> = {
     },
   },
   args: { tabs: PAGES, value: 'video' },
-  decorators: [(Story) => <View style={{ width: 380 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 380 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 
@@ -50,7 +56,10 @@ export const WithTrailing: StoryObj<typeof FolderTabs> = {
 export const ManyTabs: StoryObj<typeof FolderTabs> = {
   name: 'More tabs than room',
   render: () => {
-    const many: FolderTab[] = ['Main', 'Favorites', 'Kit', 'Sources', 'Recorded', 'Exports'].map((l) => ({ value: l.toLowerCase(), label: l }));
+    const many: FolderTab[] = ['Main', 'Favorites', 'Kit', 'Sources', 'Recorded', 'Exports'].map((l) => ({
+      value: l.toLowerCase(),
+      label: l,
+    }));
     const [value, setValue] = useState('main');
     return (
       <FolderTabs tabs={many} value={value} onChange={setValue}>
@@ -64,7 +73,12 @@ export const PageOnItsOwn: StoryObj<typeof FolderTabPage> = {
   name: 'FolderTabPage on its own',
   render: () => (
     <FolderTabPage squareTopLeft={false}>
-      <KeyValueList items={[{ label: 'Format', value: '16:9' }, { label: 'Length', value: '00:12:40' }]} />
+      <KeyValueList
+        items={[
+          { label: 'Format', value: '16:9' },
+          { label: 'Length', value: '00:12:40' },
+        ]}
+      />
     </FolderTabPage>
   ),
 };

@@ -19,15 +19,7 @@
  * - `attention`: it cannot carry on until the person does something (`note` says what).
  */
 export type ShareStateKind =
-  | 'active'
-  | 'sharing'
-  | 'downloading'
-  | 'starting'
-  | 'waiting'
-  | 'paused'
-  | 'inactive'
-  | 'choose'
-  | 'attention';
+  'active' | 'sharing' | 'downloading' | 'starting' | 'waiting' | 'paused' | 'inactive' | 'choose' | 'attention';
 
 export const SHARE_STATE_KINDS: readonly ShareStateKind[] = [
   'active',
@@ -232,7 +224,12 @@ export function fadeColor(color: string, alpha: number): string {
  * The bar's colours from an app's own status colours, so the bar and the words always agree:
  * the gradient runs from the app's amber to its green.
  */
-export function shareBarColorsFrom(app: { busy: string; good: string; track?: string; stopped?: string }): ShareBarColors {
+export function shareBarColorsFrom(app: {
+  busy: string;
+  good: string;
+  track?: string;
+  stopped?: string;
+}): ShareBarColors {
   return {
     track: app.track ?? DARK_SHARE_BAR_COLORS.track,
     from: app.busy,

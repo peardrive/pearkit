@@ -39,7 +39,19 @@ export interface IconButtonProps extends Omit<PressableProps, 'children' | 'styl
 }
 
 export const IconButton = React.forwardRef<React.ComponentRef<typeof View>, IconButtonProps>(function IconButton(
-  { icon, size = 'md', variant = 'ghost', active, tone, tooltip, accessibilityLabel, disabled, className, style, ...rest },
+  {
+    icon,
+    size = 'md',
+    variant = 'ghost',
+    active,
+    tone,
+    tooltip,
+    accessibilityLabel,
+    disabled,
+    className,
+    style,
+    ...rest
+  },
   ref,
 ) {
   const s = sizes[size];
@@ -63,12 +75,21 @@ export const IconButton = React.forwardRef<React.ComponentRef<typeof View>, Icon
       style={style}
       {...rest}
     >
-      {renderIcon(icon, { size: s.icon, tone: tone ?? (variant === 'solid' ? 'primary-foreground' : active ? 'foreground' : 'icon-strong') })}
+      {renderIcon(icon, {
+        size: s.icon,
+        tone: tone ?? (variant === 'solid' ? 'primary-foreground' : active ? 'foreground' : 'icon-strong'),
+      })}
     </Pressable>
   );
   if (!tip) return button;
   return (
-    <Tooltip label={tip.label} shortcut={tip.shortcut} placement={tip.placement} defaultOpen={tip.defaultOpen} disabled={disabled}>
+    <Tooltip
+      label={tip.label}
+      shortcut={tip.shortcut}
+      placement={tip.placement}
+      defaultOpen={tip.defaultOpen}
+      disabled={disabled}
+    >
       {button}
     </Tooltip>
   );

@@ -21,14 +21,23 @@ const meta: Meta<typeof Waveform> = {
   argTypes: {
     height: { control: { type: 'range', min: 8, max: 80, step: 1 } },
     anchor: { control: 'inline-radio', options: ['center', 'bottom'] },
-    tone: { control: 'select', options: ['info', 'primary', 'primary-strong', 'accent', 'foreground', 'muted', 'success', 'warning'] },
+    tone: {
+      control: 'select',
+      options: ['info', 'primary', 'primary-strong', 'accent', 'foreground', 'muted', 'success', 'warning'],
+    },
     opacity: { control: { type: 'range', min: 0.1, max: 1, step: 0.05 } },
     barWidth: { control: { type: 'range', min: 1, max: 6, step: 1 } },
     gap: { control: { type: 'range', min: 0, max: 4, step: 1 } },
     scale: { control: { type: 'range', min: 0.3, max: 1, step: 0.05 } },
   },
   args: { source: peaks, height: 32, anchor: 'center', tone: 'info', opacity: 0.6, barWidth: 1, gap: 0, scale: 0.85 },
-  decorators: [(Story) => <View style={{ width: 420 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 420 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 type Story = StoryObj<typeof Waveform>;
@@ -38,13 +47,18 @@ export const Playground: Story = {};
 export const Variants: Story = {
   render: () => (
     <View className="gap-5">
-      {([
-        ['center · the strip', { anchor: 'center', height: 28 }],
-        ['bottom · the timeline clip', { anchor: 'bottom', height: 22, tone: 'primary', opacity: 0.8 }],
-        ['a window: 20 – 40 s only', { anchor: 'center', height: 28, window: { from: 20, to: 40 } }],
-        ['2px bars with a gap', { anchor: 'center', height: 36, barWidth: 2, gap: 1, tone: 'foreground', opacity: 0.5 }],
-        ['no source yet', { anchor: 'center', height: 28, source: null }],
-      ] as const).map(([label, props]) => (
+      {(
+        [
+          ['center · the strip', { anchor: 'center', height: 28 }],
+          ['bottom · the timeline clip', { anchor: 'bottom', height: 22, tone: 'primary', opacity: 0.8 }],
+          ['a window: 20 – 40 s only', { anchor: 'center', height: 28, window: { from: 20, to: 40 } }],
+          [
+            '2px bars with a gap',
+            { anchor: 'center', height: 36, barWidth: 2, gap: 1, tone: 'foreground', opacity: 0.5 },
+          ],
+          ['no source yet', { anchor: 'center', height: 28, source: null }],
+        ] as const
+      ).map(([label, props]) => (
         <View key={label} className="gap-1.5">
           <Text variant="micro">{label}</Text>
           <View className="rounded-md bg-inset/[0.35] overflow-hidden">

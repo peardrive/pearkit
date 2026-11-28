@@ -20,11 +20,16 @@ const LIST = path.join(root, 'scripts/public-names.txt');
 function namesOf(file: string, seen = new Set<string>()): string[] {
   if (seen.has(file)) return [];
   seen.add(file);
-  const src = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const src = fs
+    .readFileSync(file, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '');
   const names: string[] = [];
   const from = (spec: string) => {
     const base = path.resolve(path.dirname(file), spec);
-    const hit = [`${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts'), path.join(base, 'index.tsx')].find((f) => fs.existsSync(f));
+    const hit = [`${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts'), path.join(base, 'index.tsx')].find((f) =>
+      fs.existsSync(f),
+    );
     if (!hit) throw new Error(`${path.relative(root, file)} exports from ${spec}, which is not a file here`);
     return hit;
   };
@@ -32,11 +37,19 @@ function namesOf(file: string, seen = new Set<string>()): string[] {
   for (const m of src.matchAll(/^export \* as (\w+) from/gm)) names.push(m[1]!);
   for (const m of src.matchAll(/^export (?:type )?\{([^}]*)\}/gm)) {
     for (const part of m[1]!.split(',')) {
-      const name = part.trim().replace(/^type\s+/, '').split(/\s+as\s+/).pop()!.trim();
+      const name = part
+        .trim()
+        .replace(/^type\s+/, '')
+        .split(/\s+as\s+/)
+        .pop()!
+        .trim();
       if (name) names.push(name);
     }
   }
-  for (const m of src.matchAll(/^export (?:declare )?(?:async )?(?:const|let|function\*?|class|interface|type|enum) (\w+)/gm)) names.push(m[1]!);
+  for (const m of src.matchAll(
+    /^export (?:declare )?(?:async )?(?:const|let|function\*?|class|interface|type|enum) (\w+)/gm,
+  ))
+    names.push(m[1]!);
   return names;
 }
 

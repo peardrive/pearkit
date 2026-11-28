@@ -22,10 +22,16 @@ export interface OrderedSelection<K> {
  */
 export function useOrderedSelection<K>(initial: K[] = [], { max }: { max?: number } = {}): OrderedSelection<K> {
   const [order, set] = useState<K[]>(initial);
-  const toggle = useCallback((key: K) => set((o) => (max != null && o.length >= max && !o.includes(key) ? o : toggleOrder(o, key))), [max]);
+  const toggle = useCallback(
+    (key: K) => set((o) => (max != null && o.length >= max && !o.includes(key) ? o : toggleOrder(o, key))),
+    [max],
+  );
   const sendLast = useCallback((key: K) => set((o) => last(o, key)), []);
   const sendFirst = useCallback((key: K) => set((o) => first(o, key)), []);
   const clear = useCallback(() => set([]), []);
   const numberOf = useCallback((key: K) => orderNumber(order, key), [order]);
-  return useMemo(() => ({ order, toggle, numberOf, sendLast, sendFirst, clear, set }), [order, toggle, numberOf, sendLast, sendFirst, clear]);
+  return useMemo(
+    () => ({ order, toggle, numberOf, sendLast, sendFirst, clear, set }),
+    [order, toggle, numberOf, sendLast, sendFirst, clear],
+  );
 }

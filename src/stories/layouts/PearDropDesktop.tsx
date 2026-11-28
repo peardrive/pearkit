@@ -57,8 +57,23 @@ function PrimaryActions() {
   const { collapsed } = useSidebar();
   return (
     <View className={collapsed ? 'items-center gap-2 pb-2.5' : 'w-full flex-row gap-2 pb-2.5'}>
-      <Button variant="primary" size="lg" glow fill={!collapsed} icon="arrow-up" label={collapsed ? undefined : 'Send'} accessibilityLabel="Send" />
-      <Button variant="secondary" size="lg" fill={!collapsed} icon="arrow-down" label={collapsed ? undefined : 'Receive'} accessibilityLabel="Receive" />
+      <Button
+        variant="primary"
+        size="lg"
+        glow
+        fill={!collapsed}
+        icon="arrow-up"
+        label={collapsed ? undefined : 'Send'}
+        accessibilityLabel="Send"
+      />
+      <Button
+        variant="secondary"
+        size="lg"
+        fill={!collapsed}
+        icon="arrow-down"
+        label={collapsed ? undefined : 'Receive'}
+        accessibilityLabel="Receive"
+      />
     </View>
   );
 }
@@ -67,15 +82,33 @@ function NetworkFooter({ paused, setPaused }: { paused: boolean; setPaused: (p: 
   const { collapsed } = useSidebar();
   return (
     <SidebarFooter>
-      <NetworkStatusCard compact={collapsed} state="connected" peers={3} upload="1.2 MB/s" download="3.8 MB/s" paused={paused} onPausedChange={setPaused} />
+      <NetworkStatusCard
+        compact={collapsed}
+        state="connected"
+        peers={3}
+        upload="1.2 MB/s"
+        download="3.8 MB/s"
+        paused={paused}
+        onPausedChange={setPaused}
+      />
       <View className="h-2" />
       <SidebarItem icon="setting-2-bold" label="Settings" />
     </SidebarFooter>
   );
 }
 
-function AppSidebar({ filter, setFilter, defaultCollapsed, resizable, counts }: {
-  filter: string; setFilter: (f: string) => void; defaultCollapsed?: boolean; resizable?: boolean; counts: Record<string, number>;
+function AppSidebar({
+  filter,
+  setFilter,
+  defaultCollapsed,
+  resizable,
+  counts,
+}: {
+  filter: string;
+  setFilter: (f: string) => void;
+  defaultCollapsed?: boolean;
+  resizable?: boolean;
+  counts: Record<string, number>;
 }) {
   const [paused, setPaused] = useState(false);
   return (
@@ -88,16 +121,64 @@ function AppSidebar({ filter, setFilter, defaultCollapsed, resizable, counts }: 
       <PrimaryActions />
       <SidebarContent>
         <SidebarSection title="Library">
-          <SidebarItem icon="grid-1" label="All Shares" count={counts.all} selected={filter === 'all'} onPress={() => setFilter('all')} />
-          <SidebarItem icon="export" label="Sharing now" badge={{ value: counts.sharing, tone: 'warning' }} selected={filter === 'sharing'} onPress={() => setFilter('sharing')} />
-          <SidebarItem icon="import" label="Received" count={5} selected={filter === 'received'} onPress={() => setFilter('received')} />
-          <SidebarItem icon="star" label="Favorites" count={counts.favorites} selected={filter === 'favorites'} onPress={() => setFilter('favorites')} />
+          <SidebarItem
+            icon="grid-1"
+            label="All Shares"
+            count={counts.all}
+            selected={filter === 'all'}
+            onPress={() => setFilter('all')}
+          />
+          <SidebarItem
+            icon="export"
+            label="Sharing now"
+            badge={{ value: counts.sharing, tone: 'warning' }}
+            selected={filter === 'sharing'}
+            onPress={() => setFilter('sharing')}
+          />
+          <SidebarItem
+            icon="import"
+            label="Received"
+            count={5}
+            selected={filter === 'received'}
+            onPress={() => setFilter('received')}
+          />
+          <SidebarItem
+            icon="star"
+            label="Favorites"
+            count={counts.favorites}
+            selected={filter === 'favorites'}
+            onPress={() => setFilter('favorites')}
+          />
         </SidebarSection>
         <SidebarSection title="Status">
-          <SidebarItem dot="success" label="Active" count={3} selected={filter === 'active'} onPress={() => setFilter('active')} />
-          <SidebarItem dot="primary" label="Completed" count={4} selected={filter === 'completed'} onPress={() => setFilter('completed')} />
-          <SidebarItem dot="danger" label="Failed" badge={{ value: 1, tone: 'danger' }} selected={filter === 'failed'} onPress={() => setFilter('failed')} />
-          <SidebarItem dot="neutral" label="Inactive" count={2} selected={filter === 'inactive'} onPress={() => setFilter('inactive')} />
+          <SidebarItem
+            dot="success"
+            label="Active"
+            count={3}
+            selected={filter === 'active'}
+            onPress={() => setFilter('active')}
+          />
+          <SidebarItem
+            dot="primary"
+            label="Completed"
+            count={4}
+            selected={filter === 'completed'}
+            onPress={() => setFilter('completed')}
+          />
+          <SidebarItem
+            dot="danger"
+            label="Failed"
+            badge={{ value: 1, tone: 'danger' }}
+            selected={filter === 'failed'}
+            onPress={() => setFilter('failed')}
+          />
+          <SidebarItem
+            dot="neutral"
+            label="Inactive"
+            count={2}
+            selected={filter === 'inactive'}
+            onPress={() => setFilter('inactive')}
+          />
         </SidebarSection>
         <SidebarSection title="Folders">
           <SidebarItem icon="folder" iconTone="accent" label="Personal" count={12} />
@@ -112,22 +193,48 @@ function AppSidebar({ filter, setFilter, defaultCollapsed, resizable, counts }: 
 /* ───────── List ───────── */
 
 const filterTitle: Record<string, string> = {
-  all: 'All Shares', sharing: 'Sharing now', received: 'Received', favorites: 'Favorites',
-  active: 'Active', completed: 'Completed', failed: 'Failed', inactive: 'Inactive',
+  all: 'All Shares',
+  sharing: 'Sharing now',
+  received: 'Received',
+  favorites: 'Favorites',
+  active: 'Active',
+  completed: 'Completed',
+  failed: 'Failed',
+  inactive: 'Inactive',
 };
 
 function applyFilter(items: DemoShare[], filter: string) {
   switch (filter) {
-    case 'sharing': return items.filter((s) => s.status === 'sharing');
-    case 'favorites': return items.filter((s) => s.favorite);
-    case 'active': case 'completed': case 'failed': case 'inactive': return items.filter((s) => s.status === filter);
-    case 'received': return [];
-    default: return items;
+    case 'sharing':
+      return items.filter((s) => s.status === 'sharing');
+    case 'favorites':
+      return items.filter((s) => s.favorite);
+    case 'active':
+    case 'completed':
+    case 'failed':
+    case 'inactive':
+      return items.filter((s) => s.status === filter);
+    case 'received':
+      return [];
+    default:
+      return items;
   }
 }
 
-function ListPane({ items, filter, selectedId, onSelect, query, setQuery }: {
-  items: DemoShare[]; filter: string; selectedId: string | null; onSelect: (id: string) => void; query: string; setQuery: (q: string) => void;
+function ListPane({
+  items,
+  filter,
+  selectedId,
+  onSelect,
+  query,
+  setQuery,
+}: {
+  items: DemoShare[];
+  filter: string;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  query: string;
+  setQuery: (q: string) => void;
 }) {
   const inProgress = items.filter((s) => s.group === 'in-progress');
   const recent = items.filter((s) => s.group === 'recent');
@@ -166,7 +273,13 @@ function ListPane({ items, filter, selectedId, onSelect, query, setQuery }: {
           icon={query ? 'search-normal' : 'folder-open'}
           title={query ? 'No matches' : 'Nothing here yet'}
           description={query ? `No shares match “${query}”.` : 'Send a file or folder and it will show up here.'}
-          actions={query ? <Button size="sm" variant="secondary" label="Clear search" onPress={() => setQuery('')} /> : <Button size="sm" variant="primary" icon="arrow-up" label="Send" />}
+          actions={
+            query ? (
+              <Button size="sm" variant="secondary" label="Clear search" onPress={() => setQuery('')} />
+            ) : (
+              <Button size="sm" variant="primary" icon="arrow-up" label="Send" />
+            )
+          }
         />
       ) : (
         <PaneBody contentClassName="gap-0.5 px-3 pb-3">
@@ -188,7 +301,11 @@ function DetailPane({ share, showTooltip }: { share: DemoShare | undefined; show
     return (
       <Pane glow>
         <Toolbar dragRegion />
-        <EmptyState icon="info-circle" title="Select a share" description="Pick a file or folder on the left to see its transfer, link and details." />
+        <EmptyState
+          icon="info-circle"
+          title="Select a share"
+          description="Pick a file or folder on the left to see its transfer, link and details."
+        />
       </Pane>
     );
   }
@@ -197,7 +314,12 @@ function DetailPane({ share, showTooltip }: { share: DemoShare | undefined; show
   return (
     <Pane glow>
       <Toolbar dragRegion>
-        <ToolbarButton icon={isFav ? 'star-bold' : 'star'} tone={isFav ? 'favorite' : undefined} label={isFav ? 'Unfavorite' : 'Favorite'} onPress={() => setFavorite((f) => ({ ...f, [share.id]: !isFav }))} />
+        <ToolbarButton
+          icon={isFav ? 'star-bold' : 'star'}
+          tone={isFav ? 'favorite' : undefined}
+          label={isFav ? 'Unfavorite' : 'Favorite'}
+          onPress={() => setFavorite((f) => ({ ...f, [share.id]: !isFav }))}
+        />
         <ToolbarButton icon="copy" label="Copy link" shortcut="⌘C" active={showTooltip} tooltipOpen={showTooltip} />
         <ToolbarButton icon="scan-barcode" label="Show QR" />
         <ToolbarButton icon="folder-open" label="Show in Finder" />
@@ -209,12 +331,23 @@ function DetailPane({ share, showTooltip }: { share: DemoShare | undefined; show
       <PaneBody contentClassName="gap-4 px-[26px] pb-5 pt-[22px]">
         <FileHeader
           title={share.name}
-          meta={[share.kind === 'folder' ? `Folder · ${share.files} files` : share.typeLabel.split(' ').pop() ?? '', share.size, `Added ${share.added.split(' · ')[0]}`]}
+          meta={[
+            share.kind === 'folder' ? `Folder · ${share.files} files` : (share.typeLabel.split(' ').pop() ?? ''),
+            share.size,
+            `Added ${share.added.split(' · ')[0]}`,
+          ]}
           thumbnail={{ source: share.image, kind: share.kind }}
           status={share.status}
         />
         {inFlight ? (
-          <TransferCard progress={share.progress!} speed="1.2 MB/s" eta={4} transferred={share.bytes * share.progress!} total={share.bytes} peers={share.peers} />
+          <TransferCard
+            progress={share.progress!}
+            speed="1.2 MB/s"
+            eta={4}
+            transferred={share.bytes * share.progress!}
+            total={share.bytes}
+            peers={share.peers}
+          />
         ) : null}
         <ShareLinkCard link={share.link} />
         <KeyValueList
@@ -226,7 +359,11 @@ function DetailPane({ share, showTooltip }: { share: DemoShare | undefined; show
           ]}
         />
         <View className="min-h-4 flex-1" />
-        <DangerZone description={share.kind === 'folder' ? 'Peers will lose access to this folder' : 'Peers will lose access to this file'} />
+        <DangerZone
+          description={
+            share.kind === 'folder' ? 'Peers will lose access to this folder' : 'Peers will lose access to this file'
+          }
+        />
       </PaneBody>
     </Pane>
   );
@@ -234,7 +371,15 @@ function DetailPane({ share, showTooltip }: { share: DemoShare | undefined; show
 
 /* ───────── Screen ───────── */
 
-export function PearDropDesktop({ framed = true, initialSelectedId = 'photo_2', defaultCollapsed, resizable = true, empty, showTooltip, height = 738 }: PearDropDesktopProps) {
+export function PearDropDesktop({
+  framed = true,
+  initialSelectedId = 'photo_2',
+  defaultCollapsed,
+  resizable = true,
+  empty,
+  showTooltip,
+  height = 738,
+}: PearDropDesktopProps) {
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(empty ? null : initialSelectedId);
@@ -254,8 +399,21 @@ export function PearDropDesktop({ framed = true, initialSelectedId = 'photo_2', 
   return (
     <View style={{ height, width: '100%' }}>
       <AppWindow framed={framed}>
-        <AppSidebar filter={filter} setFilter={setFilter} defaultCollapsed={defaultCollapsed} resizable={resizable} counts={counts} />
-        <ListPane items={visible} filter={filter} selectedId={selectedId} onSelect={setSelectedId} query={query} setQuery={setQuery} />
+        <AppSidebar
+          filter={filter}
+          setFilter={setFilter}
+          defaultCollapsed={defaultCollapsed}
+          resizable={resizable}
+          counts={counts}
+        />
+        <ListPane
+          items={visible}
+          filter={filter}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          query={query}
+          setQuery={setQuery}
+        />
         <DetailPane share={base.find((s) => s.id === selectedId)} showTooltip={showTooltip} />
       </AppWindow>
     </View>

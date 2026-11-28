@@ -36,7 +36,11 @@ export function canRecordAudio(): boolean {
   return typeof MediaRecorder !== 'undefined' && !!media()?.getUserMedia;
 }
 
-export function createWebRecorder({ shared = () => null, micId = () => null, log = () => {} }: WebRecorderOptions = {}): DebugRecorder {
+export function createWebRecorder({
+  shared = () => null,
+  micId = () => null,
+  log = () => {},
+}: WebRecorderOptions = {}): DebugRecorder {
   let cur: { rec: MediaRecorder; chunks: Blob[]; stream: MediaStream; own: boolean; t0: number } | null = null;
   let error: string | null = null;
   let stopping: Promise<RecordingResult | null> | null = null;
@@ -169,7 +173,9 @@ export function createWebRecorder({ shared = () => null, micId = () => null, log
   async function mics(): Promise<MicrophoneInfo[]> {
     try {
       const list = await media()!.enumerateDevices();
-      return list.filter((d) => d.kind === 'audioinput').map((d, i) => ({ id: d.deviceId, label: d.label || `Microphone ${i + 1}` }));
+      return list
+        .filter((d) => d.kind === 'audioinput')
+        .map((d, i) => ({ id: d.deviceId, label: d.label || `Microphone ${i + 1}` }));
     } catch {
       return [];
     }

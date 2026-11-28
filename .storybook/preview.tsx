@@ -19,7 +19,15 @@ const QUIET_SCROLLBARS = `
   *:hover::-webkit-scrollbar-thumb { background: rgb(128 128 128 / 0.45); }
 `;
 
-function ThemedCanvas({ themeName, storyId, children }: { themeName: string; storyId: string; children: React.ReactNode }) {
+function ThemedCanvas({
+  themeName,
+  storyId,
+  children,
+}: {
+  themeName: string;
+  storyId: string;
+  children: React.ReactNode;
+}) {
   const theme = storybookThemes[themeName] ?? storybookThemes.dark;
   const content = useRef<HTMLDivElement>(null);
   // Tell whoever frames this preview how tall the story is, so the frame can fit it (Pearkit Studio).
@@ -33,7 +41,14 @@ function ThemedCanvas({ themeName, storyId, children }: { themeName: string; sto
       if (!kids.length) return;
       const bottom = Math.max(...kids.map((k) => k.getBoundingClientRect().bottom));
       const top = Math.min(...kids.map((k) => k.getBoundingClientRect().top));
-      window.parent.postMessage({ type: 'pearkit-preview-size', id: storyId, height: Math.ceil(bottom - Math.min(top, 16) + 16 + window.scrollY) }, '*');
+      window.parent.postMessage(
+        {
+          type: 'pearkit-preview-size',
+          id: storyId,
+          height: Math.ceil(bottom - Math.min(top, 16) + 16 + window.scrollY),
+        },
+        '*',
+      );
     };
     const ro = new ResizeObserver(say);
     for (const k of el.children) ro.observe(k);
@@ -82,8 +97,20 @@ const preview: Preview = {
       storySort: {
         // The categories, in the order of AGENTS.md. A folder in src/components is a section here.
         order: [
-          'Introduction', 'Docs', 'Foundations', 'Buttons', 'Input', 'Feedback', 'People', 'Files', 'Media',
-          'Conversation', 'Frame', 'Tools', 'Layouts', '*',
+          'Introduction',
+          'Docs',
+          'Foundations',
+          'Buttons',
+          'Input',
+          'Feedback',
+          'People',
+          'Files',
+          'Media',
+          'Conversation',
+          'Frame',
+          'Tools',
+          'Layouts',
+          '*',
         ],
       },
     },

@@ -26,6 +26,7 @@ Releases, hotfixes, versioning and the one-time GitHub setup are in [releasing.m
 ```bash
 npm install
 npm run storybook       # http://localhost:6006
+npm run format          # Prettier; CI runs `npm run format:check`
 npm run typecheck
 npm run build-storybook # static Storybook in storybook-static/
 npm run prepare         # build lib/ with react-native-builder-bob
@@ -52,6 +53,13 @@ examples/         Electron and React Native starter code
 tailwind.preset.js · global.css · vite.js
 ```
 
+## Formatting
+
+Prettier decides the layout; nobody argues about it in review. `npm run format` fixes the whole
+repo, and CI fails on `npm run format:check`, so run the former before pushing. The settings are
+`.prettierrc.json` (single quotes, 120 columns, trailing commas) and `.prettierignore` keeps the
+built output, the lockfile and the generated `src/icons/registry.ts` out of it.
+
 ## Rules of thumb
 
 1. **Only React Native primitives.** No DOM elements, no `react-dom`. If something truly needs the web, use `Platform.OS === 'web'` or a `.web.tsx` file.
@@ -67,8 +75,8 @@ tailwind.preset.js · global.css · vite.js
 Two forms, nothing else:
 
 ```ts
-import { cn } from '@/utils/cn';            // crossing folders
-import { Scrubber } from './Scrubber';      // inside the same folder
+import { cn } from '@/utils/cn'; // crossing folders
+import { Scrubber } from './Scrubber'; // inside the same folder
 ```
 
 `@/` is `src/`, set once in `tsconfig.json` (`paths`). Babel turns it into a relative path when it

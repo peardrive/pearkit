@@ -24,7 +24,18 @@ export interface FileHeaderProps {
 }
 
 /** Hero block at the top of the detail pane: big preview, name, meta and status. */
-export function FileHeader({ title, meta, thumbnail, status, statusLabel, statusTone, children, layout = 'horizontal', className, style }: FileHeaderProps) {
+export function FileHeader({
+  title,
+  meta,
+  thumbnail,
+  status,
+  statusLabel,
+  statusTone,
+  children,
+  layout = 'horizontal',
+  className,
+  style,
+}: FileHeaderProps) {
   const metaText = Array.isArray(meta) ? meta.filter(Boolean).join(' · ') : meta;
   const thumb = React.isValidElement(thumbnail) ? (
     thumbnail

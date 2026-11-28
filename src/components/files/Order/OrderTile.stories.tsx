@@ -12,7 +12,14 @@ import { Showcase, Column } from '@/stories/helpers';
 const meta: Meta<typeof OrderTile> = {
   title: 'OrderTile',
   component: OrderTile,
-  parameters: { docs: { description: { component: 'Choosing things in order. A tap gives a tile the next number (1, 2, 3) in place of a check mark; a tap on a chosen tile lets it go and the ones after it move up. Number 1 leads: the main picture or video of a post. `useOrderedSelection` holds the order, `OrderBadge` is the number alone, and the rule itself is in `utils/order` for pages that are not React.' } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Choosing things in order. A tap gives a tile the next number (1, 2, 3) in place of a check mark; a tap on a chosen tile lets it go and the ones after it move up. Number 1 leads: the main picture or video of a post. `useOrderedSelection` holds the order, `OrderBadge` is the number alone, and the rule itself is in `utils/order` for pages that are not React.',
+      },
+    },
+  },
 };
 export default meta;
 
@@ -24,14 +31,24 @@ function Grid({ max }: { max?: number }) {
     <View style={{ gap: 10, width: 4 * 84 + 3 * 6 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {COLOURS.map((c, i) => (
-          <OrderTile key={i} n={sel.numberOf(i)} onPress={() => sel.toggle(i)} size={84} label={`Picture ${i + 1}`} dimUnchosen chosen={sel.order.length}>
+          <OrderTile
+            key={i}
+            n={sel.numberOf(i)}
+            onPress={() => sel.toggle(i)}
+            size={84}
+            label={`Picture ${i + 1}`}
+            dimUnchosen
+            chosen={sel.order.length}
+          >
             <View style={{ flex: 1, backgroundColor: c }} />
           </OrderTile>
         ))}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Text variant="caption" tone="muted" style={{ flex: 1 }}>
-          {sel.order.length ? `In this order: ${sel.order.map((i) => i + 1).join(', ')}. The first one leads.` : 'Tap the pictures in the order you want them.'}
+          {sel.order.length
+            ? `In this order: ${sel.order.map((i) => i + 1).join(', ')}. The first one leads.`
+            : 'Tap the pictures in the order you want them.'}
         </Text>
         <Button label="Clear" size="sm" variant="ghost" onPress={sel.clear} disabled={!sel.order.length} />
       </View>
@@ -78,7 +95,9 @@ export const Badges: StoryObj<typeof OrderTile> = {
         <OrderBadge n={128} />
       </Showcase>
       <Showcase title="Not chosen: an empty ring, or nothing">
-        <View style={{ backgroundColor: '#2a7ab4', padding: 8, borderRadius: 8 }}><OrderBadge n={0} /></View>
+        <View style={{ backgroundColor: '#2a7ab4', padding: 8, borderRadius: 8 }}>
+          <OrderBadge n={0} />
+        </View>
         <OrderBadge n={0} empty="none" />
       </Showcase>
       <Showcase title="Sizes">

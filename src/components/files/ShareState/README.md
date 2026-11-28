@@ -6,17 +6,17 @@ state a share is in; this piece decides everything a person sees about it.
 
 See it: `npm run storybook`, then **Components → ShareState**.
 
-| State | Line | Colour | Bar | Button |
-| --- | --- | --- | --- | --- |
-| `active` | Active | green | none | |
-| `sharing` | Sharing 12% | amber | moving | |
-| `downloading` | Downloading 48% | amber | moving | Pause |
-| `starting` | Starting | amber | moving | Pause |
-| `waiting` | Waiting 23% | amber | holding (flat, faint amber) | Pause |
-| `paused` | Paused 23% | amber | stopped (flat grey) | Resume |
-| `inactive` | Inactive | grey, row drawn fainter | none | |
-| `choose` | Choose files | amber | none | |
-| `attention` | what is wrong ("Not enough space") | red | none | |
+| State         | Line                               | Colour                  | Bar                         | Button |
+| ------------- | ---------------------------------- | ----------------------- | --------------------------- | ------ |
+| `active`      | Active                             | green                   | none                        |        |
+| `sharing`     | Sharing 12%                        | amber                   | moving                      |        |
+| `downloading` | Downloading 48%                    | amber                   | moving                      | Pause  |
+| `starting`    | Starting                           | amber                   | moving                      | Pause  |
+| `waiting`     | Waiting 23%                        | amber                   | holding (flat, faint amber) | Pause  |
+| `paused`      | Paused 23%                         | amber                   | stopped (flat grey)         | Resume |
+| `inactive`    | Inactive                           | grey, row drawn fainter | none                        |        |
+| `choose`      | Choose files                       | amber                   | none                        |        |
+| `attention`   | what is wrong ("Not enough space") | red                     | none                        |        |
 
 ## The rules it holds
 

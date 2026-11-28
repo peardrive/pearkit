@@ -20,7 +20,15 @@ const meta: Meta<typeof WindowControls> = {
     showGlyphs: { control: 'inline-radio', options: ['hover', 'always', 'never'] },
     zoomGlyph: { control: 'inline-radio', options: ['fullscreen', 'plus'] },
   },
-  args: { showGlyphs: 'hover', zoomGlyph: 'fullscreen', size: 12, gap: 8, onClose: fn(), onMinimize: fn(), onZoom: fn() },
+  args: {
+    showGlyphs: 'hover',
+    zoomGlyph: 'fullscreen',
+    size: 12,
+    gap: 8,
+    onClose: fn(),
+    onMinimize: fn(),
+    onZoom: fn(),
+  },
 };
 export default meta;
 type Story = StoryObj<typeof WindowControls>;
@@ -31,12 +39,24 @@ export const Playground: Story = {};
 export const States: Story = {
   render: () => (
     <Column>
-      <Showcase title="Focused · hover glyphs"><WindowControls /></Showcase>
-      <Showcase title="Glyphs always"><WindowControls showGlyphs="always" /></Showcase>
-      <Showcase title="Zoom glyph: plus"><WindowControls showGlyphs="always" zoomGlyph="plus" /></Showcase>
-      <Showcase title="Window unfocused"><WindowControls focused={false} /></Showcase>
-      <Showcase title="Close only (dialogs)"><WindowControls hide={['minimize', 'zoom']} /></Showcase>
-      <Showcase title="Larger"><WindowControls size={14} gap={9} showGlyphs="always" /></Showcase>
+      <Showcase title="Focused · hover glyphs">
+        <WindowControls />
+      </Showcase>
+      <Showcase title="Glyphs always">
+        <WindowControls showGlyphs="always" />
+      </Showcase>
+      <Showcase title="Zoom glyph: plus">
+        <WindowControls showGlyphs="always" zoomGlyph="plus" />
+      </Showcase>
+      <Showcase title="Window unfocused">
+        <WindowControls focused={false} />
+      </Showcase>
+      <Showcase title="Close only (dialogs)">
+        <WindowControls hide={['minimize', 'zoom']} />
+      </Showcase>
+      <Showcase title="Larger">
+        <WindowControls size={14} gap={9} showGlyphs="always" />
+      </Showcase>
     </Column>
   ),
 };
@@ -48,7 +68,9 @@ export const InTitleBar: Story = {
     <DragRegion className="h-11 w-[480px] flex-row items-center gap-3 rounded-t-card border border-overlay/[0.08] bg-pane px-3.5">
       <WindowControls />
       <View className="flex-1 items-center pr-14">
-        <Text variant="label" weight="semibold" tone="muted">PearDrop</Text>
+        <Text variant="label" weight="semibold" tone="muted">
+          PearDrop
+        </Text>
       </View>
     </DragRegion>
   ),

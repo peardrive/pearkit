@@ -43,8 +43,13 @@ export function clamp(value: number, min: number, max: number): number {
 export function formatClock(seconds: number, fractionDigits = 0): string {
   const s = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
   const whole = Math.floor(s);
-  const h = Math.floor(whole / 3600), m = Math.floor((whole % 3600) / 60), sec = whole % 60;
-  const frac = fractionDigits > 0 ? `.${String(Math.floor((s - whole) * 10 ** fractionDigits)).padStart(fractionDigits, '0')}` : '';
+  const h = Math.floor(whole / 3600),
+    m = Math.floor((whole % 3600) / 60),
+    sec = whole % 60;
+  const frac =
+    fractionDigits > 0
+      ? `.${String(Math.floor((s - whole) * 10 ** fractionDigits)).padStart(fractionDigits, '0')}`
+      : '';
   const mm = h ? String(m).padStart(2, '0') : String(m);
   return `${h ? `${h}:` : ''}${mm}:${String(sec).padStart(2, '0')}${frac}`;
 }

@@ -34,7 +34,16 @@ const sizes: Record<RecordButtonSize, { box: string; disc: number; square: numbe
  * never looks for a second control, and a pulsing square says "recording" from across the room. The label beside it
  * is the app's: the state's name, or the clock while a take runs.
  */
-export function RecordButton({ state, label, size = 'md', tooltip, disabled, className, style, ...rest }: RecordButtonProps) {
+export function RecordButton({
+  state,
+  label,
+  size = 'md',
+  tooltip,
+  disabled,
+  className,
+  style,
+  ...rest
+}: RecordButtonProps) {
   const theme = useTheme();
   const s = sizes[size];
   const recording = state === 'recording';
@@ -43,11 +52,17 @@ export function RecordButton({ state, label, size = 'md', tooltip, disabled, cla
   const pulse = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(shape, { toValue: recording ? 1 : 0, duration: 280, useNativeDriver: false }).start();
-    if (!recording) { pulse.stopAnimation(); pulse.setValue(0); return; }
-    const loop = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration: 800, useNativeDriver: false }),
-      Animated.timing(pulse, { toValue: 0, duration: 800, useNativeDriver: false }),
-    ]));
+    if (!recording) {
+      pulse.stopAnimation();
+      pulse.setValue(0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 800, useNativeDriver: false }),
+        Animated.timing(pulse, { toValue: 0, duration: 800, useNativeDriver: false }),
+      ]),
+    );
     loop.start();
     return () => loop.stop();
   }, [recording, shape, pulse]);
@@ -67,34 +82,72 @@ export function RecordButton({ state, label, size = 'md', tooltip, disabled, cla
         s.box,
         off && 'opacity-50',
       )}
-      style={{ boxShadow: `0 1px 0 ${withAlpha(theme.colors.overlay, 0.12)} inset, 0 3px 8px ${withAlpha(theme.colors.inset, 0.3)}` } as ViewStyle}
+      style={
+        {
+          boxShadow: `0 1px 0 ${withAlpha(theme.colors.overlay, 0.12)} inset, 0 3px 8px ${withAlpha(theme.colors.inset, 0.3)}`,
+        } as ViewStyle
+      }
       {...rest}
     >
       {/* the glow under the shape: steady at rest, breathing while recording */}
       <Animated.View
         pointerEvents="none"
-        style={{ position: 'absolute', width: s.disc, height: s.disc, borderRadius: s.disc / 2, opacity: recording ? glowOpacity : 0.45, boxShadow: `0 0 ${recording ? 26 : 18}px ${recording ? 4 : -2}px ${withAlpha(theme.colors.rec, 0.6)}` } as ViewStyle}
+        style={
+          {
+            position: 'absolute',
+            width: s.disc,
+            height: s.disc,
+            borderRadius: s.disc / 2,
+            opacity: recording ? glowOpacity : 0.45,
+            boxShadow: `0 0 ${recording ? 26 : 18}px ${recording ? 4 : -2}px ${withAlpha(theme.colors.rec, 0.6)}`,
+          } as ViewStyle
+        }
       />
       <Animated.View
         pointerEvents="none"
         style={
           state === 'arm'
-            ? { width: s.disc, height: s.disc, borderRadius: s.disc / 2, borderWidth: s.ring, borderColor: theme.colors.rec }
+            ? {
+                width: s.disc,
+                height: s.disc,
+                borderRadius: s.disc / 2,
+                borderWidth: s.ring,
+                borderColor: theme.colors.rec,
+              }
             : { width: sizePx, height: sizePx, borderRadius: radius, backgroundColor: theme.colors.rec }
         }
       />
     </Pressable>
   );
   const withTip = tip ? (
-    <Tooltip label={tip.label} shortcut={tip.shortcut} placement={tip.placement} defaultOpen={tip.defaultOpen} disabled={off}>
+    <Tooltip
+      label={tip.label}
+      shortcut={tip.shortcut}
+      placement={tip.placement}
+      defaultOpen={tip.defaultOpen}
+      disabled={off}
+    >
       {button}
     </Tooltip>
-  ) : button;
-  if (!label) return <View className={className} style={style}>{withTip}</View>;
+  ) : (
+    button
+  );
+  if (!label)
+    return (
+      <View className={className} style={style}>
+        {withTip}
+      </View>
+    );
   return (
     <View className={cn('flex-row items-center gap-3', className)} style={style}>
       {withTip}
-      <Text variant="body" weight="semibold" tone={recording ? 'rec' : 'muted'} style={{ fontVariant: ['tabular-nums'], letterSpacing: 0.3 }} numberOfLines={1}>
+      <Text
+        variant="body"
+        weight="semibold"
+        tone={recording ? 'rec' : 'muted'}
+        style={{ fontVariant: ['tabular-nums'], letterSpacing: 0.3 }}
+        numberOfLines={1}
+      >
         {label}
       </Text>
     </View>

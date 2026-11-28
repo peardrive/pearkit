@@ -69,7 +69,11 @@ const MANY_SOUNDS: DemoFile[] = [
  * Storybook's browser does not list the sound tracks inside a file, so this stands in for an engine
  * that does: the list is the demo's, and choosing a line only moves the tick. The sound does not change.
  */
-function withDemoSound(engine: MediaEngine, sounds: readonly MediaAudioTrack[], chosen: { current: number }): MediaEngine {
+function withDemoSound(
+  engine: MediaEngine,
+  sounds: readonly MediaAudioTrack[],
+  chosen: { current: number },
+): MediaEngine {
   return {
     ...engine,
     audioTracks: () => ({ tracks: sounds, current: sounds[chosen.current] ?? null }),

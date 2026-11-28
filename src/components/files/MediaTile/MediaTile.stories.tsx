@@ -32,7 +32,13 @@ const meta: Meta<typeof MediaTile> = {
     aspectRatio: 16 / 9,
     reveal: 'always',
   },
-  decorators: [(Story) => <View style={{ width: 300 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 300 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 type Story = StoryObj<typeof MediaTile>;
@@ -42,14 +48,45 @@ export const Playground: Story = {};
 export const Variants: Story = {
   render: () => (
     <View className="w-[640px] flex-row flex-wrap gap-5">
-      {([
-        ['video · badge · hover for info', { source: dusk.source, title: dusk.title, meta: dusk.meta, badge: '4:29', onPress: () => {} }],
-        ['info always on', { source: harbor.source, title: harbor.title, meta: harbor.meta, reveal: 'always' as const, onPress: () => {} }],
-        ['selected', { source: ridge.source, title: ridge.title, meta: ridge.meta, badge: '12:04', reveal: 'always' as const, selected: true, onPress: () => {} }],
-        ['favorite · portrait', { source: harbor.source, aspectRatio: 2 / 3, favorite: true, onPress: () => {} }],
-        ['no picture yet: the kind icon', { source: null, kind: 'video' as const, title: 'Rendering…', reveal: 'always' as const }],
-        ['audio kind', { source: null, kind: 'audio' as const, title: 'Ember session', meta: '38:12', reveal: 'always' as const }],
-      ] as const).map(([label, props]) => (
+      {(
+        [
+          [
+            'video · badge · hover for info',
+            { source: dusk.source, title: dusk.title, meta: dusk.meta, badge: '4:29', onPress: () => {} },
+          ],
+          [
+            'info always on',
+            {
+              source: harbor.source,
+              title: harbor.title,
+              meta: harbor.meta,
+              reveal: 'always' as const,
+              onPress: () => {},
+            },
+          ],
+          [
+            'selected',
+            {
+              source: ridge.source,
+              title: ridge.title,
+              meta: ridge.meta,
+              badge: '12:04',
+              reveal: 'always' as const,
+              selected: true,
+              onPress: () => {},
+            },
+          ],
+          ['favorite · portrait', { source: harbor.source, aspectRatio: 2 / 3, favorite: true, onPress: () => {} }],
+          [
+            'no picture yet: the kind icon',
+            { source: null, kind: 'video' as const, title: 'Rendering…', reveal: 'always' as const },
+          ],
+          [
+            'audio kind',
+            { source: null, kind: 'audio' as const, title: 'Ember session', meta: '38:12', reveal: 'always' as const },
+          ],
+        ] as const
+      ).map(([label, props]) => (
         <View key={label} className="w-[300px] gap-1.5">
           <Text variant="micro">{label}</Text>
           <MediaTile aspectRatio={16 / 9} {...props} />
@@ -72,11 +109,15 @@ export const HoverPreview: Story = {
           meta={dusk.meta}
           badge="4:29"
           onHoverChange={setHovered}
-          preview={hovered ? (
-            <View className="flex-1 items-center justify-center bg-background/60">
-              <Text variant="caption" weight="semibold">host preview playing…</Text>
-            </View>
-          ) : null}
+          preview={
+            hovered ? (
+              <View className="flex-1 items-center justify-center bg-background/60">
+                <Text variant="caption" weight="semibold">
+                  host preview playing…
+                </Text>
+              </View>
+            ) : null
+          }
           onPress={() => {}}
         />
       </View>

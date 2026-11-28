@@ -30,13 +30,30 @@ export function QuickSettings({ title, children, footer, width = 300, className,
     <View
       accessibilityRole="menu"
       className={cn('rounded-2xl border border-overlay/10 bg-pane p-2', className)}
-      style={[{ width, boxShadow: `0 12px 32px ${withAlpha(theme.colors.inset, 0.5)}, 0 1px 0 ${withAlpha(theme.colors.overlay, 0.06)} inset` } as ViewStyle, style]}
+      style={[
+        {
+          width,
+          boxShadow: `0 12px 32px ${withAlpha(theme.colors.inset, 0.5)}, 0 1px 0 ${withAlpha(theme.colors.overlay, 0.06)} inset`,
+        } as ViewStyle,
+        style,
+      ]}
     >
-      {title ? <Text variant="overline" tone="muted" className="px-2 pb-1 pt-1">{title}</Text> : null}
+      {title ? (
+        <Text variant="overline" tone="muted" className="px-2 pb-1 pt-1">
+          {title}
+        </Text>
+      ) : null}
       <View>{children}</View>
       {footer ? (
         <View className="pt-1.5">
-          <Button label={footer.label} variant="subtle" size="sm" fullWidth onPress={footer.onPress} disabled={footer.disabled} />
+          <Button
+            label={footer.label}
+            variant="subtle"
+            size="sm"
+            fullWidth
+            onPress={footer.onPress}
+            disabled={footer.disabled}
+          />
         </View>
       ) : null}
     </View>
@@ -61,8 +78,14 @@ export function QuickSettingsLine({ icon, name, detail, children, dim, className
     <View className={cn('min-h-[44px] flex-row items-center gap-3 rounded-xl px-2', dim && 'opacity-50', className)}>
       {icon ? renderIcon(icon, { size: 18, tone: 'icon' }) : null}
       <View className="flex-1">
-        <Text variant="body-sm" weight="medium" numberOfLines={1}>{name}</Text>
-        {detail ? <Text variant="micro" tone="muted" numberOfLines={2}>{detail}</Text> : null}
+        <Text variant="body-sm" weight="medium" numberOfLines={1}>
+          {name}
+        </Text>
+        {detail ? (
+          <Text variant="micro" tone="muted" numberOfLines={2}>
+            {detail}
+          </Text>
+        ) : null}
       </View>
       <View className="flex-row items-center gap-2">{children}</View>
     </View>

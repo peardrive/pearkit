@@ -44,9 +44,20 @@ Metro resolves pearkit through its `react-native` field to the TypeScript source
 The default theme expects the [Expo Google Fonts](https://github.com/expo/google-fonts) family names:
 
 ```tsx
-import { useFonts, PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans';
+import {
+  useFonts,
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+} from '@expo-google-fonts/plus-jakarta-sans';
 
-const [loaded] = useFonts({ PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold });
+const [loaded] = useFonts({
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+});
 ```
 
 Using other names or another font? Set `theme.fonts.native` — see [Theming → Fonts](./theming.md#fonts). Without fonts, text falls back to the system font with the right weights.
@@ -58,17 +69,17 @@ React Native has no built-in clipboard. Components that copy (`LinkField`, `Shar
 ```tsx
 import * as Clipboard from 'expo-clipboard';
 
-<ShareLinkCard link={link} onCopy={(l) => Clipboard.setStringAsync(l)} />
+<ShareLinkCard link={link} onCopy={(l) => Clipboard.setStringAsync(l)} />;
 ```
 
 ## 4. What's different on native
 
-| Feature | Native behaviour |
-| --- | --- |
-| Hover states & tooltips | Tooltips open on long-press. `hover:` classes are ignored on touch devices. |
-| `WindowControls`, `DragRegion`, `app-region-*` | Desktop-only. Don't render the controls on phones; the utilities are no-ops. |
-| Sidebar resizing | Works with touch (PanResponder). Most phone layouts use a screen stack instead of a sidebar. |
-| Shadows (`glow`, tooltip, window) | Use `boxShadow`, supported on the New Architecture (RN 0.76+). |
+| Feature                                        | Native behaviour                                                                             |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Hover states & tooltips                        | Tooltips open on long-press. `hover:` classes are ignored on touch devices.                  |
+| `WindowControls`, `DragRegion`, `app-region-*` | Desktop-only. Don't render the controls on phones; the utilities are no-ops.                 |
+| Sidebar resizing                               | Works with touch (PanResponder). Most phone layouts use a screen stack instead of a sidebar. |
+| Shadows (`glow`, tooltip, window)              | Use `boxShadow`, supported on the New Architecture (RN 0.76+).                               |
 
 ## 5. Mobile layouts
 

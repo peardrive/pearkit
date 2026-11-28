@@ -93,7 +93,12 @@ export function createDebugNotes(opts: DebugNotesOptions): DebugNotes {
   try {
     const v = storage?.get(key);
     if (typeof v === 'string') micId = v || null;
-    else if (v && typeof (v as Promise<string | null>).then === 'function') (v as Promise<string | null>).then((s) => { micId = s || null; }).catch(() => {});
+    else if (v && typeof (v as Promise<string | null>).then === 'function')
+      (v as Promise<string | null>)
+        .then((s) => {
+          micId = s || null;
+        })
+        .catch(() => {});
   } catch {
     /* no storage: the default mic */
   }

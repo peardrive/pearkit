@@ -28,7 +28,10 @@ export function CountBadge({ value, tone, max = 99, hideZero, className, style }
     );
   }
   return (
-    <View className={cn('items-center justify-center rounded-full px-[7px] py-px', statusSoftBg[tone], className)} style={style}>
+    <View
+      className={cn('items-center justify-center rounded-full px-[7px] py-px', statusSoftBg[tone], className)}
+      style={style}
+    >
       <Text variant="micro" weight="semibold" className={statusText[tone]} numberOfLines={1}>
         {text}
       </Text>

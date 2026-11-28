@@ -24,7 +24,17 @@ export interface CommentRowProps<T extends CommentData = CommentData> {
 }
 
 /** One comment: who, when, the words, a heart with its number, Reply and the menu. An answer is set in. */
-export function CommentRow<T extends CommentData = CommentData>({ row, showWhere, formatTime = formatAgo, onLike, onReply, onMenu, onSeek, className, style }: CommentRowProps<T>) {
+export function CommentRow<T extends CommentData = CommentData>({
+  row,
+  showWhere,
+  formatTime = formatAgo,
+  onLike,
+  onReply,
+  onMenu,
+  onSeek,
+  className,
+  style,
+}: CommentRowProps<T>) {
   const theme = useTheme();
   const { comment: c, depth, replyTo } = row;
   const name = c.name || '?';
@@ -34,14 +44,34 @@ export function CommentRow<T extends CommentData = CommentData>({ row, showWhere
       <Avatar seed={c.author || 'x'} size={depth ? 26 : 32} label={c.name || undefined} />
       <View className="min-w-0 flex-1">
         <Text variant="caption" numberOfLines={1}>
-          <Text variant="caption" weight="bold" tone="foreground">{name}</Text>
-          {showWhere && c.where ? <Text variant="caption" tone="muted"> in {c.where}</Text> : null}
-          <Text variant="caption" tone="subtle">{'\u00a0\u00a0'}{formatTime(c.at)}</Text>
+          <Text variant="caption" weight="bold" tone="foreground">
+            {name}
+          </Text>
+          {showWhere && c.where ? (
+            <Text variant="caption" tone="muted">
+              {' '}
+              in {c.where}
+            </Text>
+          ) : null}
+          <Text variant="caption" tone="subtle">
+            {'\u00a0\u00a0'}
+            {formatTime(c.at)}
+          </Text>
         </Text>
         <Text variant="body-sm" selectable>
-          {replyTo ? <Text variant="body-sm" weight="semibold" tone="primary-text">{replyTo.name || '?'} </Text> : null}
+          {replyTo ? (
+            <Text variant="body-sm" weight="semibold" tone="primary-text">
+              {replyTo.name || '?'}{' '}
+            </Text>
+          ) : null}
           {c.seconds != null ? (
-            <Text variant="body-sm" weight="semibold" tone="primary-text" onPress={onSeek ? () => onSeek(c.seconds as number, c) : undefined} accessibilityRole={onSeek ? 'link' : undefined}>
+            <Text
+              variant="body-sm"
+              weight="semibold"
+              tone="primary-text"
+              onPress={onSeek ? () => onSeek(c.seconds as number, c) : undefined}
+              accessibilityRole={onSeek ? 'link' : undefined}
+            >
               {formatClock(c.seconds)}{' '}
             </Text>
           ) : null}
@@ -57,16 +87,39 @@ export function CommentRow<T extends CommentData = CommentData>({ row, showWhere
             onPress={() => onLike?.(c)}
             className={cn('flex-row items-center gap-1', web && onLike && 'cursor-pointer')}
           >
-            <Icon name={c.liked ? 'heart-bold' : 'heart'} size={15} color={c.liked ? theme.colors.primary : theme.colors.muted} strokeWidth={1.8} />
-            {formatCount(c.likes) ? <Text variant="caption" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>{formatCount(c.likes)}</Text> : null}
+            <Icon
+              name={c.liked ? 'heart-bold' : 'heart'}
+              size={15}
+              color={c.liked ? theme.colors.primary : theme.colors.muted}
+              strokeWidth={1.8}
+            />
+            {formatCount(c.likes) ? (
+              <Text variant="caption" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>
+                {formatCount(c.likes)}
+              </Text>
+            ) : null}
           </Pressable>
           {onReply ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={`Reply to ${c.name || 'this comment'}`} hitSlop={10} onPress={() => onReply(c)} className={cn(web && 'cursor-pointer')}>
-              <Text variant="caption" weight="semibold" tone="muted">Reply</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Reply to ${c.name || 'this comment'}`}
+              hitSlop={10}
+              onPress={() => onReply(c)}
+              className={cn(web && 'cursor-pointer')}
+            >
+              <Text variant="caption" weight="semibold" tone="muted">
+                Reply
+              </Text>
             </Pressable>
           ) : null}
           {onMenu ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="More about this comment" hitSlop={10} onPress={() => onMenu(c)} className={cn(web && 'cursor-pointer')}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="More about this comment"
+              hitSlop={10}
+              onPress={() => onMenu(c)}
+              className={cn(web && 'cursor-pointer')}
+            >
               <Icon name="more" size={15} tone="muted" />
             </Pressable>
           ) : null}
@@ -76,8 +129,10 @@ export function CommentRow<T extends CommentData = CommentData>({ row, showWhere
   );
 }
 
-export interface CommentThreadProps<T extends CommentData = CommentData>
-  extends Pick<CommentRowProps<T>, 'showWhere' | 'formatTime' | 'onLike' | 'onReply' | 'onMenu' | 'onSeek'> {
+export interface CommentThreadProps<T extends CommentData = CommentData> extends Pick<
+  CommentRowProps<T>,
+  'showWhere' | 'formatTime' | 'onLike' | 'onReply' | 'onMenu' | 'onSeek'
+> {
   /** The comments, oldest first, as they came: answers are put under their comment here. */
   comments: readonly T[] | null | undefined;
   /** Drawn above the first comment (who liked it, where else it is…). */
@@ -95,7 +150,16 @@ export interface CommentThreadProps<T extends CommentData = CommentData>
  * The comments of a post or a file: each comment, the answers under it, a heart and Reply on each. It takes
  * the comments and callbacks only; reading them, sending and deleting are the app's.
  */
-export function CommentThread<T extends CommentData = CommentData>({ comments, header, emptyLabel = 'No comments yet.', listProps, listRef, className, style, ...row }: CommentThreadProps<T>) {
+export function CommentThread<T extends CommentData = CommentData>({
+  comments,
+  header,
+  emptyLabel = 'No comments yet.',
+  listProps,
+  listRef,
+  className,
+  style,
+  ...row
+}: CommentThreadProps<T>) {
   const rows = useMemo(() => commentTree(comments), [comments]);
   return (
     <FlatList
@@ -108,7 +172,9 @@ export function CommentThread<T extends CommentData = CommentData>({ comments, h
       ListHeaderComponent={header ?? undefined}
       ListEmptyComponent={
         <View className="items-center py-8">
-          <Text variant="body-sm" tone="muted">{emptyLabel}</Text>
+          <Text variant="body-sm" tone="muted">
+            {emptyLabel}
+          </Text>
         </View>
       }
       renderItem={({ item }) => <CommentRow row={item} {...row} />}

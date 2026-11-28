@@ -30,8 +30,19 @@ export function DangerZone({
   style,
 }: DangerZoneProps) {
   return (
-    <View className={cn('w-full gap-2.5', layout === 'horizontal' ? 'flex-row items-center' : 'items-start', className)} style={style}>
-      <Button variant="danger" size="md" icon={icon} label={actionLabel} onPress={onPress} disabled={disabled} className="h-auto py-2 pl-2.5 pr-3" />
+    <View
+      className={cn('w-full gap-2.5', layout === 'horizontal' ? 'flex-row items-center' : 'items-start', className)}
+      style={style}
+    >
+      <Button
+        variant="danger"
+        size="md"
+        icon={icon}
+        label={actionLabel}
+        onPress={onPress}
+        disabled={disabled}
+        className="h-auto py-2 pl-2.5 pr-3"
+      />
       {description ? (
         <Text variant="caption" tone="subtle" numberOfLines={2} className="shrink">
           {description}

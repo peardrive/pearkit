@@ -8,10 +8,23 @@ import { SidebarSurface } from '@/stories/helpers';
 const meta: Meta<typeof NetworkStatusCard> = {
   title: 'NetworkStatusCard',
   component: NetworkStatusCard,
-  parameters: { docs: { description: { component: 'P2P network summary for the sidebar footer: state dot, peer count, live rates and a pause/resume action. `compact` renders just the dot (with a tooltip) for the collapsed rail.' } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'P2P network summary for the sidebar footer: state dot, peer count, live rates and a pause/resume action. `compact` renders just the dot (with a tooltip) for the collapsed rail.',
+      },
+    },
+  },
   argTypes: { state: { control: 'inline-radio', options: ['connected', 'connecting', 'offline'] } },
   args: { state: 'connected', peers: 3, upload: '1.2 MB/s', download: '3.8 MB/s' },
-  decorators: [(Story) => <SidebarSurface><Story /></SidebarSurface>],
+  decorators: [
+    (Story) => (
+      <SidebarSurface>
+        <Story />
+      </SidebarSurface>
+    ),
+  ],
 };
 export default meta;
 type Story = StoryObj<typeof NetworkStatusCard>;
@@ -20,7 +33,15 @@ export const PauseResume: Story = {
   name: 'Pause / resume',
   render: (args) => {
     const [paused, setPaused] = useState(false);
-    return <NetworkStatusCard {...args} paused={paused} onPausedChange={setPaused} upload={paused ? 0 : 1258291} download={paused ? 0 : 3984588} />;
+    return (
+      <NetworkStatusCard
+        {...args}
+        paused={paused}
+        onPausedChange={setPaused}
+        upload={paused ? 0 : 1258291}
+        download={paused ? 0 : 3984588}
+      />
+    );
   },
 };
 export const States: Story = {
@@ -32,4 +53,13 @@ export const States: Story = {
     </View>
   ),
 };
-export const Compact: Story = { args: { compact: true }, decorators: [(Story) => <View className="w-[52px] items-center"><Story /></View>] };
+export const Compact: Story = {
+  args: { compact: true },
+  decorators: [
+    (Story) => (
+      <View className="w-[52px] items-center">
+        <Story />
+      </View>
+    ),
+  ],
+};

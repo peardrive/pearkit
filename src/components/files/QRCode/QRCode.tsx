@@ -25,7 +25,18 @@ export interface QRCodeProps {
 }
 
 /** QR code rendered as a single SVG path — pure JS, works everywhere. */
-export function QRCode({ value, size = 108, padding = 8, radius = 12, errorCorrection = 'M', color, backgroundColor, className, style, accessibilityLabel }: QRCodeProps) {
+export function QRCode({
+  value,
+  size = 108,
+  padding = 8,
+  radius = 12,
+  errorCorrection = 'M',
+  color,
+  backgroundColor,
+  className,
+  style,
+  accessibilityLabel,
+}: QRCodeProps) {
   const theme = useTheme();
   const { d, count } = useMemo(() => {
     const qr = qrcode(0, errorCorrection);
@@ -37,7 +48,10 @@ export function QRCode({ value, size = 108, padding = 8, radius = 12, errorCorre
     for (let r = 0; r < n; r++) {
       let c = 0;
       while (c < n) {
-        if (!qr.isDark(r, c)) { c++; continue; }
+        if (!qr.isDark(r, c)) {
+          c++;
+          continue;
+        }
         let run = 1;
         while (c + run < n && qr.isDark(r, c + run)) run++;
         path += `M${c} ${r}h${run}v1h-${run}z`;
@@ -57,7 +71,12 @@ export function QRCode({ value, size = 108, padding = 8, radius = 12, errorCorre
       className={cn('items-center justify-center overflow-hidden', className)}
       style={[{ width: size, height: size, borderRadius: radius, backgroundColor: bg }, style]}
     >
-      <Svg width={inner} height={inner} viewBox={`0 0 ${count} ${count}`} {...({ shapeRendering: 'crispEdges' } as object)}>
+      <Svg
+        width={inner}
+        height={inner}
+        viewBox={`0 0 ${count} ${count}`}
+        {...({ shapeRendering: 'crispEdges' } as object)}
+      >
         <Rect x={0} y={0} width={count} height={count} fill={bg} />
         <Path d={d} fill={color ?? theme.colors['qr-foreground']} />
       </Svg>

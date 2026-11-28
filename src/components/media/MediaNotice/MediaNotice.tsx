@@ -11,8 +11,18 @@ import { EmptyState } from '@/components/feedback/EmptyState/EmptyState';
 export type MediaNoticeKind = 'offline' | 'unplayable' | 'custom';
 
 const kinds: Record<MediaNoticeKind, { icon: IconName; title: string; description?: string; tone: StatusTone }> = {
-  offline: { icon: 'wifi-slash', title: 'No device online has this file', description: 'It plays when one comes back.', tone: 'neutral' },
-  unplayable: { icon: 'alert-circle', title: 'This could not be played', description: 'The stream kept failing.', tone: 'warning' },
+  offline: {
+    icon: 'wifi-slash',
+    title: 'No device online has this file',
+    description: 'It plays when one comes back.',
+    tone: 'neutral',
+  },
+  unplayable: {
+    icon: 'alert-circle',
+    title: 'This could not be played',
+    description: 'The stream kept failing.',
+    tone: 'warning',
+  },
   custom: { icon: 'info-circle', title: '', tone: 'neutral' },
 };
 
@@ -69,11 +79,15 @@ export function MediaNotice({
 }: MediaNoticeProps) {
   const k = kinds[kind];
   const iconTone = statusToken[tone ?? k.tone];
-  const glyph: IconSource = icon ?? <Icon name={k.icon} size={24} tone={tone || kind !== 'offline' ? iconTone : 'icon'} />;
+  const glyph: IconSource = icon ?? (
+    <Icon name={k.icon} size={24} tone={tone || kind !== 'offline' ? iconTone : 'icon'} />
+  );
   const buttons =
     onRetry || actions ? (
       <>
-        {onRetry ? <Button size="sm" variant="secondary" icon={retryIcon} label={retryLabel} onPress={onRetry} /> : null}
+        {onRetry ? (
+          <Button size="sm" variant="secondary" icon={retryIcon} label={retryLabel} onPress={onRetry} />
+        ) : null}
         {actions}
       </>
     ) : undefined;
@@ -88,7 +102,12 @@ export function MediaNotice({
   );
   if (!overlay) {
     return (
-      <View accessibilityRole="alert" accessibilityLabel={accessibilityLabel ?? title ?? k.title} className={cn('self-stretch', className)} style={style}>
+      <View
+        accessibilityRole="alert"
+        accessibilityLabel={accessibilityLabel ?? title ?? k.title}
+        className={cn('self-stretch', className)}
+        style={style}
+      >
         {body}
       </View>
     );

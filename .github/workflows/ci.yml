@@ -30,6 +30,10 @@ jobs:
       - name: Install and build library
         run: npm ci
 
+      # Formatting is enforced here rather than by a bot: one `npm run format` fixes it locally.
+      - name: Format
+        run: npm run format:check
+
       - name: Typecheck
         run: npm run typecheck
 

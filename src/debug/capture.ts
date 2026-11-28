@@ -20,17 +20,23 @@
 import type { DebugTrace } from './types';
 
 export type RegionFn = (el: Element) => string | null | undefined;
-export type DescribeFn = (target: Element, hit: Element) => { text?: string; data?: Record<string, unknown> } | null | undefined;
+export type DescribeFn = (
+  target: Element,
+  hit: Element,
+) => { text?: string; data?: Record<string, unknown> } | null | undefined;
 
 export interface CaptureOptions {
   region?: RegionFn;
   describe?: DescribeFn;
 }
 
-const INTERACTIVE = 'button, a, input, select, textarea, label, summary, [role], [data-act], [data-path], [data-id], [data-name], [tabindex], li, tr';
+const INTERACTIVE =
+  'button, a, input, select, textarea, label, summary, [role], [data-act], [data-path], [data-id], [data-name], [tabindex], li, tr';
 
 const short = (s: unknown, n = 80) => {
-  const str = String(s ?? '').trim().replace(/\s+/g, ' ');
+  const str = String(s ?? '')
+    .trim()
+    .replace(/\s+/g, ' ');
   return str.length > n ? str.slice(0, n) + '…' : str;
 };
 
@@ -83,7 +89,10 @@ const isField = (el: Element) => el.matches('input, textarea, select, [contented
  * Listen to the document and write what happens into `trace`. → uninstall.
  * Mark anything the trace should not see (the debug button itself) with `data-debug-ignore`.
  */
-export function installCapture(trace: DebugTrace, { region = defaultRegion, describe = () => null }: CaptureOptions = {}): () => void {
+export function installCapture(
+  trace: DebugTrace,
+  { region = defaultRegion, describe = () => null }: CaptureOptions = {},
+): () => void {
   if (typeof document === 'undefined' || typeof addEventListener === 'undefined') return () => {};
 
   const regionOf = (el: Element) => {
@@ -107,7 +116,14 @@ export function installCapture(trace: DebugTrace, { region = defaultRegion, desc
     }
     const where = regionOf(target);
     const what = said?.text || label || target.tagName.toLowerCase();
-    const data: Record<string, unknown> = { in: where, at: at(e), el: domPath(target), rect: box(target), ...(act ? { act } : {}), ...(said?.data || {}) };
+    const data: Record<string, unknown> = {
+      in: where,
+      at: at(e),
+      el: domPath(target),
+      rect: box(target),
+      ...(act ? { act } : {}),
+      ...(said?.data || {}),
+    };
     if (e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) {
       data.mods = (['shift', 'meta', 'ctrl', 'alt'] as const).filter((m) => e[`${m}Key`]).join('+');
     }
@@ -129,7 +145,12 @@ export function installCapture(trace: DebugTrace, { region = defaultRegion, desc
     const onV = el.scrollHeight > el.clientHeight && e.clientX >= left + el.clientWidth;
     const onH = el.scrollWidth > el.clientWidth && e.clientY >= top + el.clientHeight;
     if (!onV && !onH) return;
-    trace.step('scrollbar', `scroll bar grabbed: ${regionOf(el)}${onH && !onV ? ' (horizontal)' : ''}`, { in: regionOf(el), at: at(e), el: domPath(el), rect: box(el) });
+    trace.step('scrollbar', `scroll bar grabbed: ${regionOf(el)}${onH && !onV ? ' (horizontal)' : ''}`, {
+      in: regionOf(el),
+      at: at(e),
+      el: domPath(el),
+      rect: box(el),
+    });
   }
 
   function scrolled(e: Event) {
@@ -139,13 +160,21 @@ export function installCapture(trace: DebugTrace, { region = defaultRegion, desc
     const max = el.scrollHeight - el.clientHeight;
     const pct = max > 0 ? Math.round((el.scrollTop / max) * 100) : 0;
     const where = regionOf(el);
-    trace.step('scroll', `scroll ${where} to ${pct}%`, { in: where, top: Math.round(el.scrollTop), of: Math.round(max) }, { group: `scroll:${where}` });
+    trace.step(
+      'scroll',
+      `scroll ${where} to ${pct}%`,
+      { in: where, top: Math.round(el.scrollTop), of: Math.round(max) },
+      { group: `scroll:${where}` },
+    );
   }
 
   function focused(e: FocusEvent) {
     if (!trace.active || !(e.target instanceof Element) || !isField(e.target)) return;
     const { label } = nameOf(e.target);
-    trace.step('focus', `field: ${label || e.target.tagName.toLowerCase()} (${regionOf(e.target)})`, { in: regionOf(e.target), el: domPath(e.target) });
+    trace.step('focus', `field: ${label || e.target.tagName.toLowerCase()} (${regionOf(e.target)})`, {
+      in: regionOf(e.target),
+      el: domPath(e.target),
+    });
   }
 
   function keyed(e: KeyboardEvent) {
@@ -154,11 +183,22 @@ export function installCapture(trace: DebugTrace, { region = defaultRegion, desc
     const mod = e.metaKey || e.ctrlKey || e.altKey;
     if (!mod && !/^(Escape|Enter|Tab|Delete|Backspace|Arrow\w+|F\d+)$/.test(e.key)) return;
     if (!mod && e.target instanceof Element && e.target.matches('input, textarea, [contenteditable]')) return; // editing, not commanding
-    const combo = [e.metaKey && 'cmd', e.ctrlKey && 'ctrl', e.altKey && 'alt', e.shiftKey && 'shift', e.key.length === 1 ? e.key.toUpperCase() : e.key].filter(Boolean).join('+');
+    const combo = [
+      e.metaKey && 'cmd',
+      e.ctrlKey && 'ctrl',
+      e.altKey && 'alt',
+      e.shiftKey && 'shift',
+      e.key.length === 1 ? e.key.toUpperCase() : e.key,
+    ]
+      .filter(Boolean)
+      .join('+');
     trace.step('key', `key ${combo}`, { in: e.target instanceof Element ? regionOf(e.target) : 'page' });
   }
 
-  const onError = (ev: ErrorEvent) => trace.step('error', short(ev.message || ev.error || 'error', 300), { at: `${ev.filename || ''}:${ev.lineno || ''}` });
+  const onError = (ev: ErrorEvent) =>
+    trace.step('error', short(ev.message || ev.error || 'error', 300), {
+      at: `${ev.filename || ''}:${ev.lineno || ''}`,
+    });
   const onReject = (ev: PromiseRejectionEvent) => {
     const r = ev.reason as { message?: string } | undefined;
     trace.step('error', `unhandled: ${short(r?.message || ev.reason, 300)}`);

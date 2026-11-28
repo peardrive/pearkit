@@ -60,7 +60,9 @@ export function KeyValueList({ title, items, children, className, style }: KeyVa
   return (
     <View className={cn('w-full', className)} style={style}>
       {title ? <SectionLabel label={title} inset="none" className="px-0.5 pb-1.5" /> : null}
-      {items?.map(({ key, ...row }) => <KeyValueRow key={key ?? row.label} {...row} />)}
+      {items?.map(({ key, ...row }) => (
+        <KeyValueRow key={key ?? row.label} {...row} />
+      ))}
       {children}
     </View>
   );

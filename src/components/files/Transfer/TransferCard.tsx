@@ -66,7 +66,9 @@ export function TransferCard({
 }: TransferCardProps) {
   const palette = avatarPalette(useTheme());
   const normalized: TransferPeer[] = peers.map((p) => (typeof p === 'string' ? { id: p } : p));
-  const heading = title ?? `${direction === 'up' ? 'Sharing with' : 'Receiving from'} ${normalized.length} ${normalized.length === 1 ? 'peer' : 'peers'}`;
+  const heading =
+    title ??
+    `${direction === 'up' ? 'Sharing with' : 'Receiving from'} ${normalized.length} ${normalized.length === 1 ? 'peer' : 'peers'}`;
   const size = sizeLabel ?? (transferred != null && total != null ? bytesPair(transferred, total) : undefined);
   const etaText = typeof eta === 'number' ? formatEta(eta) : eta;
 
@@ -111,7 +113,14 @@ export function TransferCard({
       {normalized.length ? (
         <View className={cn('flex-row flex-wrap gap-1.5')}>
           {normalized.map((p, i) => (
-            <PeerChip key={p.id} avatarColors={palette[i % palette.length]} peerId={p.id} label={p.label} online={p.online} onPress={onPeerPress ? () => onPeerPress(p) : undefined} />
+            <PeerChip
+              key={p.id}
+              avatarColors={palette[i % palette.length]}
+              peerId={p.id}
+              label={p.label}
+              online={p.online}
+              onPress={onPeerPress ? () => onPeerPress(p) : undefined}
+            />
           ))}
         </View>
       ) : null}

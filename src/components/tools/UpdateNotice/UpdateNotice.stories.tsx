@@ -2,7 +2,16 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { UpdateNotice, type UpdateState } from './UpdateNotice';
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarItem, SidebarSection, SidebarSpacer, SidebarToggle } from '@/components/frame/Sidebar/Sidebar';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarItem,
+  SidebarSection,
+  SidebarSpacer,
+  SidebarToggle,
+} from '@/components/frame/Sidebar/Sidebar';
 import { WindowControls } from '@/components/frame/WindowControls/WindowControls';
 import { Text } from '@/components/foundations/Text/Text';
 

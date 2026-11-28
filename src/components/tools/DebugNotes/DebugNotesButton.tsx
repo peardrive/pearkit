@@ -23,7 +23,14 @@ export interface DebugNotesState {
 /** The live state of a `DebugNotes` instance: re-renders on start, stop, every step, and the clock. */
 export function useDebugNotes(notes: DebugNotes): DebugNotesState {
   const read = useCallback(
-    (): DebugNotesState => ({ active: notes.trace.active, stopping: !!notes.trace.stopping, audio: notes.trace.audio, seconds: notes.trace.seconds, steps: notes.trace.steps, error: notes.recorder.error }),
+    (): DebugNotesState => ({
+      active: notes.trace.active,
+      stopping: !!notes.trace.stopping,
+      audio: notes.trace.audio,
+      seconds: notes.trace.seconds,
+      steps: notes.trace.steps,
+      error: notes.recorder.error,
+    }),
     [notes],
   );
   const [state, setState] = useState<DebugNotesState>(read);
@@ -128,7 +135,16 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
  * pearcast's title-bar button (hairline ring idle, red ring and glow recording);
  * `variant="compact"` is the same button reduced to the mic and the indicator.
  */
-export function DebugNotesButton({ notes, variant = 'expanded', label = 'Debug notes', onIdleClick, onStopped, size = 'sm', className, style }: DebugNotesButtonProps) {
+export function DebugNotesButton({
+  notes,
+  variant = 'expanded',
+  label = 'Debug notes',
+  onIdleClick,
+  onStopped,
+  size = 'sm',
+  className,
+  style,
+}: DebugNotesButtonProps) {
   const s = useDebugNotes(notes);
   const silent = s.active && !s.audio;
   const recording = s.active && !silent;
@@ -167,13 +183,25 @@ export function DebugNotesButton({ notes, variant = 'expanded', label = 'Debug n
       ? `No microphone (${s.error || 'refused'}): this note keeps your steps only. Press to stop.`
       : 'Recording a debug note. Press to stop and save.'
     : 'Record a debug note: talk, and keep using the app';
-  const box = compact ? (size === 'md' ? 'h-8 w-8 justify-center' : 'h-7 w-7 justify-center') : size === 'md' ? 'h-8 pl-2.5 pr-3' : 'h-7 pl-2 pr-2.5';
+  const box = compact
+    ? size === 'md'
+      ? 'h-8 w-8 justify-center'
+      : 'h-7 w-7 justify-center'
+    : size === 'md'
+      ? 'h-8 pl-2.5 pr-3'
+      : 'h-7 pl-2 pr-2.5';
   const barMax = compact ? 8 : 15;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={s.stopping ? 'Saving the debug note' : s.active ? `Stop the debug note (${clock(s.seconds)}, ${s.steps} steps)` : 'Start a debug note'}
+      accessibilityLabel={
+        s.stopping
+          ? 'Saving the debug note'
+          : s.active
+            ? `Stop the debug note (${clock(s.seconds)}, ${s.steps} steps)`
+            : 'Start a debug note'
+      }
       accessibilityHint={hint}
       accessibilityState={{ selected: s.active, busy: s.stopping }}
       onPress={press}
@@ -193,9 +221,17 @@ export function DebugNotesButton({ notes, variant = 'expanded', label = 'Debug n
       {...({ dataSet: { debugIgnore: '' } } as object)}
     >
       {recording ? (
-        <View className="h-[18px] flex-row items-center gap-[2px]" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View
+          className="h-[18px] flex-row items-center gap-[2px]"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
           {bars.map((lvl, i) => (
-            <View key={i} className="w-[3px] rounded-[2px] bg-danger-foreground" style={{ height: (compact ? COMPACT_REST[i]! : 3) + lvl * barMax }} />
+            <View
+              key={i}
+              className="w-[3px] rounded-[2px] bg-danger-foreground"
+              style={{ height: (compact ? COMPACT_REST[i]! : 3) + lvl * barMax }}
+            />
           ))}
         </View>
       ) : (

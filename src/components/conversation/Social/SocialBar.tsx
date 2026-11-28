@@ -32,7 +32,18 @@ export interface SocialBarProps {
  * Like, comment and share under a post: icons alone, each with its number once there is one, the heart
  * filled in the primary colour when it is yours. The same bar is the vertical rail over a full-screen picture.
  */
-export function SocialBar({ counts, vertical = false, onLike, onComment, onShare, extra, color, shadow = vertical, className, style }: SocialBarProps) {
+export function SocialBar({
+  counts,
+  vertical = false,
+  onLike,
+  onComment,
+  onShare,
+  extra,
+  color,
+  shadow = vertical,
+  className,
+  style,
+}: SocialBarProps) {
   const theme = useTheme();
   const rest = color ?? theme.colors['icon-strong'];
   const liked = !!counts?.liked;
@@ -58,12 +69,21 @@ export function SocialBar({ counts, vertical = false, onLike, onComment, onShare
         disabled={!onPress}
         hitSlop={10}
         onPress={onPress}
-        className={cn(vertical ? 'items-center gap-0.5' : 'flex-row items-center gap-1.5 rounded-control px-2.5 py-1.5 hover:bg-overlay/5', Platform.OS === 'web' && onPress && 'cursor-pointer')}
+        className={cn(
+          vertical
+            ? 'items-center gap-0.5'
+            : 'flex-row items-center gap-1.5 rounded-control px-2.5 py-1.5 hover:bg-overlay/5',
+          Platform.OS === 'web' && onPress && 'cursor-pointer',
+        )}
         style={lift}
       >
         <Icon name={icon} size={size} color={c} strokeWidth={1.8} />
         {num ? (
-          <Text variant={vertical ? 'caption' : 'label'} weight="semibold" style={{ color: c, fontVariant: ['tabular-nums'] }}>
+          <Text
+            variant={vertical ? 'caption' : 'label'}
+            weight="semibold"
+            style={{ color: c, fontVariant: ['tabular-nums'] }}
+          >
             {num}
           </Text>
         ) : null}
@@ -73,7 +93,9 @@ export function SocialBar({ counts, vertical = false, onLike, onComment, onShare
 
   return (
     <View className={cn(vertical ? 'items-center gap-6' : 'flex-row items-center gap-1', className)} style={style}>
-      {counts !== null ? mark(liked ? 'heart-bold' : 'heart', liked ? 'Liked' : 'Like', onLike, counts?.likes, liked) : null}
+      {counts !== null
+        ? mark(liked ? 'heart-bold' : 'heart', liked ? 'Liked' : 'Like', onLike, counts?.likes, liked)
+        : null}
       {counts !== null ? mark('message', 'Comment', onComment, counts?.comments) : null}
       {onShare ? mark('share', 'Share', onShare) : null}
       {extra}

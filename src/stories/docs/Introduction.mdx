@@ -2,7 +2,11 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Introduction" />
 
-<img src="./assets/header.png" alt="pearkit — components layered from primitives to a full PearDrop window" style={{ width: '100%', borderRadius: 14 }} />
+<img
+  src="./assets/header.png"
+  alt="pearkit — components layered from primitives to a full PearDrop window"
+  style={{ width: '100%', borderRadius: 14 }}
+/>
 
 # pearkit
 
@@ -10,11 +14,11 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 ## How it's built
 
-| Layer | What it does |
-| --- | --- |
-| **React Native primitives** | Every component is made of `View`, `Text`, `Pressable`, `TextInput` and `react-native-svg`. On iOS/Android they're native; in Electron they render to the DOM through `react-native-web`. |
-| **Tailwind via NativeWind** | Components are styled with `className`. The same classes compile to CSS on the web and to native styles on mobile. Every component accepts `className` and later classes win (`tailwind-merge`). |
-| **Runtime themes** | `ThemeProvider` turns a theme object into `--pk-*` CSS variables. The Tailwind preset maps colours to those variables, so `bg-primary` follows the active theme. Themes can be switched or nested without a rebuild. |
+| Layer                       | What it does                                                                                                                                                                                                         |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **React Native primitives** | Every component is made of `View`, `Text`, `Pressable`, `TextInput` and `react-native-svg`. On iOS/Android they're native; in Electron they render to the DOM through `react-native-web`.                            |
+| **Tailwind via NativeWind** | Components are styled with `className`. The same classes compile to CSS on the web and to native styles on mobile. Every component accepts `className` and later classes win (`tailwind-merge`).                     |
+| **Runtime themes**          | `ThemeProvider` turns a theme object into `--pk-*` CSS variables. The Tailwind preset maps colours to those variables, so `bg-primary` follows the active theme. Themes can be switched or nested without a rebuild. |
 
 ## What's inside
 

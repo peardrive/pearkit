@@ -31,13 +31,43 @@ const TRACK = 600;
 const trackStyle = (placement: TooltipPlacement, offset: number): ViewStyle => {
   switch (placement) {
     case 'top':
-      return { position: 'absolute', bottom: '100%', left: -TRACK, right: -TRACK, marginBottom: offset, alignItems: 'center' };
+      return {
+        position: 'absolute',
+        bottom: '100%',
+        left: -TRACK,
+        right: -TRACK,
+        marginBottom: offset,
+        alignItems: 'center',
+      };
     case 'left':
-      return { position: 'absolute', right: '100%', top: -TRACK, bottom: -TRACK, marginRight: offset, justifyContent: 'center', alignItems: 'flex-end' };
+      return {
+        position: 'absolute',
+        right: '100%',
+        top: -TRACK,
+        bottom: -TRACK,
+        marginRight: offset,
+        justifyContent: 'center',
+        alignItems: 'flex-end',
+      };
     case 'right':
-      return { position: 'absolute', left: '100%', top: -TRACK, bottom: -TRACK, marginLeft: offset, justifyContent: 'center', alignItems: 'flex-start' };
+      return {
+        position: 'absolute',
+        left: '100%',
+        top: -TRACK,
+        bottom: -TRACK,
+        marginLeft: offset,
+        justifyContent: 'center',
+        alignItems: 'flex-start',
+      };
     default:
-      return { position: 'absolute', top: '100%', left: -TRACK, right: -TRACK, marginTop: offset, alignItems: 'center' };
+      return {
+        position: 'absolute',
+        top: '100%',
+        left: -TRACK,
+        right: -TRACK,
+        marginTop: offset,
+        alignItems: 'center',
+      };
   }
 };
 
@@ -60,7 +90,12 @@ export function Tooltip({
 }: TooltipProps) {
   const [hovered, setHovered] = useState(defaultOpen);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   const show = () => {
     if (timer.current) clearTimeout(timer.current);

@@ -131,7 +131,10 @@ export function ResizeHandle({
     const prev = { cursor: s.cursor, userSelect: s.userSelect };
     s.cursor = vertical ? 'col-resize' : 'row-resize';
     s.userSelect = 'none';
-    return () => { s.cursor = prev.cursor; s.userSelect = prev.userSelect; };
+    return () => {
+      s.cursor = prev.cursor;
+      s.userSelect = prev.userSelect;
+    };
   }, [dragging, vertical]);
 
   // Keyboard: react-native-web doesn't forward onKeyDown on View, so listen on the DOM node.
@@ -144,10 +147,20 @@ export function ResizeHandle({
     if (!node?.addEventListener) return;
     const listener = (e: KeyboardEvent) => {
       const k = keys.current;
-      const grow = k.vertical ? 'ArrowRight' : 'ArrowDown', shrink = k.vertical ? 'ArrowLeft' : 'ArrowUp';
-      if (e.key === grow) { e.preventDefault(); k.onStep?.(1); }
-      if (e.key === shrink) { e.preventDefault(); k.onStep?.(-1); }
-      if (e.key === 'Enter' && k.onReset) { e.preventDefault(); k.onReset(); }
+      const grow = k.vertical ? 'ArrowRight' : 'ArrowDown',
+        shrink = k.vertical ? 'ArrowLeft' : 'ArrowUp';
+      if (e.key === grow) {
+        e.preventDefault();
+        k.onStep?.(1);
+      }
+      if (e.key === shrink) {
+        e.preventDefault();
+        k.onStep?.(-1);
+      }
+      if (e.key === 'Enter' && k.onReset) {
+        e.preventDefault();
+        k.onReset();
+      }
     };
     node.addEventListener('keydown', listener);
     return () => node.removeEventListener('keydown', listener);
@@ -160,12 +173,20 @@ export function ResizeHandle({
 
   const bar: ViewStyle =
     barLength === 'full'
-      ? vertical ? { top: inset, bottom: inset, width: 3 } : { left: inset, right: inset, height: 3 }
+      ? vertical
+        ? { top: inset, bottom: inset, width: 3 }
+        : { left: inset, right: inset, height: 3 }
       : typeof barLength === 'string'
-        ? vertical ? { height: barLength, width: 3 } : { width: barLength, height: 3 }
-        : vertical ? { height: lit ? barLength + 8 : barLength, width: 3 } : { width: lit ? barLength + 8 : barLength, height: 3 };
+        ? vertical
+          ? { height: barLength, width: 3 }
+          : { width: barLength, height: 3 }
+        : vertical
+          ? { height: lit ? barLength + 8 : barLength, width: 3 }
+          : { width: lit ? barLength + 8 : barLength, height: 3 };
   const transition =
-    Platform.OS === 'web' ? ({ transitionProperty: 'background-color, height, width, opacity', transitionDuration: '150ms' } as ViewStyle) : null;
+    Platform.OS === 'web'
+      ? ({ transitionProperty: 'background-color, height, width, opacity', transitionDuration: '150ms' } as ViewStyle)
+      : null;
 
   return (
     <View
@@ -185,7 +206,10 @@ export function ResizeHandle({
         Platform.OS === 'web' && (vertical ? 'cursor-col-resize' : 'cursor-row-resize'),
         className,
       )}
-      style={[vertical ? { width: thickness, alignSelf: 'stretch' } : { height: thickness, alignSelf: 'stretch' }, style]}
+      style={[
+        vertical ? { width: thickness, alignSelf: 'stretch' } : { height: thickness, alignSelf: 'stretch' },
+        style,
+      ]}
     >
       <View
         pointerEvents="none"

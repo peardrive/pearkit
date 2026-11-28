@@ -11,7 +11,12 @@ const meta: Meta<typeof ShareRow> = {
   title: 'ShareRow',
   component: ShareRow,
   parameters: {
-    docs: { description: { component: 'List row for a share (file or folder) — mirrors the Figma “Share Row” component: toggle `progress` for in-flight transfers and `favorite` for starred items. Status pill, timestamp or an inline action (Retry) on the right.' } },
+    docs: {
+      description: {
+        component:
+          'List row for a share (file or folder) — mirrors the Figma “Share Row” component: toggle `progress` for in-flight transfers and `favorite` for starred items. Status pill, timestamp or an inline action (Retry) on the right.',
+      },
+    },
   },
   argTypes: {
     status: { control: 'select', options: Object.keys(shareStatusMeta) },
@@ -27,7 +32,13 @@ const meta: Meta<typeof ShareRow> = {
     selected: true,
     onPress: fn(),
   },
-  decorators: [(Story) => <View style={{ width: 336 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 336 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 type Story = StoryObj<typeof ShareRow>;
@@ -37,13 +48,60 @@ export const Playground: Story = {};
 export const States: Story = {
   render: () => (
     <View className="gap-0.5">
-      <ShareRow name="photo_2.mp4" meta={['Video', '1.2 GB', '3 peers']} thumbnail={{ source: images.videoDusk }} status="sharing" progress={0.98} timestamp="now" selected />
-      <ShareRow name="Personal 01" meta={['Folder', '2 files', '0.8 GB']} thumbnail={{ kind: 'folder' }} status="sharing" progress={0.54} timestamp="now" />
-      <ShareRow name="Personal" meta={['Folder', '12 files', '4.5 GB']} thumbnail={{ kind: 'folder' }} favorite status="active" timestamp="2h" />
-      <ShareRow name="photo_03.jpg" meta={['Picture', '126 KB']} thumbnail={{ source: images.photoRidge }} status="failed" action={{ label: 'Retry', onPress: fn() }} />
-      <ShareRow name="Fallout.mp3" meta={['Music', '8.4 MB']} thumbnail={{ source: images.albumEmber }} status="completed" timestamp="Jul 2" />
-      <ShareRow name="photo_04.jpg" meta={['Picture', '210 KB']} thumbnail={{ source: images.photoHarbor }} status="inactive" timestamp="Jul 1" />
-      <ShareRow name="notes.pdf" meta={['Document', '84 KB']} thumbnail={{ kind: 'document' }} status="receiving" progress={0.31} timestamp="now" />
+      <ShareRow
+        name="photo_2.mp4"
+        meta={['Video', '1.2 GB', '3 peers']}
+        thumbnail={{ source: images.videoDusk }}
+        status="sharing"
+        progress={0.98}
+        timestamp="now"
+        selected
+      />
+      <ShareRow
+        name="Personal 01"
+        meta={['Folder', '2 files', '0.8 GB']}
+        thumbnail={{ kind: 'folder' }}
+        status="sharing"
+        progress={0.54}
+        timestamp="now"
+      />
+      <ShareRow
+        name="Personal"
+        meta={['Folder', '12 files', '4.5 GB']}
+        thumbnail={{ kind: 'folder' }}
+        favorite
+        status="active"
+        timestamp="2h"
+      />
+      <ShareRow
+        name="photo_03.jpg"
+        meta={['Picture', '126 KB']}
+        thumbnail={{ source: images.photoRidge }}
+        status="failed"
+        action={{ label: 'Retry', onPress: fn() }}
+      />
+      <ShareRow
+        name="Fallout.mp3"
+        meta={['Music', '8.4 MB']}
+        thumbnail={{ source: images.albumEmber }}
+        status="completed"
+        timestamp="Jul 2"
+      />
+      <ShareRow
+        name="photo_04.jpg"
+        meta={['Picture', '210 KB']}
+        thumbnail={{ source: images.photoHarbor }}
+        status="inactive"
+        timestamp="Jul 1"
+      />
+      <ShareRow
+        name="notes.pdf"
+        meta={['Document', '84 KB']}
+        thumbnail={{ kind: 'document' }}
+        status="receiving"
+        progress={0.31}
+        timestamp="now"
+      />
     </View>
   ),
 };

@@ -8,10 +8,22 @@ import { Column, Showcase } from '@/stories/helpers';
 import poster from '@/stories/assets/video-dusk.jpg';
 
 /** A player's stage: the poster stays behind the notice. */
-function Stage({ children, width = 360, height = 202 }: { children: React.ReactNode; width?: number; height?: number }) {
+function Stage({
+  children,
+  width = 360,
+  height = 202,
+}: {
+  children: React.ReactNode;
+  width?: number;
+  height?: number;
+}) {
   return (
     <View className="overflow-hidden rounded-card border border-overlay/[0.07]" style={{ width, height }}>
-      <Image source={{ uri: poster }} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
+      <Image
+        source={{ uri: poster }}
+        resizeMode="cover"
+        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+      />
       {children}
     </View>
   );
@@ -30,12 +42,21 @@ const meta: Meta<typeof MediaNotice> = {
   },
   argTypes: {
     kind: { control: 'inline-radio', options: ['offline', 'unplayable', 'custom'] },
-    tone: { control: 'inline-radio', options: [undefined, 'neutral', 'warning', 'danger', 'info', 'primary', 'success', 'accent'] },
+    tone: {
+      control: 'inline-radio',
+      options: [undefined, 'neutral', 'warning', 'danger', 'info', 'primary', 'success', 'accent'],
+    },
     icon: { control: 'select', options: [undefined, ...iconNames] },
     scrim: { control: { type: 'range', min: 0, max: 1, step: 0.02 } },
   },
   args: { kind: 'offline', onRetry: fn() },
-  decorators: [(Story) => <Stage><Story /></Stage>],
+  decorators: [
+    (Story) => (
+      <Stage>
+        <Story />
+      </Stage>
+    ),
+  ],
 };
 export default meta;
 type Story = StoryObj<typeof MediaNotice>;
@@ -47,10 +68,14 @@ export const Kinds: Story = {
   render: () => (
     <Column>
       <Showcase title="Offline: nobody online holds the file">
-        <Stage><MediaNotice kind="offline" onRetry={fn()} /></Stage>
+        <Stage>
+          <MediaNotice kind="offline" onRetry={fn()} />
+        </Stage>
       </Showcase>
       <Showcase title="Unplayable: the stream kept failing">
-        <Stage><MediaNotice kind="unplayable" onRetry={fn()} /></Stage>
+        <Stage>
+          <MediaNotice kind="unplayable" onRetry={fn()} />
+        </Stage>
       </Showcase>
       <Showcase title="Custom copy and actions">
         <Stage>
@@ -69,6 +94,12 @@ export const Kinds: Story = {
 
 /** Without the overlay it is an ordinary block: a row in a list of attachments, a card in a feed. */
 export const Inline: Story = {
-  decorators: [(Story) => <View style={{ width: 360 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 360 }}>
+        <Story />
+      </View>
+    ),
+  ],
   args: { overlay: false, kind: 'offline' },
 };

@@ -7,9 +7,22 @@ import { Text } from '@/components/foundations/Text/Text';
 const meta: Meta<typeof SearchField> = {
   title: 'SearchField',
   component: SearchField,
-  parameters: { docs: { description: { component: 'Compact search input built on `TextInput`. Shows a shortcut hint when empty and a clear button once there is text. Controlled or uncontrolled.' } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Compact search input built on `TextInput`. Shows a shortcut hint when empty and a clear button once there is text. Controlled or uncontrolled.',
+      },
+    },
+  },
   args: { placeholder: 'Search shares', shortcut: '⌘F' },
-  decorators: [(Story) => <View style={{ width: 336 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 336 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 export const Playground: StoryObj<typeof SearchField> = {};

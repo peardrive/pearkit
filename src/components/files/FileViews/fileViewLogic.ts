@@ -47,11 +47,11 @@ export function fileViewChoices(modes?: readonly FileViewMode[]): readonly FileV
 export function fileViewFrom(
   saved: unknown,
   modes: readonly FileViewMode[] = FILE_VIEW_CHOICES.map((c) => c.value),
-  fallback: FileViewMode = DEFAULT_FILE_VIEW
+  fallback: FileViewMode = DEFAULT_FILE_VIEW,
 ): FileViewMode {
   const known = modes.find((mode) => mode === saved);
   if (known) return known;
-  return modes.includes(fallback) ? fallback : modes[0] ?? fallback;
+  return modes.includes(fallback) ? fallback : (modes[0] ?? fallback);
 }
 
 /** The view after this one, for a single button that steps through them. */
@@ -72,7 +72,7 @@ export function viewMenuPlace(
   anchor: ViewMenuAnchor,
   screenWidth: number,
   listWidth: number,
-  { gap = 6, edge = 8 }: { gap?: number; edge?: number } = {}
+  { gap = 6, edge = 8 }: { gap?: number; edge?: number } = {},
 ): { top: number; left: number } {
   const wanted = anchor.x + anchor.width - listWidth;
   const most = Math.max(edge, screenWidth - listWidth - edge);
@@ -136,12 +136,10 @@ export type FileViewItem<Extra = unknown> = {
 export function fileViewKindOf(name: string): FileViewKind {
   const dot = name.lastIndexOf('.');
   const ext = dot >= 0 ? name.slice(dot + 1).toLowerCase() : '';
-  if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'bmp', 'avif', 'svg'].includes(ext))
-    return 'image';
+  if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'bmp', 'avif', 'svg'].includes(ext)) return 'image';
   if (['mp4', 'mov', 'm4v', 'mkv', 'avi', 'webm'].includes(ext)) return 'video';
   if (['mp3', 'm4a', 'aac', 'wav', 'flac', 'ogg', 'opus', 'aiff'].includes(ext)) return 'audio';
-  if (['pdf', 'txt', 'md', 'doc', 'docx', 'rtf', 'pages', 'csv', 'json', 'html'].includes(ext))
-    return 'document';
+  if (['pdf', 'txt', 'md', 'doc', 'docx', 'rtf', 'pages', 'csv', 'json', 'html'].includes(ext)) return 'document';
   return 'file';
 }
 
@@ -260,7 +258,7 @@ export function gridColumns(size: GridSize): number {
  */
 export function gridMetrics(
   width: number,
-  options: { columns?: number; gap?: number; edge?: number } = {}
+  options: { columns?: number; gap?: number; edge?: number } = {},
 ): GridMetrics {
   const columns = Math.max(1, Math.floor(options.columns ?? DEFAULT_GRID_COLUMNS));
   const gap = options.gap ?? 10;
@@ -296,12 +294,7 @@ export const GRID_STATUS_SHRINK = 0.8;
  * The size a line of text must be to fit a width, by a rough count of its letters. A phone
  * measures the real text and shrinks it itself; this is for the web, which cannot.
  */
-export function fitTextSize(
-  text: string,
-  width: number,
-  size: number,
-  least = size * GRID_STATUS_SHRINK
-): number {
+export function fitTextSize(text: string, width: number, size: number, least = size * GRID_STATUS_SHRINK): number {
   if (!text.length || width <= 0) return size;
   const fits = width / (text.length * 0.68);
   return Math.round(Math.max(least, Math.min(size, fits)) * 10) / 10;
@@ -326,7 +319,7 @@ export function pieSlice(fraction: number, radius: number, cx: number, cy: numbe
   const n = (value: number) => String(Math.round(value * 100) / 100);
   if (part >= 1) {
     return `M${n(cx - radius)} ${n(cy)}A${n(radius)} ${n(radius)} 0 1 1 ${n(cx + radius)} ${n(cy)}A${n(
-      radius
+      radius,
     )} ${n(radius)} 0 1 1 ${n(cx - radius)} ${n(cy)}Z`;
   }
   const angle = part * 2 * Math.PI;
@@ -347,8 +340,7 @@ export function pieSlice(fraction: number, radius: number, cx: number, cy: numbe
  * reader that does (see `FileReader`), and the views draw whatever it returns.
  */
 export type FileSource =
-  | { from: 'disk'; folder: string }
-  | { from: 'key'; key: string; network: 'hyperdrive' | 'pearcore' };
+  { from: 'disk'; folder: string } | { from: 'key'; key: string; network: 'hyperdrive' | 'pearcore' };
 
 /**
  * What an app writes once for each kind of place it can list. `list` returns the files as the

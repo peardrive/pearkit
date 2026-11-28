@@ -27,7 +27,16 @@ const sizes = {
 };
 
 /** Tinted status chip: `● Sharing 98%`, `● Completed`, `● Failed`… */
-export function StatusPill({ status, label, tone, progress, size = 'sm', dot = true, className, style }: StatusPillProps) {
+export function StatusPill({
+  status,
+  label,
+  tone,
+  progress,
+  size = 'sm',
+  dot = true,
+  className,
+  style,
+}: StatusPillProps) {
   const t: StatusTone = tone ?? (status ? shareStatusMeta[status].tone : 'neutral');
   const text = label ?? (status ? statusLabel(status, progress) : '');
   const s = sizes[size];

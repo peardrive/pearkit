@@ -7,13 +7,22 @@ import { IconButton } from '@/components/buttons/IconButton/IconButton';
 const meta: Meta<typeof Spacer> = {
   title: 'Spacer',
   component: Spacer,
-  parameters: { docs: { description: { component: 'Flexible (`flex-1`) or fixed gap. The design uses it to push trailing actions to the edge — the sidebar toggle, the inspector button, the peer count.' } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Flexible (`flex-1`) or fixed gap. The design uses it to push trailing actions to the edge — the sidebar toggle, the inspector button, the peer count.',
+      },
+    },
+  },
 };
 export default meta;
 export const Flexible: StoryObj<typeof Spacer> = {
   render: () => (
     <View className="w-[320px] flex-row items-center rounded-control bg-overlay/[0.04] px-3 py-2">
-      <Text variant="body" weight="semibold">Connected</Text>
+      <Text variant="body" weight="semibold">
+        Connected
+      </Text>
       <Spacer />
       <IconButton icon="more" size="sm" accessibilityLabel="More" />
     </View>

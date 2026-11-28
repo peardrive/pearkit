@@ -8,7 +8,12 @@ const meta: Meta<typeof IconButton> = {
   title: 'IconButton',
   component: IconButton,
   parameters: {
-    docs: { description: { component: 'Square icon button for headers and toolbars. Pass `tooltip` for a hover label (and screen-reader name), with an optional keyboard shortcut.' } },
+    docs: {
+      description: {
+        component:
+          'Square icon button for headers and toolbars. Pass `tooltip` for a hover label (and screen-reader name), with an optional keyboard shortcut.',
+      },
+    },
   },
   argTypes: {
     icon: { control: 'select', options: iconNames },

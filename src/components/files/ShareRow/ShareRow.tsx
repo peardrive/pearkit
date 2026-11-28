@@ -58,7 +58,11 @@ export function ShareRow({
   style,
 }: ShareRowProps) {
   const metaText = Array.isArray(meta) ? meta.filter(Boolean).join(' · ') : meta;
-  const thumb = React.isValidElement(thumbnail) ? thumbnail : <Thumbnail size={40} {...(thumbnail as ThumbnailProps | undefined)} />;
+  const thumb = React.isValidElement(thumbnail) ? (
+    thumbnail
+  ) : (
+    <Thumbnail size={40} {...(thumbnail as ThumbnailProps | undefined)} />
+  );
 
   return (
     <Pressable
@@ -97,7 +101,13 @@ export function ShareRow({
       {status || statusLabel || timestamp || action ? (
         <View className="shrink-0 items-end gap-[5px]">
           {status || statusLabel ? (
-            <StatusPill status={status} label={statusLabel} tone={statusTone} progress={progress} className="self-end" />
+            <StatusPill
+              status={status}
+              label={statusLabel}
+              tone={statusTone}
+              progress={progress}
+              className="self-end"
+            />
           ) : null}
           {action ? (
             <Text

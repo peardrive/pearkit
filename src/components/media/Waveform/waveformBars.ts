@@ -73,8 +73,10 @@ export function waveformBars(source: WaveformSource, geometry: WaveformGeometry)
   const max = source.max ?? waveformMax(peaks);
   const bars: WaveformBar[] = [];
   for (let b = 0; b < n; b++) {
-    const t0 = win.from + (b / n) * span - start, t1 = win.from + ((b + 1) / n) * span - start;
-    const i0 = Math.floor(t0 * pps), i1 = Math.max(i0 + 1, Math.ceil(t1 * pps));
+    const t0 = win.from + (b / n) * span - start,
+      t1 = win.from + ((b + 1) / n) * span - start;
+    const i0 = Math.floor(t0 * pps),
+      i1 = Math.max(i0 + 1, Math.ceil(t1 * pps));
     let v = 0;
     const stride = Math.max(1, Math.floor((i1 - i0) / 24));
     for (let i = Math.max(0, i0); i < i1 && i < peaks.length; i += stride) if (peaks[i] > v) v = peaks[i];

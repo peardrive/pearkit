@@ -44,9 +44,12 @@ const config: StorybookConfig = {
   staticDirs: [{ from: '../docs/assets', to: '/assets' }],
   async viteFinal(config) {
     // Drop Storybook's own React plugin; pearkit() adds one compiled against NativeWind.
-    const own = (config.plugins ?? []).flat().filter(
-      (p) => !(p && typeof p === 'object' && 'name' in p && String((p as { name: string }).name).startsWith('vite:react')),
-    );
+    const own = (config.plugins ?? [])
+      .flat()
+      .filter(
+        (p) =>
+          !(p && typeof p === 'object' && 'name' in p && String((p as { name: string }).name).startsWith('vite:react')),
+      );
     config.plugins = [...pearkit(), ...own];
     const current = config.resolve?.alias;
     const aliases = Array.isArray(current)

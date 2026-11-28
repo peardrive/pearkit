@@ -75,15 +75,19 @@ export function commentTree<T extends CommentData>(comments: readonly T[] | null
   for (const c of list) {
     const r = rootOf(c);
     // (a loop of parents: each of its comments stands alone)
-    if (r === c || (r.parent && by.has(r.parent))) { tops.push(c); continue; }
+    if (r === c || (r.parent && by.has(r.parent))) {
+      tops.push(c);
+      continue;
+    }
     const under = kids.get(r.id);
-    if (under) under.push(c); else kids.set(r.id, [c]);
+    if (under) under.push(c);
+    else kids.set(r.id, [c]);
   }
   const out: CommentRowData<T>[] = [];
   for (const t of tops) {
     out.push({ comment: t, depth: 0, replyTo: null });
     for (const k of kids.get(t.id) ?? []) {
-      out.push({ comment: k, depth: 1, replyTo: k.parent !== t.id ? by.get(k.parent as string) ?? null : null });
+      out.push({ comment: k, depth: 1, replyTo: k.parent !== t.id ? (by.get(k.parent as string) ?? null) : null });
     }
   }
   return out;

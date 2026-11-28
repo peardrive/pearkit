@@ -15,6 +15,7 @@ for using it and adding to it. It is written for people and for coding agents al
    ```
 
    Never import from a folder inside the package (`pearkit/src/...`, `pearkit/lib/...`). Folders move; names don't.
+
 3. **Colours, type and spacing come from the theme.** No hard-coded colours in an app's own screens either.
 
 ## Where a piece goes
@@ -26,19 +27,19 @@ Folder names are camelCase and, where a single word will do, one word. Ask one q
 
 > **What is the person making when they reach for this?**
 
-| Category | What goes there | Examples |
-| --- | --- | --- |
-| **Foundations** | The look everything shares | Colors, Typography, Icons, Theming, Gradient |
-| **Buttons** | Things you press | Button, IconButton, Chip, Kbd, Switch |
-| **Input** | Things you type or drop into | TextField, SearchField, LinkField |
-| **Feedback** | Things that tell you something | Status, CountBadge, ProgressBar, Tooltip, Dialog, EmptyState, DangerZone |
-| **People** | Who someone is | Avatar, PeerChip |
-| **Files** | Showing, listing and sending files | Thumbnail, MediaTile, FileViews, Masonry, FileHeader, ShareRow, ShareLinkCard, TransferCard, QRCode |
-| **Media** | Playing and editing audio and video | Transport, Scrubber, Waveform, Filmstrip, TrimStrip, MediaPlayer |
-| **Conversation** | Chat, comments and reactions | SocialBar, CommentBox, CommentThread |
-| **Frame** | The window and how you move around it | AppWindow & Pane, Sidebar, Toolbar, PaneHeader, FolderTabs, WindowControls, ResizeHandle, Card, Divider |
-| **Tools** | Ready-made features every app carries | DebugNotesButton, UpdateNotice, NetworkStatusCard |
-| **Layouts** | Whole screens, built only from the pieces above | PearDrop Desktop, PearDrop Mobile |
+| Category         | What goes there                                 | Examples                                                                                                |
+| ---------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Foundations**  | The look everything shares                      | Colors, Typography, Icons, Theming, Gradient                                                            |
+| **Buttons**      | Things you press                                | Button, IconButton, Chip, Kbd, Switch                                                                   |
+| **Input**        | Things you type or drop into                    | TextField, SearchField, LinkField                                                                       |
+| **Feedback**     | Things that tell you something                  | Status, CountBadge, ProgressBar, Tooltip, Dialog, EmptyState, DangerZone                                |
+| **People**       | Who someone is                                  | Avatar, PeerChip                                                                                        |
+| **Files**        | Showing, listing and sending files              | Thumbnail, MediaTile, FileViews, Masonry, FileHeader, ShareRow, ShareLinkCard, TransferCard, QRCode     |
+| **Media**        | Playing and editing audio and video             | Transport, Scrubber, Waveform, Filmstrip, TrimStrip, MediaPlayer                                        |
+| **Conversation** | Chat, comments and reactions                    | SocialBar, CommentBox, CommentThread                                                                    |
+| **Frame**        | The window and how you move around it           | AppWindow & Pane, Sidebar, Toolbar, PaneHeader, FolderTabs, WindowControls, ResizeHandle, Card, Divider |
+| **Tools**        | Ready-made features every app carries           | DebugNotesButton, UpdateNotice, NetworkStatusCard                                                       |
+| **Layouts**      | Whole screens, built only from the pieces above | PearDrop Desktop, PearDrop Mobile                                                                       |
 
 How to choose:
 

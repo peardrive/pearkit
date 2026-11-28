@@ -6,10 +6,22 @@ import { IconButton } from '@/components/buttons/IconButton/IconButton';
 const meta: Meta<typeof SectionLabel> = {
   title: 'SectionLabel',
   component: SectionLabel,
-  parameters: { docs: { description: { component: 'Uppercase, tracked overline that titles a group: LIBRARY, STATUS, IN PROGRESS · 2, DETAILS.' } } },
+  parameters: {
+    docs: {
+      description: {
+        component: 'Uppercase, tracked overline that titles a group: LIBRARY, STATUS, IN PROGRESS · 2, DETAILS.',
+      },
+    },
+  },
   argTypes: { inset: { control: 'inline-radio', options: ['sidebar', 'list', 'none'] } },
   args: { label: 'In progress', count: 2, inset: 'list' },
-  decorators: [(Story) => <View style={{ width: 300 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 300 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 export const Playground: StoryObj<typeof SectionLabel> = {};

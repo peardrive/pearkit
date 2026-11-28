@@ -7,7 +7,19 @@
  * Runs on web, Electron and React Native (nothing here touches the DOM).
  * From pearcast's spikes/capture/src/trace.js and pear-ui/debug/trace.js.
  */
-import type { DebugLog, DebugRecorder, DebugTrace, NoteMeta, NoteSink, SaveNote, Step, StepKind, StoppedNote, TraceStepOptions, WhereFn } from './types';
+import type {
+  DebugLog,
+  DebugRecorder,
+  DebugTrace,
+  NoteMeta,
+  NoteSink,
+  SaveNote,
+  Step,
+  StepKind,
+  StoppedNote,
+  TraceStepOptions,
+  WhereFn,
+} from './types';
 
 export interface CreateTraceOptions {
   app: string;
@@ -36,7 +48,9 @@ const nowMs = () => (typeof performance !== 'undefined' && performance.now ? per
 /** `1280×800` on web / Electron; undefined where there is no window. */
 function viewport(): string | undefined {
   const g = globalThis as { innerWidth?: number; innerHeight?: number };
-  return typeof g.innerWidth === 'number' && typeof g.innerHeight === 'number' ? `${g.innerWidth}×${g.innerHeight}` : undefined;
+  return typeof g.innerWidth === 'number' && typeof g.innerHeight === 'number'
+    ? `${g.innerWidth}×${g.innerHeight}`
+    : undefined;
 }
 
 function userAgent(): string | undefined {
@@ -48,7 +62,14 @@ export function noteId(date = new Date()): string {
   return date.toISOString().replace(/[:.]/g, '-').slice(0, 19);
 }
 
-export function createTrace({ app, recorder, save, sink, where = () => ({}), log = () => {} }: CreateTraceOptions): DebugTrace {
+export function createTrace({
+  app,
+  recorder,
+  save,
+  sink,
+  where = () => ({}),
+  log = () => {},
+}: CreateTraceOptions): DebugTrace {
   let note: OpenNote | null = null;
   let starting = false;
   let stopping: Promise<StoppedNote | null> | null = null;
@@ -66,7 +87,10 @@ export function createTrace({ app, recorder, save, sink, where = () => ({}), log
         await fn();
       } catch (err) {
         sinkOk = false;
-        log('warn', `Debug note: writing as it records stopped (${what}: ${(err as Error)?.message || String(err)}); the note is saved whole when it stops`);
+        log(
+          'warn',
+          `Debug note: writing as it records stopped (${what}: ${(err as Error)?.message || String(err)}); the note is saved whole when it stops`,
+        );
       }
     });
   };
@@ -148,7 +172,14 @@ export function createTrace({ app, recorder, save, sink, where = () => ({}), log
     if (sink) {
       const vp0 = viewport();
       const ua0 = userAgent();
-      const meta = { startedAt: new Date().toISOString(), app, ...(ua0 ? { userAgent: ua0 } : {}), ...(vp0 ? { window: vp0 } : {}), ...where(), ...(audio ? {} : { noAudio: recorder.error || 'no audio captured' }) };
+      const meta = {
+        startedAt: new Date().toISOString(),
+        app,
+        ...(ua0 ? { userAgent: ua0 } : {}),
+        ...(vp0 ? { window: vp0 } : {}),
+        ...where(),
+        ...(audio ? {} : { noAudio: recorder.error || 'no audio captured' }),
+      };
       toSink('begin', () => sink.begin({ id, type: audio ? recorder.type || 'audio/webm' : null, meta }));
       opened = true;
       for (const data of early) toSink('chunk', () => sink.chunk!(id, data));
@@ -193,7 +224,10 @@ export function createTrace({ app, recorder, save, sink, where = () => ({}), log
     // The last pieces reach the sink before the note is saved; a sink that hangs is given up on.
     let streamed = false;
     if (sink) {
-      const settled = await Promise.race([sinkQueue.then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), SINK_WAIT_MS))]);
+      const settled = await Promise.race([
+        sinkQueue.then(() => true),
+        new Promise<boolean>((r) => setTimeout(() => r(false), SINK_WAIT_MS)),
+      ]);
       streamed = settled && sinkOk;
       sinkOk = false;
     }
@@ -213,7 +247,15 @@ export function createTrace({ app, recorder, save, sink, where = () => ({}), log
       ...extra,
       ...(got ? {} : { noAudio: recorder.error || 'no audio captured' }),
     };
-    const saved = await save({ id: n.id, meta, steps: n.steps, blob: got?.blob ?? null, ...(got?.uri ? { uri: got.uri } : {}), ...(got?.type ? { type: got.type } : {}), ...(sink ? { streamed } : {}) });
+    const saved = await save({
+      id: n.id,
+      meta,
+      steps: n.steps,
+      blob: got?.blob ?? null,
+      ...(got?.uri ? { uri: got.uri } : {}),
+      ...(got?.type ? { type: got.type } : {}),
+      ...(sink ? { streamed } : {}),
+    });
     log('info', `Debug note saved: ${n.steps.length} step(s), ${seconds} s${got ? '' : ', no audio'}`);
     const base = saved && typeof saved === 'object' ? (saved as Record<string, unknown>) : {};
     return { ...base, id: n.id, seconds, recorded: !!got };

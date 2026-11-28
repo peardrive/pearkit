@@ -7,13 +7,30 @@ import { IconButton } from '@/components/buttons/IconButton/IconButton';
 const meta: Meta<typeof PaneHeader> = {
   title: 'PaneHeader',
   component: PaneHeader,
-  parameters: { docs: { description: { component: 'Title, subtitle and icon actions at the top of a pane. Pass `actions` as data (rendered as tooltip-ed `IconButton`s) or any nodes; `leading` adds e.g. a back button on mobile.' } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Title, subtitle and icon actions at the top of a pane. Pass `actions` as data (rendered as tooltip-ed `IconButton`s) or any nodes; `leading` adds e.g. a back button on mobile.',
+      },
+    },
+  },
   args: {
     title: 'All Shares',
     subtitle: '12 items · 2 transferring',
-    actions: [{ icon: 'sort', label: 'Sort', onPress: fn() }, { icon: 'filter', label: 'Filter', onPress: fn() }, { icon: 'more', label: 'More', onPress: fn() }],
+    actions: [
+      { icon: 'sort', label: 'Sort', onPress: fn() },
+      { icon: 'filter', label: 'Filter', onPress: fn() },
+      { icon: 'more', label: 'More', onPress: fn() },
+    ],
   },
-  decorators: [(Story) => <View style={{ width: 360 }} className="rounded-card bg-pane"><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 360 }} className="rounded-card bg-pane">
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 export const Playground: StoryObj<typeof PaneHeader> = {};

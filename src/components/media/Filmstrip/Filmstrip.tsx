@@ -29,9 +29,16 @@ export function Filmstrip({ frames, height = 30, radius = 6, accessibilityLabel,
       style={[{ height, borderRadius: radius }, style]}
     >
       {frames.map((f, i) => {
-        const src = typeof f === 'string' ? { uri: f } : f ?? null;
+        const src = typeof f === 'string' ? { uri: f } : (f ?? null);
         return src ? (
-          <Image key={i} source={src} resizeMode="cover" className="h-full flex-1" style={{ minWidth: 0 }} accessibilityIgnoresInvertColors />
+          <Image
+            key={i}
+            source={src}
+            resizeMode="cover"
+            className="h-full flex-1"
+            style={{ minWidth: 0 }}
+            accessibilityIgnoresInvertColors
+          />
         ) : (
           <View key={i} className="h-full flex-1 bg-overlay/[0.06]" />
         );

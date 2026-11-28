@@ -37,7 +37,7 @@ const down = (percent: number, done = false): TransferReading => ({ direction: '
 /** A file whose status line and pie both come from one reading of its transfer. */
 function moving(
   item: Omit<FileViewItem, 'status' | 'shortStatus' | 'download' | 'tone' | 'bar'>,
-  reading: TransferReading
+  reading: TransferReading,
 ): FileViewItem {
   return {
     ...item,
@@ -50,27 +50,15 @@ function moving(
 }
 
 const FILES: FileViewItem[] = [
-  moving(
-    { id: 'a', name: 'Harbour at dusk.mp4', kind: 'video', thumbnail: videoDusk, detail: '1.2 GB' },
-    down(37)
-  ),
-  moving(
-    { id: 'b', name: 'Ridge photo.jpg', kind: 'image', thumbnail: photoRidge, detail: '4.1 MB' },
-    up(12)
-  ),
-  moving(
-    { id: 'c', name: 'Ember (album).m4a', kind: 'audio', thumbnail: albumEmber, detail: '9.8 MB' },
-    up(100, true)
-  ),
+  moving({ id: 'a', name: 'Harbour at dusk.mp4', kind: 'video', thumbnail: videoDusk, detail: '1.2 GB' }, down(37)),
+  moving({ id: 'b', name: 'Ridge photo.jpg', kind: 'image', thumbnail: photoRidge, detail: '4.1 MB' }, up(12)),
+  moving({ id: 'c', name: 'Ember (album).m4a', kind: 'audio', thumbnail: albumEmber, detail: '9.8 MB' }, up(100, true)),
   moving(
     { id: 'd', name: 'Lease agreement 2026 signed copy.pdf', kind: 'document', detail: '310 KB' },
-    down(100, true)
+    down(100, true),
   ),
   moving({ id: 'e', name: 'Interview take 3.mov', kind: 'video', detail: '842 MB' }, down(4)),
-  moving(
-    { id: 'f', name: 'Harbour.jpg', kind: 'image', thumbnail: photoHarbor, detail: '2.6 MB' },
-    down(100, true)
-  ),
+  moving({ id: 'f', name: 'Harbour.jpg', kind: 'image', thumbnail: photoHarbor, detail: '2.6 MB' }, down(100, true)),
   moving({ id: 'g', name: 'Family photos', kind: 'folder', detail: '12 files' }, up(100, true)),
   moving({ id: 'h', name: 'Test tone.m4a', kind: 'audio', detail: '120 KB' }, down(88)),
   {
@@ -123,14 +111,7 @@ function Demo({ mode: startMode, columns, compact, menu, width, height, onOpen, 
           <ViewSwitcher value={mode} onChange={setMode} compact={compact} accent="#a8cf3a" onAccent="#111" />
         )}
       </View>
-      <FileViews
-        items={FILES}
-        mode={mode}
-        columns={columns}
-        onOpen={onOpen}
-        onMore={onMore}
-        bottomRoom={24}
-      />
+      <FileViews items={FILES} mode={mode} columns={columns} onOpen={onOpen} onMore={onMore} bottomRoom={24} />
     </View>
   );
 }
@@ -342,9 +323,7 @@ function FromAPlaceDemo() {
   const { items, loading } = useFileItems(demoReader, source);
   const [mode, setMode] = useState<FileViewMode>('grid');
   return (
-    <View
-      style={{ width: 390, height: 620, backgroundColor: '#0f1110', borderRadius: 28, overflow: 'hidden' }}
-    >
+    <View style={{ width: 390, height: 620, backgroundColor: '#0f1110', borderRadius: 28, overflow: 'hidden' }}>
       <View style={{ padding: 14, gap: 10 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {SOURCES.map(([label], index) => (

@@ -7,7 +7,14 @@ import { StatusPill } from '@/components/feedback/Status/StatusPill';
 const meta: Meta<typeof KeyValueList> = {
   title: 'KeyValueList',
   component: KeyValueList,
-  parameters: { docs: { description: { component: 'Metadata list (the DETAILS block). Data-driven via `items`, or compose `KeyValueRow`s. Values can be any node; rows become pressable with `onPress`.' } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Metadata list (the DETAILS block). Data-driven via `items`, or compose `KeyValueRow`s. Values can be any node; rows become pressable with `onPress`.',
+      },
+    },
+  },
   args: {
     title: 'Details',
     items: [
@@ -16,7 +23,13 @@ const meta: Meta<typeof KeyValueList> = {
       { label: 'Added', value: 'Jul 01, 2026 · 14:32' },
     ],
   },
-  decorators: [(Story) => <View style={{ width: 420 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 420 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 export const Playground: StoryObj<typeof KeyValueList> = {};

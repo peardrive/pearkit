@@ -72,7 +72,15 @@ export interface WindowControlsProps {
 
 const GLYPH = 'rgba(0,0,0,0.55)';
 
-function Glyph({ kind, size, zoomGlyph }: { kind: 'close' | 'minimize' | 'zoom'; size: number; zoomGlyph: 'fullscreen' | 'plus' }) {
+function Glyph({
+  kind,
+  size,
+  zoomGlyph,
+}: {
+  kind: 'close' | 'minimize' | 'zoom';
+  size: number;
+  zoomGlyph: 'fullscreen' | 'plus';
+}) {
   const d =
     kind === 'close'
       ? 'M3.6 3.6L8.4 8.4M8.4 3.6L3.6 8.4'
@@ -121,9 +129,24 @@ export function WindowControls({
   const glyphs = !disabled && (showGlyphs === 'always' || (showGlyphs === 'hover' && hovered));
 
   const buttons = [
-    { key: 'close' as const, color: theme.colors['window-close'], label: 'Close window', onPress: onClose ?? win.close },
-    { key: 'minimize' as const, color: theme.colors['window-minimize'], label: 'Minimize window', onPress: onMinimize ?? win.minimize },
-    { key: 'zoom' as const, color: theme.colors['window-maximize'], label: win.state.fullscreen ? 'Exit full screen' : 'Enter full screen', onPress: onZoom ?? win.zoom },
+    {
+      key: 'close' as const,
+      color: theme.colors['window-close'],
+      label: 'Close window',
+      onPress: onClose ?? win.close,
+    },
+    {
+      key: 'minimize' as const,
+      color: theme.colors['window-minimize'],
+      label: 'Minimize window',
+      onPress: onMinimize ?? win.minimize,
+    },
+    {
+      key: 'zoom' as const,
+      color: theme.colors['window-maximize'],
+      label: win.state.fullscreen ? 'Exit full screen' : 'Enter full screen',
+      onPress: onZoom ?? win.zoom,
+    },
   ].filter((b) => !hide.includes(b.key));
 
   return (
@@ -142,7 +165,10 @@ export function WindowControls({
           accessibilityLabel={b.label}
           disabled={disabled}
           onPress={b.onPress}
-          className={cn('items-center justify-center rounded-full active:opacity-80', Platform.OS === 'web' && 'cursor-default')}
+          className={cn(
+            'items-center justify-center rounded-full active:opacity-80',
+            Platform.OS === 'web' && 'cursor-default',
+          )}
           style={{
             width: size,
             height: size,

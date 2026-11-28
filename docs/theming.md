@@ -11,9 +11,9 @@ So `bg-primary`, `text-muted/80` or `border-overlay/[0.08]` always follow the cu
 
 ## Built-in themes
 
-| Theme | Name | Notes |
-| --- | --- | --- |
-| `darkTheme` | `pear-dark` | The PearDrop design (default). |
+| Theme        | Name         | Notes                                                                 |
+| ------------ | ------------ | --------------------------------------------------------------------- |
+| `darkTheme`  | `pear-dark`  | The PearDrop design (default).                                        |
 | `lightTheme` | `pear-light` | Light counterpart, contrast-tuned (`primary-text` is a darker green). |
 
 ```tsx
@@ -24,14 +24,14 @@ So `bg-primary`, `text-muted/80` or `border-overlay/[0.08]` always follow the cu
 
 ## Tokens
 
-| Group | Tokens |
-| --- | --- |
-| Surfaces | `background`, `pane`, `sidebar`, `sidebar-to`, `overlay`, `inset`, `tooltip`, `tooltip-foreground` |
-| Text & icons | `foreground`, `muted`, `subtle`, `icon`, `icon-strong` |
-| Brand | `primary`, `primary-foreground`, `primary-strong`, `primary-text`, `selected` |
-| Status | `success`, `warning`, `danger`, `danger-foreground`, `neutral`, `info`, `accent`, `favorite` |
-| Window & QR | `window-close`, `window-minimize`, `window-maximize`, `window-inactive`, `qr-background`, `qr-foreground` |
-| Media | `playhead` — the playhead over a scrubber, trim strip or timeline |
+| Group        | Tokens                                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------------------------- |
+| Surfaces     | `background`, `pane`, `sidebar`, `sidebar-to`, `overlay`, `inset`, `tooltip`, `tooltip-foreground`        |
+| Text & icons | `foreground`, `muted`, `subtle`, `icon`, `icon-strong`                                                    |
+| Brand        | `primary`, `primary-foreground`, `primary-strong`, `primary-text`, `selected`                             |
+| Status       | `success`, `warning`, `danger`, `danger-foreground`, `neutral`, `info`, `accent`, `favorite`              |
+| Window & QR  | `window-close`, `window-minimize`, `window-maximize`, `window-inactive`, `qr-background`, `qr-foreground` |
+| Media        | `playhead` — the playhead over a scrubber, trim strip or timeline                                         |
 
 `overlay` deserves a note: it's **white on dark themes and black on light ones**. Hover states, cards and hairlines are drawn with it at low opacity (`bg-overlay/[0.04]`, `border-overlay/[0.07]`), which is why the same components look right on any background.
 
@@ -75,9 +75,9 @@ Providers nest — a light card inside a dark app just works:
 ## Reading the theme in code
 
 ```ts
-const theme = useTheme();            // full resolved theme
+const theme = useTheme(); // full resolved theme
 const green = useThemeColor('primary');
-withAlpha(theme.colors.primary, 0.28) // 'rgba(166, 206, 57, 0.28)'
+withAlpha(theme.colors.primary, 0.28); // 'rgba(166, 206, 57, 0.28)'
 ```
 
 Use these for things Tailwind can't reach: SVG fills, native shadows, third-party components.
@@ -88,7 +88,10 @@ Use these for things Tailwind can't reach: SVG fills, native shadows, third-part
 
 ```ts
 createTheme(darkTheme, {
-  fonts: { web: '"Inter", sans-serif', native: { medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold', bold: 'Inter_700Bold' } },
+  fonts: {
+    web: '"Inter", sans-serif',
+    native: { medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold', bold: 'Inter_700Bold' },
+  },
 });
 ```
 

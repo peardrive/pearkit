@@ -38,7 +38,11 @@ export interface PaintFilmstripOptions {
  * Draw canvas-ready frames (canvases, bitmaps, video elements) edge to edge, clipped to a rounded
  * strip; a null frame leaves its cell empty.
  */
-export function paintFilmstrip(ctx: Canvas2D, frames: ReadonlyArray<unknown>, { x, y, width, height, radius = 6 }: PaintFilmstripOptions): void {
+export function paintFilmstrip(
+  ctx: Canvas2D,
+  frames: ReadonlyArray<unknown>,
+  { x, y, width, height, radius = 6 }: PaintFilmstripOptions,
+): void {
   const cells = filmstripCells(frames.length, width);
   if (!cells.length || !(height > 0)) return;
   ctx.save();

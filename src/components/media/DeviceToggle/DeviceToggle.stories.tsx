@@ -7,7 +7,14 @@ import { Showcase } from '@/stories/helpers';
 const meta: Meta<typeof DeviceToggle> = {
   title: 'DeviceToggle',
   component: DeviceToggle,
-  parameters: { docs: { description: { component: 'A live input as a capsule: the body switches the device on and off, the slim caret opens its options. Off is tinted red with a slash through the icon. A microphone shows its level along the bottom. `compact` drops the caret for a thumb; a long press opens the options.' } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'A live input as a capsule: the body switches the device on and off, the slim caret opens its options. Off is tinted red with a slash through the icon. A microphone shows its level along the bottom. `compact` drops the caret for a thumb; a long press opens the options.',
+      },
+    },
+  },
   argTypes: {
     icon: { control: 'select', options: ['video', 'microphone', 'screen'] },
     size: { control: 'inline-radio', options: ['md', 'sm'] },
@@ -21,7 +28,9 @@ export const Playground: Story = {
   render: (args) => {
     const [on, setOn] = useState(args.on);
     const [open, setOpen] = useState(false);
-    return <DeviceToggle {...args} on={on} onToggle={() => setOn(!on)} onOptions={() => setOpen(!open)} optionsOpen={open} />;
+    return (
+      <DeviceToggle {...args} on={on} onToggle={() => setOn(!on)} onOptions={() => setOpen(!open)} optionsOpen={open} />
+    );
   },
 };
 
@@ -33,18 +42,53 @@ function Mic({ compact = false, size = 'md' as 'md' | 'sm', startOn = true }) {
     const t = setInterval(() => setLevel(0.2 + Math.random() * 0.6), 90);
     return () => clearInterval(t);
   }, []);
-  return <DeviceToggle icon="microphone" label="Microphone" shortcut="⇧M" on={on} onToggle={() => setOn(!on)} onOptions={() => setOpen(!open)} optionsOpen={open} level={level} compact={compact} size={size} />;
+  return (
+    <DeviceToggle
+      icon="microphone"
+      label="Microphone"
+      shortcut="⇧M"
+      on={on}
+      onToggle={() => setOn(!on)}
+      onOptions={() => setOpen(!open)}
+      optionsOpen={open}
+      level={level}
+      compact={compact}
+      size={size}
+    />
+  );
 }
 
 function Camera({ compact = false, size = 'md' as 'md' | 'sm', startOn = true }) {
   const [on, setOn] = useState(startOn);
   const [open, setOpen] = useState(false);
-  return <DeviceToggle icon="video" label="Camera" shortcut="C" on={on} onToggle={() => setOn(!on)} onOptions={() => setOpen(!open)} optionsOpen={open} compact={compact} size={size} />;
+  return (
+    <DeviceToggle
+      icon="video"
+      label="Camera"
+      shortcut="C"
+      on={on}
+      onToggle={() => setOn(!on)}
+      onOptions={() => setOpen(!open)}
+      optionsOpen={open}
+      compact={compact}
+      size={size}
+    />
+  );
 }
 
 function Nudged() {
   const [n, setN] = useState(0);
-  return <DeviceToggle icon="microphone" label="Microphone" on={false} onToggle={() => setN(n + 1)} onOptions={() => {}} level={0} nudge={n} />;
+  return (
+    <DeviceToggle
+      icon="microphone"
+      label="Microphone"
+      on={false}
+      onToggle={() => setN(n + 1)}
+      onOptions={() => {}}
+      level={0}
+      nudge={n}
+    />
+  );
 }
 
 export const Variants: Story = {

@@ -8,19 +8,19 @@ See it: `npm run storybook`, then **Components → FileViews**.
 
 ## What it is
 
-| Part | What it is |
-| --- | --- |
-| `ViewSwitcher` | The three icon buttons (or one button that steps through the views). |
-| `ViewMenu` | One button showing the view in use; a press drops a short list of the views under it. For a toolbar that needs its width. The list opens in the app's own pop-up window, passed as `cover`. |
-| `FileListRow` | The list view: one 40-point line, like a folder in Finder. Small picture, name, state at the right, every other line shaded. |
-| `FileExpandedRow` | The expanded view: larger picture, name, a line under it. An app with a row of its own keeps it (PearDrop does). |
-| `FileGridCell` | The grid view: four pictures across, then two small lines, the name (cut in the middle so its ending shows) and the state. |
-| `FileThumb` | The square picture of a file: its thumbnail, or an icon for its kind, with the pie and the selection tick. |
-| `DownloadPie` | The pie laid over a picture while the file is arriving, as an iPhone shows an app downloading. |
-| `FileViews` | A ready-made scrolling list that lays the three shapes out, for an app with no list of its own. |
-| `useFileItems` | Keeps a list of files from a place (a folder, a network key) up to date. |
-| `FileViewIcon` | The icons: `view-list`, `view-expanded`, `view-grid`, the `kind-` icons, `tick`, `more`. |
-| `fileViewLogic.ts` | Every rule with no screen in it: the views, the status words, the grid sizes, the pie. Tested in `fileViewLogic.test.ts`. |
+| Part               | What it is                                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ViewSwitcher`     | The three icon buttons (or one button that steps through the views).                                                                                                                        |
+| `ViewMenu`         | One button showing the view in use; a press drops a short list of the views under it. For a toolbar that needs its width. The list opens in the app's own pop-up window, passed as `cover`. |
+| `FileListRow`      | The list view: one 40-point line, like a folder in Finder. Small picture, name, state at the right, every other line shaded.                                                                |
+| `FileExpandedRow`  | The expanded view: larger picture, name, a line under it. An app with a row of its own keeps it (PearDrop does).                                                                            |
+| `FileGridCell`     | The grid view: four pictures across, then two small lines, the name (cut in the middle so its ending shows) and the state.                                                                  |
+| `FileThumb`        | The square picture of a file: its thumbnail, or an icon for its kind, with the pie and the selection tick.                                                                                  |
+| `DownloadPie`      | The pie laid over a picture while the file is arriving, as an iPhone shows an app downloading.                                                                                              |
+| `FileViews`        | A ready-made scrolling list that lays the three shapes out, for an app with no list of its own.                                                                                             |
+| `useFileItems`     | Keeps a list of files from a place (a folder, a network key) up to date.                                                                                                                    |
+| `FileViewIcon`     | The icons: `view-list`, `view-expanded`, `view-grid`, the `kind-` icons, `tick`, `more`.                                                                                                    |
+| `fileViewLogic.ts` | Every rule with no screen in it: the views, the status words, the grid sizes, the pie. Tested in `fileViewLogic.test.ts`.                                                                   |
 
 ## The rules it holds
 

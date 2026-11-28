@@ -33,7 +33,17 @@ const pct = (p?: number) => (p == null ? '' : ` ${Math.round(Math.min(1, Math.ma
  * The notice at the bottom of the sidebar when a newer version is waiting. One press downloads it, installs it and
  * restarts the app on it. The app's update channel drives `state` and `progress`; this only shows them.
  */
-export function UpdateNotice({ version, behind, state = 'available', progress, error, onPress, compact, className, style }: UpdateNoticeProps) {
+export function UpdateNotice({
+  version,
+  behind,
+  state = 'available',
+  progress,
+  error,
+  onPress,
+  compact,
+  className,
+  style,
+}: UpdateNoticeProps) {
   const sidebar = useSidebar();
   const iconOnly = compact ?? sidebar.collapsed;
   const busy = state === 'downloading' || state === 'restarting';
@@ -47,8 +57,17 @@ export function UpdateNotice({ version, behind, state = 'available', progress, e
         : failed
           ? 'Update failed. Try again'
           : `Update to ${version}`;
-  const detail = state === 'downloading' ? pct(progress).trim() || null : state === 'available' && behind && behind > 1 ? `${behind} behind` : null;
-  const hint = failed ? `${error ?? 'The update did not finish.'} Press to try again.` : busy ? label : `Version ${version} is ready. Press to update; the app restarts on it.`;
+  const detail =
+    state === 'downloading'
+      ? pct(progress).trim() || null
+      : state === 'available' && behind && behind > 1
+        ? `${behind} behind`
+        : null;
+  const hint = failed
+    ? `${error ?? 'The update did not finish.'} Press to try again.`
+    : busy
+      ? label
+      : `Version ${version} is ready. Press to update; the app restarts on it.`;
 
   const row = (
     <Pressable
@@ -75,7 +94,13 @@ export function UpdateNotice({ version, behind, state = 'available', progress, e
         </View>
       ) : (
         <>
-          <Text variant="body" weight="semibold" tone={failed ? 'danger' : 'primary'} numberOfLines={1} className="min-w-0 flex-1">
+          <Text
+            variant="body"
+            weight="semibold"
+            tone={failed ? 'danger' : 'primary'}
+            numberOfLines={1}
+            className="min-w-0 flex-1"
+          >
             {label}
           </Text>
           {detail ? (
@@ -86,7 +111,10 @@ export function UpdateNotice({ version, behind, state = 'available', progress, e
         </>
       )}
       {state === 'downloading' && progress != null ? (
-        <View className="absolute bottom-0 left-0 h-[2px] bg-primary" style={{ width: `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%` }} />
+        <View
+          className="absolute bottom-0 left-0 h-[2px] bg-primary"
+          style={{ width: `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%` }}
+        />
       ) : null}
     </Pressable>
   );
