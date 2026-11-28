@@ -12,8 +12,13 @@ const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(file
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   // `@/…` is the repo's shorthand for `src/…` (tsconfig paths). Bundlers need it too.
+  // `@/stories/…` points at the dev-only Storybook material at the repo root; it goes first
+  // because Vite applies alias entries in order.
   resolve: {
-    alias: [{ find: /^@\//, replacement: `${path.resolve(dirname, 'src').replace(/\\/g, '/')}/` }],
+    alias: [
+      { find: /^@\/stories\//, replacement: `${path.resolve(dirname, 'stories').replace(/\\/g, '/')}/` },
+      { find: /^@\//, replacement: `${path.resolve(dirname, 'src').replace(/\\/g, '/')}/` },
+    ],
   },
   test: {
     projects: [

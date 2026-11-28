@@ -44,7 +44,7 @@ src/
                   <category>/<Component>/Component.tsx + Component.stories.tsx
   electron/       window bridge types + main/preload helpers (pearkit/electron)
   utils/          cn, formatters, clipboard
-  stories/        docs (MDX), foundations, layouts, fixtures & demo assets
+stories/          docs (MDX), foundations, layouts, fixtures & demo assets
 icons/            SVG sources (vuesax = from Figma, pearkit = drawn for the kit)
 docs/             markdown guides (also rendered inside Storybook)
 examples/         Electron and React Native starter code

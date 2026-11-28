@@ -150,7 +150,7 @@ src/
   components/   one folder per category, one per component inside it
                 (category/Component/Component.tsx + Component.stories.tsx)
   electron/     window bridge (pearkit/electron)
-  stories/      docs, foundations, layouts, fixtures
+stories/        docs (MDX), foundations, layouts, fixtures · demo assets
 icons/          SVG sources → `npm run icons`
 docs/           guides (also shown in Storybook)
 examples/       electron/ · react-native/
