@@ -25,10 +25,30 @@ export function OrderBadge({ n, size = 22, empty = 'ring', className, style }: O
     <View
       accessibilityLabel={on ? `Number ${n}` : 'Not chosen'}
       className={cn('items-center justify-center', on ? 'bg-primary' : 'bg-black/35', className)}
-      style={[{ minWidth: size, height: size, borderRadius: size / 2, paddingHorizontal: on && n > 9 ? Math.round(size * 0.22) : 0, borderWidth: 1.5, borderColor: on ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.8)' }, style]}
+      style={[
+        {
+          minWidth: size,
+          height: size,
+          borderRadius: size / 2,
+          paddingHorizontal: on && n > 9 ? Math.round(size * 0.22) : 0,
+          borderWidth: 1.5,
+          borderColor: on ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.8)',
+        },
+        style,
+      ]}
     >
       {on ? (
-        <Text variant="micro" weight="bold" className="text-primary-foreground" style={{ fontSize: Math.round(size * 0.55), lineHeight: Math.round(size * 0.72), fontVariant: ['tabular-nums'] }} numberOfLines={1}>
+        <Text
+          variant="micro"
+          weight="bold"
+          className="text-primary-foreground"
+          style={{
+            fontSize: Math.round(size * 0.55),
+            lineHeight: Math.round(size * 0.72),
+            fontVariant: ['tabular-nums'],
+          }}
+          numberOfLines={1}
+        >
           {n}
         </Text>
       ) : null}

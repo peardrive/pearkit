@@ -57,7 +57,10 @@ export function Waveform({
     if (width !== box.w || hh !== box.h) setBox({ w: width, h: hh });
   };
   const bars = useMemo(
-    () => (source && box.w > 0 && box.h > 0 ? waveformBars(source, { width: box.w, height: box.h, window: win, anchor, barWidth, gap, scale }) : []),
+    () =>
+      source && box.w > 0 && box.h > 0
+        ? waveformBars(source, { width: box.w, height: box.h, window: win, anchor, barWidth, gap, scale })
+        : [],
     [source, box.w, box.h, win?.from, win?.to, anchor, barWidth, gap, scale],
   );
   const c = color ?? theme.colors[tone];
@@ -71,7 +74,10 @@ export function Waveform({
       style={[style ? null : { height }, style]}
     >
       {bars.map((b, i) => (
-        <View key={i} style={{ position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, backgroundColor: c, opacity }} />
+        <View
+          key={i}
+          style={{ position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, backgroundColor: c, opacity }}
+        />
       ))}
     </View>
   );

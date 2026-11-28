@@ -67,7 +67,11 @@ export function FolderTabPage({
   };
   const d = size.w > 0 && size.h > 0 ? framePath(size.w, size.h, radius, squareTopLeft ? 0 : radius, opening) : null;
   return (
-    <View onLayout={onLayout} className={cn('relative bg-overlay/[0.03]', padded && 'p-2', className)} style={[{ borderRadius: radius, borderTopLeftRadius: squareTopLeft ? 0 : radius }, style]}>
+    <View
+      onLayout={onLayout}
+      className={cn('relative bg-overlay/[0.03]', padded && 'p-2', className)}
+      style={[{ borderRadius: radius, borderTopLeftRadius: squareTopLeft ? 0 : radius }, style]}
+    >
       {d ? (
         <Svg pointerEvents="none" width={size.w} height={size.h} style={StyleSheet.absoluteFill}>
           <Defs>
@@ -97,8 +101,12 @@ export function FolderTabPage({
 // The frame as one open path, starting at the right of the opening and going round clockwise to its
 // left, so the top edge stops under the open tab. Inset half a pixel so a 1px stroke is crisp.
 function framePath(w: number, h: number, r: number, rTopLeft: number, opening: { start: number; end: number } | null) {
-  const x0 = 0.5, y0 = 0.5, x1 = w - 0.5, y1 = h - 0.5;
-  const R = Math.max(0, Math.min(r, (w - 1) / 2, (h - 1) / 2)), RT = Math.max(0, Math.min(rTopLeft, R));
+  const x0 = 0.5,
+    y0 = 0.5,
+    x1 = w - 0.5,
+    y1 = h - 0.5;
+  const R = Math.max(0, Math.min(r, (w - 1) / 2, (h - 1) / 2)),
+    RT = Math.max(0, Math.min(rTopLeft, R));
   const a = opening ? Math.max(x0 + RT, Math.min(x1 - R, opening.start)) : null;
   const b = opening ? Math.max(x0 + RT, Math.min(x1 - R, opening.end)) : null;
   const from = b ?? x0 + RT;
@@ -168,8 +176,15 @@ export function FolderTabs({
   const opening = open ? { start: open.x - scrollX, end: open.x + open.w - scrollX } : null; // (x is within the scrolled row, which starts where the page does)
   const glow: ViewStyle =
     Platform.OS === 'web'
-      ? ({ boxShadow: `0 -8px 22px -8px ${withAlpha(theme.colors.primary, 0.5)}, inset 0 1px 0 ${withAlpha(theme.colors.primary, 0.2)}` } as ViewStyle)
-      : { shadowColor: theme.colors.primary, shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: -4 } };
+      ? ({
+          boxShadow: `0 -8px 22px -8px ${withAlpha(theme.colors.primary, 0.5)}, inset 0 1px 0 ${withAlpha(theme.colors.primary, 0.2)}`,
+        } as ViewStyle)
+      : {
+          shadowColor: theme.colors.primary,
+          shadowOpacity: 0.45,
+          shadowRadius: 10,
+          shadowOffset: { width: 0, height: -4 },
+        };
 
   return (
     <View className={cn('min-w-0', className)} style={style}>
@@ -198,14 +213,21 @@ export function FolderTabs({
                 className={cn(
                   'flex-row items-center gap-1.5 rounded-t-[11px] border border-b-0 px-[13px] pb-[7px] pt-1.5',
                   Platform.OS === 'web' && 'cursor-pointer select-none',
-                  on ? 'z-10 border-primary/60 bg-overlay/[0.03]' : 'border-overlay/[0.08] bg-overlay/[0.03] hover:bg-overlay/[0.06]',
+                  on
+                    ? 'z-10 border-primary/60 bg-overlay/[0.03]'
+                    : 'border-overlay/[0.08] bg-overlay/[0.03] hover:bg-overlay/[0.06]',
                   t.disabled && 'opacity-40',
                   i === 0 && 'ml-0',
                 )}
                 style={on ? glow : undefined}
               >
                 {renderIcon(t.icon, { size: 14, tone: on ? 'primary' : 'icon' })}
-                <Text variant="body" weight={on ? 'semibold' : 'medium'} tone={on ? 'primary-text' : 'muted'} numberOfLines={1}>
+                <Text
+                  variant="body"
+                  weight={on ? 'semibold' : 'medium'}
+                  tone={on ? 'primary-text' : 'muted'}
+                  numberOfLines={1}
+                >
                   {t.label}
                 </Text>
                 {t.count != null ? <CountBadge value={t.count} /> : null}

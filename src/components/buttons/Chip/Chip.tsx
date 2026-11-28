@@ -29,7 +29,13 @@ export interface ChipProps {
 
 const sizes = {
   sm: { box: 'gap-1 py-[3px] pl-2 pr-2', text: 'micro' as const, icon: 12, close: 10, closeBox: 'ml-px -mr-1 p-[3px]' },
-  md: { box: 'gap-1.5 py-[5px] pl-2.5 pr-2.5', text: 'caption' as const, icon: 14, close: 11, closeBox: 'ml-px -mr-1.5 p-1' },
+  md: {
+    box: 'gap-1.5 py-[5px] pl-2.5 pr-2.5',
+    text: 'caption' as const,
+    icon: 14,
+    close: 11,
+    closeBox: 'ml-px -mr-1.5 p-1',
+  },
 };
 
 /**
@@ -37,8 +43,18 @@ const sizes = {
  * sibling of `SegmentedControl` — chips don't exclude each other.
  */
 export function Chip({
-  label, icon, count, tone = 'primary', selected, disabled, onPress, onRemove,
-  size = 'md', removeLabel, className, style,
+  label,
+  icon,
+  count,
+  tone = 'primary',
+  selected,
+  disabled,
+  onPress,
+  onRemove,
+  size = 'md',
+  removeLabel,
+  className,
+  style,
 }: ChipProps) {
   const s = sizes[size];
   const pressable = !!onPress && !disabled;
@@ -61,9 +77,11 @@ export function Chip({
       style={style}
     >
       {icon ? (
-        typeof icon === 'string'
-          ? <Icon name={icon} size={s.icon} tone={selected ? statusToken[tone] : 'icon'} />
-          : icon
+        typeof icon === 'string' ? (
+          <Icon name={icon} size={s.icon} tone={selected ? statusToken[tone] : 'icon'} />
+        ) : (
+          icon
+        )
       ) : null}
       <Text
         variant={s.text}

@@ -49,7 +49,19 @@ export interface ThumbnailProps {
   accessibilityLabel?: string;
 }
 
-export function Thumbnail({ source, kind = 'file', size = 40, radius, bordered, tone, icon, overlay, className, style, accessibilityLabel }: ThumbnailProps) {
+export function Thumbnail({
+  source,
+  kind = 'file',
+  size = 40,
+  radius,
+  bordered,
+  tone,
+  icon,
+  overlay,
+  className,
+  style,
+  accessibilityLabel,
+}: ThumbnailProps) {
   const meta = fileKindMeta[kind];
   const r = radius ?? Math.round(size * 0.23);
   const src = typeof source === 'string' ? { uri: source } : source;
@@ -59,13 +71,27 @@ export function Thumbnail({ source, kind = 'file', size = 40, radius, bordered, 
       accessible={!!accessibilityLabel}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={accessibilityLabel ? 'image' : undefined}
-      className={cn('items-center justify-center overflow-hidden', !src && statusSoftBg[t], bordered && 'border border-overlay/10', className)}
+      className={cn(
+        'items-center justify-center overflow-hidden',
+        !src && statusSoftBg[t],
+        bordered && 'border border-overlay/10',
+        className,
+      )}
       style={[{ width: size, height: size, borderRadius: r }, style]}
     >
       {src ? (
-        <Image source={src} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
+        <Image
+          source={src}
+          resizeMode="cover"
+          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+        />
       ) : (
-        <Icon name={icon ?? meta.icon} size={Math.round(size * 0.5)} tone={statusToken[t]} strokeWidth={kind === 'folder' ? 1.6 : 1.5} />
+        <Icon
+          name={icon ?? meta.icon}
+          size={Math.round(size * 0.5)}
+          tone={statusToken[t]}
+          strokeWidth={kind === 'folder' ? 1.6 : 1.5}
+        />
       )}
       {overlay}
     </View>

@@ -1,5 +1,14 @@
 import React, { useContext, useState } from 'react';
-import { Platform, Pressable, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  TextInput,
+  View,
+  type StyleProp,
+  type TextInputProps,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import { cn } from '@/utils/cn';
 import { Icon, renderIcon, type IconSource } from '@/icons/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -32,7 +41,24 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style' | 'placehol
 
 /** Labelled text input with hint / error, icons and an optional password toggle. */
 export const TextField = React.forwardRef<React.ComponentRef<typeof TextInput>, TextFieldProps>(function TextField(
-  { label, hint, error, icon, trailing, password, size = 'md', mono, disabled, className, style, inputStyle, onFocus, onBlur, secureTextEntry, ...rest },
+  {
+    label,
+    hint,
+    error,
+    icon,
+    trailing,
+    password,
+    size = 'md',
+    mono,
+    disabled,
+    className,
+    style,
+    inputStyle,
+    onFocus,
+    onBlur,
+    secureTextEntry,
+    ...rest
+  },
   ref,
 ) {
   const theme = useTheme();
@@ -45,7 +71,11 @@ export const TextField = React.forwardRef<React.ComponentRef<typeof TextInput>, 
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const family = mono
-    ? Platform.select({ web: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', ios: 'Menlo', default: 'monospace' })
+    ? Platform.select({
+        web: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+        ios: 'Menlo',
+        default: 'monospace',
+      })
     : Platform.OS === 'web'
       ? theme.fonts.web
       : theme.fonts.native?.medium;
@@ -73,12 +103,21 @@ export const TextField = React.forwardRef<React.ComponentRef<typeof TextInput>, 
           placeholderTextColor={theme.colors.subtle}
           accessibilityLabel={rest.accessibilityLabel ?? label}
           accessibilityHint={error ?? hint}
-          onFocus={(e) => { setFocused(true); onFocus?.(e); }}
-          onBlur={(e) => { setFocused(false); onBlur?.(e); }}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
           className={cn('min-w-0 flex-1 p-0 text-body text-foreground', multiline ? 'min-h-[58px]' : 'h-full')}
           textAlignVertical={multiline ? 'top' : undefined}
           style={[
-            { fontFamily: family, fontWeight: Platform.OS === 'web' || !theme.fonts.native ? fontWeightValue.medium : undefined } as TextStyle,
+            {
+              fontFamily: family,
+              fontWeight: Platform.OS === 'web' || !theme.fonts.native ? fontWeightValue.medium : undefined,
+            } as TextStyle,
             Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null,
             inputStyle,
           ]}
@@ -103,10 +142,14 @@ export const TextField = React.forwardRef<React.ComponentRef<typeof TextInput>, 
       {error ? (
         <View className="flex-row items-center gap-1.5" accessibilityLiveRegion="polite">
           <Icon name="info-circle" size={12} tone="danger" />
-          <Text variant="caption" tone="danger">{error}</Text>
+          <Text variant="caption" tone="danger">
+            {error}
+          </Text>
         </View>
       ) : hint ? (
-        <Text variant="caption" tone="subtle">{hint}</Text>
+        <Text variant="caption" tone="subtle">
+          {hint}
+        </Text>
       ) : null}
     </View>
   );

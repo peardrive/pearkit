@@ -7,7 +7,14 @@ import { Showcase } from '@/stories/helpers';
 const meta: Meta<typeof LevelMeter> = {
   title: 'LevelMeter',
   component: LevelMeter,
-  parameters: { docs: { description: { component: 'An input level as one thin bar: the track faint, the fill in the brand colour, red when it clips. Along the bottom of a dock button, or long in a mixer.' } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'An input level as one thin bar: the track faint, the fill in the brand colour, red when it clips. Along the bottom of a dock button, or long in a mixer.',
+      },
+    },
+  },
   argTypes: {
     level: { control: { type: 'range', min: 0, max: 1, step: 0.01 } },
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
@@ -20,7 +27,16 @@ type Story = StoryObj<typeof LevelMeter>;
 export const Playground: Story = {};
 
 /** A level that moves, as a microphone's does. */
-function Live({ hot = false, ...rest }: { hot?: boolean; orientation?: 'horizontal' | 'vertical'; length?: number; thickness?: number; muted?: boolean }) {
+function Live({
+  hot = false,
+  ...rest
+}: {
+  hot?: boolean;
+  orientation?: 'horizontal' | 'vertical';
+  length?: number;
+  thickness?: number;
+  muted?: boolean;
+}) {
   const [level, setLevel] = useState(0.3);
   useEffect(() => {
     const t = setInterval(() => setLevel(hot ? 0.85 + Math.random() * 0.15 : 0.2 + Math.random() * 0.5), 90);

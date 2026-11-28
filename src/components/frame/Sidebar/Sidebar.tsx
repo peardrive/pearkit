@@ -126,8 +126,34 @@ export function Sidebar({
   const collapsed = collapsedProp ?? innerCollapsed;
 
   // Refs keep the drag callbacks (stable across renders) reading the latest props.
-  const live = useRef({ width, collapsed, minWidth, maxWidth, collapseOnDrag, onWidthChange, onResizeEnd, onCollapsedChange, widthProp, collapsedProp, defaultWidth, resetOnDoubleClick });
-  live.current = { width, collapsed, minWidth, maxWidth, collapseOnDrag, onWidthChange, onResizeEnd, onCollapsedChange, widthProp, collapsedProp, defaultWidth, resetOnDoubleClick };
+  const live = useRef({
+    width,
+    collapsed,
+    minWidth,
+    maxWidth,
+    collapseOnDrag,
+    onWidthChange,
+    onResizeEnd,
+    onCollapsedChange,
+    widthProp,
+    collapsedProp,
+    defaultWidth,
+    resetOnDoubleClick,
+  });
+  live.current = {
+    width,
+    collapsed,
+    minWidth,
+    maxWidth,
+    collapseOnDrag,
+    onWidthChange,
+    onResizeEnd,
+    onCollapsedChange,
+    widthProp,
+    collapsedProp,
+    defaultWidth,
+    resetOnDoubleClick,
+  };
 
   const setWidth = useCallback((w: number) => {
     const l = live.current;
@@ -150,16 +176,19 @@ export function Sidebar({
     drag.current.start = l.collapsed ? collapsedWidth : l.width;
     setResizing(true);
   }, [collapsedWidth]);
-  const dragMove = useCallback((delta: number) => {
-    const l = live.current;
-    const raw = drag.current.start + delta;
-    if (l.collapseOnDrag !== false && raw < l.minWidth - l.collapseOnDrag) {
-      if (!l.collapsed) setCollapsed(true);
-      return;
-    }
-    if (l.collapsed && raw >= l.minWidth - (l.collapseOnDrag || 0) / 2) setCollapsed(false);
-    if (!live.current.collapsed || raw >= l.minWidth) setWidth(raw);
-  }, [setCollapsed, setWidth]);
+  const dragMove = useCallback(
+    (delta: number) => {
+      const l = live.current;
+      const raw = drag.current.start + delta;
+      if (l.collapseOnDrag !== false && raw < l.minWidth - l.collapseOnDrag) {
+        if (!l.collapsed) setCollapsed(true);
+        return;
+      }
+      if (l.collapsed && raw >= l.minWidth - (l.collapseOnDrag || 0) / 2) setCollapsed(false);
+      if (!live.current.collapsed || raw >= l.minWidth) setWidth(raw);
+    },
+    [setCollapsed, setWidth],
+  );
   const dragEnd = useCallback(() => {
     setResizing(false);
     const l = live.current;
@@ -178,24 +207,51 @@ export function Sidebar({
   const onStep = (direction: 1 | -1) => nudge(direction * resizeStep);
 
   const ctx = useMemo<SidebarContextValue>(
-    () => ({ collapsed, setCollapsed, toggle: () => setCollapsed(!collapsed), width: collapsed ? collapsedWidth : width, resizing }),
+    () => ({
+      collapsed,
+      setCollapsed,
+      toggle: () => setCollapsed(!collapsed),
+      width: collapsed ? collapsedWidth : width,
+      resizing,
+    }),
     [collapsed, setCollapsed, collapsedWidth, width, resizing],
   );
 
   const effectiveWidth = collapsed ? collapsedWidth : width;
   const transition =
-    Platform.OS === 'web' && !resizing ? ({ transitionProperty: 'width', transitionDuration: '160ms', transitionTimingFunction: 'ease-out' } as ViewStyle) : null;
+    Platform.OS === 'web' && !resizing
+      ? ({
+          transitionProperty: 'width',
+          transitionDuration: '160ms',
+          transitionTimingFunction: 'ease-out',
+        } as ViewStyle)
+      : null;
 
   return (
     <SidebarContext.Provider value={ctx}>
       <View
         accessibilityRole={Platform.OS === 'web' ? ('navigation' as never) : undefined}
         accessibilityLabel={accessibilityLabel}
-        className={cn('relative h-full shrink-0', bordered && 'border-r border-overlay/[0.06]', !gradient && 'bg-sidebar', className)}
+        className={cn(
+          'relative h-full shrink-0',
+          bordered && 'border-r border-overlay/[0.06]',
+          !gradient && 'bg-sidebar',
+          className,
+        )}
         style={[{ width: effectiveWidth }, gutter ? { marginRight: gutter } : null, transition, style]}
       >
-        {gradient ? <LinearGradient colors={[theme.colors.sidebar, theme.colors['sidebar-to']]} direction="to-bottom" /> : null}
-        <View className={cn('flex-1 gap-0.5 overflow-hidden px-3 pb-3 pt-3.5', collapsed && 'items-center', contentClassName)}>{children}</View>
+        {gradient ? (
+          <LinearGradient colors={[theme.colors.sidebar, theme.colors['sidebar-to']]} direction="to-bottom" />
+        ) : null}
+        <View
+          className={cn(
+            'flex-1 gap-0.5 overflow-hidden px-3 pb-3 pt-3.5',
+            collapsed && 'items-center',
+            contentClassName,
+          )}
+        >
+          {children}
+        </View>
 
         {resizable ? (
           <ResizeHandle
@@ -279,7 +335,8 @@ export interface SidebarContentProps {
 /** Flexible middle area. Scrolls by default so the footer stays pinned. */
 export function SidebarContent({ children, scrollable = true, className }: SidebarContentProps) {
   const { collapsed } = useSidebar();
-  if (!scrollable) return <View className={cn('w-full flex-1 gap-0.5', collapsed && 'items-center', className)}>{children}</View>;
+  if (!scrollable)
+    return <View className={cn('w-full flex-1 gap-0.5', collapsed && 'items-center', className)}>{children}</View>;
   return (
     <ScrollView
       className="w-full flex-1"
@@ -400,7 +457,12 @@ export function SidebarItem({
           <Text variant="body" weight={selected ? 'semibold' : 'medium'} numberOfLines={1} className="min-w-0 flex-1">
             {label}
           </Text>
-          {trailing ?? (badge ? <CountBadge value={badge.value} tone={badge.tone} /> : count != null ? <CountBadge value={count} /> : null)}
+          {trailing ??
+            (badge ? (
+              <CountBadge value={badge.value} tone={badge.tone} />
+            ) : count != null ? (
+              <CountBadge value={count} />
+            ) : null)}
         </>
       )}
       {collapsed && badge ? (
@@ -412,7 +474,12 @@ export function SidebarItem({
   );
 
   return collapsed ? (
-    <Tooltip label={label} shortcut={count != null ? String(count) : badge ? String(badge.value) : undefined} placement="right" offset={10}>
+    <Tooltip
+      label={label}
+      shortcut={count != null ? String(count) : badge ? String(badge.value) : undefined}
+      placement="right"
+      offset={10}
+    >
       {row}
     </Tooltip>
   ) : (

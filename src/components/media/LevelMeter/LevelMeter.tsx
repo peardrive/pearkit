@@ -27,7 +27,17 @@ const clamp01 = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n))
  * sit along the bottom of a dock button, long enough for a mixer when `length` says so. The fill eases over 60 ms,
  * so a level fed at any rate reads smoothly.
  */
-export function LevelMeter({ level, hot, orientation = 'horizontal', length = 22, thickness = 3, muted, className, style, accessibilityLabel = 'Level' }: LevelMeterProps) {
+export function LevelMeter({
+  level,
+  hot,
+  orientation = 'horizontal',
+  length = 22,
+  thickness = 3,
+  muted,
+  className,
+  style,
+  accessibilityLabel = 'Level',
+}: LevelMeterProps) {
   const theme = useTheme();
   const shown = clamp01(level);
   const value = useRef(new Animated.Value(shown)).current;
@@ -43,10 +53,17 @@ export function LevelMeter({ level, hot, orientation = 'horizontal', length = 22
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(shown * 100) }}
       className={cn('overflow-hidden rounded-full bg-overlay/10', muted && 'opacity-40', className)}
-      style={[{ width: horizontal ? length : thickness, height: horizontal ? thickness : length, justifyContent: 'flex-end' }, style]}
+      style={[
+        { width: horizontal ? length : thickness, height: horizontal ? thickness : length, justifyContent: 'flex-end' },
+        style,
+      ]}
     >
       <Animated.View
-        style={horizontal ? { height: '100%', width: extent, backgroundColor: isHot ? theme.colors.rec : theme.colors.primary } : { width: '100%', height: extent, backgroundColor: isHot ? theme.colors.rec : theme.colors.primary }}
+        style={
+          horizontal
+            ? { height: '100%', width: extent, backgroundColor: isHot ? theme.colors.rec : theme.colors.primary }
+            : { width: '100%', height: extent, backgroundColor: isHot ? theme.colors.rec : theme.colors.primary }
+        }
       />
     </View>
   );

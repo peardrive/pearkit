@@ -1,5 +1,13 @@
 import React from 'react';
-import { ActivityIndicator, Platform, Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  View,
+  type PressableProps,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { cn } from '@/utils/cn';
 import { renderIcon, type IconSource } from '@/icons/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -34,11 +42,17 @@ const variantIconTone: Record<ButtonVariant, ColorToken> = {
   danger: 'danger-foreground',
 };
 
-const sizeClass: Record<ButtonSize, { box: string; square: string; text: 'label' | 'body-sm' | 'body'; icon: number }> = {
-  sm: { box: 'h-7 gap-1.5 rounded-md px-3', square: 'h-7 w-7 rounded-md', text: 'label', icon: 13 },
-  md: { box: 'h-[34px] gap-1.5 rounded-field px-3.5', square: 'h-[34px] w-[34px] rounded-field', text: 'body-sm', icon: 14 },
-  lg: { box: 'h-9 gap-1.5 rounded-control px-3', square: 'h-9 w-9 rounded-control', text: 'body', icon: 16 },
-};
+const sizeClass: Record<ButtonSize, { box: string; square: string; text: 'label' | 'body-sm' | 'body'; icon: number }> =
+  {
+    sm: { box: 'h-7 gap-1.5 rounded-md px-3', square: 'h-7 w-7 rounded-md', text: 'label', icon: 13 },
+    md: {
+      box: 'h-[34px] gap-1.5 rounded-field px-3.5',
+      square: 'h-[34px] w-[34px] rounded-field',
+      text: 'body-sm',
+      icon: 14,
+    },
+    lg: { box: 'h-9 gap-1.5 rounded-control px-3', square: 'h-9 w-9 rounded-control', text: 'body', icon: 16 },
+  };
 
 export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   /** Button text. Omit for an icon-only (square) button — then pass `accessibilityLabel`. */
@@ -85,7 +99,9 @@ export const Button = React.forwardRef<React.ComponentRef<typeof View>, ButtonPr
   const s = sizeClass[size];
   const iconOnly = !label;
   const glowStyle: ViewStyle | null =
-    glow && variant === 'primary' ? ({ boxShadow: `0px 6px 16px -4px ${withAlpha(theme.colors.primary, 0.28)}` } as ViewStyle) : null;
+    glow && variant === 'primary'
+      ? ({ boxShadow: `0px 6px 16px -4px ${withAlpha(theme.colors.primary, 0.28)}` } as ViewStyle)
+      : null;
   const iconDefaults = { size: s.icon, tone: variantIconTone[variant] };
 
   return (
@@ -114,7 +130,13 @@ export const Button = React.forwardRef<React.ComponentRef<typeof View>, ButtonPr
         renderIcon(icon, iconDefaults)
       )}
       {label ? (
-        <Text variant={s.text} weight="semibold" tone={variantTone[variant]} numberOfLines={1} className={labelClassName}>
+        <Text
+          variant={s.text}
+          weight="semibold"
+          tone={variantTone[variant]}
+          numberOfLines={1}
+          className={labelClassName}
+        >
           {label}
         </Text>
       ) : null}

@@ -8,8 +8,18 @@ import { Text } from '@/components/foundations/Text/Text';
 const meta: Meta<typeof Thumbnail> = {
   title: 'Thumbnail',
   component: Thumbnail,
-  parameters: { docs: { description: { component: 'File preview tile. Shows an image when you have one, otherwise a tinted icon for the file kind (`fileKindMeta`). Corner radius scales with size unless set.' } } },
-  argTypes: { kind: { control: 'select', options: Object.keys(fileKindMeta) }, size: { control: { type: 'range', min: 24, max: 120, step: 2 } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'File preview tile. Shows an image when you have one, otherwise a tinted icon for the file kind (`fileKindMeta`). Corner radius scales with size unless set.',
+      },
+    },
+  },
+  argTypes: {
+    kind: { control: 'select', options: Object.keys(fileKindMeta) },
+    size: { control: { type: 'range', min: 24, max: 120, step: 2 } },
+  },
   args: { kind: 'folder', size: 40 },
 };
 export default meta;
@@ -20,7 +30,10 @@ export const Kinds: Story = {
     <Column>
       <Showcase title="Fallbacks">
         {(Object.keys(fileKindMeta) as FileKind[]).map((k) => (
-          <View key={k} className="items-center gap-1.5"><Thumbnail kind={k} /><Text variant="micro">{k}</Text></View>
+          <View key={k} className="items-center gap-1.5">
+            <Thumbnail kind={k} />
+            <Text variant="micro">{k}</Text>
+          </View>
         ))}
       </Showcase>
       <Showcase title="Images">

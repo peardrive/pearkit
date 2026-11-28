@@ -87,12 +87,8 @@ describe('the status line', () => {
   });
 
   test('in the grid a download drops its number, which the pie shows; an upload keeps it', () => {
-    expect(transferStatus({ direction: 'down', percent: 37, done: false }, { short: true })).toBe(
-      'Downloading'
-    );
-    expect(transferStatus({ direction: 'up', percent: 12, done: false }, { short: true })).toBe(
-      'Sharing 12%'
-    );
+    expect(transferStatus({ direction: 'down', percent: 37, done: false }, { short: true })).toBe('Downloading');
+    expect(transferStatus({ direction: 'up', percent: 12, done: false }, { short: true })).toBe('Sharing 12%');
     expect(transferStatus({ direction: 'up', percent: 100, done: true }, { short: true })).toBe('Active');
     expect(transferStatus({ direction: 'down', percent: 100, done: true }, { short: true })).toBe('Active');
   });
@@ -207,7 +203,7 @@ describe('files and places', () => {
     expect(fileSourceKey({ from: 'disk', folder: '/a' })).toBe('disk:/a');
     expect(fileSourceKey({ from: 'key', key: 'abc', network: 'hyperdrive' })).toBe('hyperdrive:abc');
     expect(fileSourceKey({ from: 'key', key: 'abc', network: 'pearcore' })).not.toBe(
-      fileSourceKey({ from: 'key', key: 'abc', network: 'hyperdrive' })
+      fileSourceKey({ from: 'key', key: 'abc', network: 'hyperdrive' }),
     );
   });
 });

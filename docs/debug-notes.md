@@ -6,13 +6,13 @@ Design history: pearcast `docs/NOTES-MODE.md`; rKeyChat `docs/debug-notes-module
 
 ## Pieces
 
-| Export | What |
-| --- | --- |
-| `createDebugNotes(options)` | Headless: wires the recorder, the trace and (on web) the document capture. Returns `{ trace, recorder, uninstall, micId, pickMic }`. |
-| `DebugNotesButton` | The button: mic + label when idle; red with a five-bar live level and `m:ss · steps` while recording; grey when the note runs without a microphone. |
-| `useDebugNotes(notes)` | `{ active, audio, seconds, steps, error }`, live. For your own UI around a note (a banner, a dialog). |
-| `useMicLevel(stream)` | Five bar heights following a stream (web). |
-| `createTrace`, `createWebRecorder`, `createUnavailableRecorder`, `installCapture`, `domPath`, `noteId` | The parts, for apps that compose their own. |
+| Export                                                                                                 | What                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createDebugNotes(options)`                                                                            | Headless: wires the recorder, the trace and (on web) the document capture. Returns `{ trace, recorder, uninstall, micId, pickMic }`.                |
+| `DebugNotesButton`                                                                                     | The button: mic + label when idle; red with a five-bar live level and `m:ss · steps` while recording; grey when the note runs without a microphone. |
+| `useDebugNotes(notes)`                                                                                 | `{ active, audio, seconds, steps, error }`, live. For your own UI around a note (a banner, a dialog).                                               |
+| `useMicLevel(stream)`                                                                                  | Five bar heights following a stream (web).                                                                                                          |
+| `createTrace`, `createWebRecorder`, `createUnavailableRecorder`, `installCapture`, `domPath`, `noteId` | The parts, for apps that compose their own.                                                                                                         |
 
 ## Mounting it
 
@@ -25,17 +25,17 @@ const notes = createDebugNotes({
     // store note.<ext>, trace.jsonl (one JSON step per line), note.json — wherever this app keeps notes
     await api.saveDebugNote(id, meta, steps, blob, type);
   },
-  where: () => ({ space: current.space, path: current.path }),   // stamped on the note
-  region: (el) => el.closest('[data-region]')?.getAttribute('data-region'),   // optional, web
+  where: () => ({ space: current.space, path: current.path }), // stamped on the note
+  region: (el) => el.closest('[data-region]')?.getAttribute('data-region'), // optional, web
   describe: (el) => (el.dataset.path ? { text: `file ${el.dataset.path}`, data: { path: el.dataset.path } } : null), // optional, web
 });
 
 <Toolbar>
   …
   <DebugNotesButton notes={notes} onStopped={() => refresh()} />
-</Toolbar>
+</Toolbar>;
 
-notes.trace.step('state', `files ${n} · peers ${p}`, undefined, { group: 'state' });   // your own steps
+notes.trace.step('state', `files ${n} · peers ${p}`, undefined, { group: 'state' }); // your own steps
 ```
 
 Make `notes` once (module scope, or `useMemo`), not per render: it owns the recorder and the document listeners. Call `notes.uninstall()` if the app unmounts the feature.
@@ -77,11 +77,11 @@ Stopping is safe to ask for twice: `trace.stop()` and `recorder.stop()` answer a
 
 Three files per note, in a folder named after the note id (`2026-11-08T03-12-45`, the start time):
 
-| File | Content |
-| --- | --- |
-| `note.<webm\|mp4\|m4a\|ogg>` | the voice, as the recorder produced it (absent when `noAudio`) |
-| `trace.jsonl` | one step per line: `{ t, kind, text, data?, until?, times? }` |
-| `note.json` | `meta`: `startedAt`, `seconds`, `steps`, `app`, `userAgent`, `window`, whatever `where()` said, `noAudio?` |
+| File                         | Content                                                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `note.<webm\|mp4\|m4a\|ogg>` | the voice, as the recorder produced it (absent when `noAudio`)                                             |
+| `trace.jsonl`                | one step per line: `{ t, kind, text, data?, until?, times? }`                                              |
+| `note.json`                  | `meta`: `startedAt`, `seconds`, `steps`, `app`, `userAgent`, `window`, whatever `where()` said, `noAudio?` |
 
 A step's `kind` is one of `ui` (state at the start), `click`, `tap`, `right-click`, `dblclick`, `scrollbar`, `scroll`, `focus`, `key`, `log`, `state`, `error`, or the app's own. Click `data`: `{ in, at: [x, y], el, rect: [l, t, w, h], act?, mods?, …describe().data }`. Typed text and unmodified keys are never recorded. Repeats of one step within 2 s fold into one with `until` and `times`; a run of one `group` (scrolling) becomes "from → to".
 

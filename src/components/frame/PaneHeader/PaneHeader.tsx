@@ -29,10 +29,23 @@ export interface PaneHeaderProps {
 }
 
 /** Title + subtitle + icon actions at the top of a pane: "All Shares · 12 items · 2 transferring". */
-export function PaneHeader({ title, subtitle, actions, leading, dragRegion, size = 'title', className, style }: PaneHeaderProps) {
+export function PaneHeader({
+  title,
+  subtitle,
+  actions,
+  leading,
+  dragRegion,
+  size = 'title',
+  className,
+  style,
+}: PaneHeaderProps) {
   return (
     <View
-      className={cn('w-full flex-row items-center gap-1 pb-2.5 pl-4 pr-3 pt-4', dragRegion && 'app-region-drag', className)}
+      className={cn(
+        'w-full flex-row items-center gap-1 pb-2.5 pl-4 pr-3 pt-4',
+        dragRegion && 'app-region-drag',
+        className,
+      )}
       style={style}
     >
       {leading}

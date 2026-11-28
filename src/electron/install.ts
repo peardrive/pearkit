@@ -60,7 +60,16 @@ export interface SwapScriptOptions {
 }
 
 /** The helper, as text. Pure, so it can be tried against a throwaway bundle. */
-export function swapScript({ platform = proc().platform, pid = proc().pid, fresh, dest, work, sign = '-', identifier, open = null }: SwapScriptOptions): string | null {
+export function swapScript({
+  platform = proc().platform,
+  pid = proc().pid,
+  fresh,
+  dest,
+  work,
+  sign = '-',
+  identifier,
+  open = null,
+}: SwapScriptOptions): string | null {
   const wait = `i=0; while kill -0 "$PID" 2>/dev/null && [ $i -lt 240 ]; do sleep 0.5; i=$((i+1)); done`;
   if (platform === 'darwin') {
     return `#!/bin/sh
@@ -108,7 +117,12 @@ export interface InstallUpdateOptions {
  * Unpack (macOS) and start the detached helper. Resolves once the helper runs; the caller then quits the app
  * (`app.quit()`), and the helper swaps and reopens it.
  */
-export async function installUpdate({ file, version, identifier, signId }: InstallUpdateOptions): Promise<{ dest: string; helper: string }> {
+export async function installUpdate({
+  file,
+  version,
+  identifier,
+  signId,
+}: InstallUpdateOptions): Promise<{ dest: string; helper: string }> {
   const p = proc();
   const dest = installedAt();
   if (!dest) throw new Error(`this copy runs from source; the new build is at ${file}`);
@@ -128,7 +142,11 @@ export async function installUpdate({ file, version, identifier, signId }: Insta
   if (!script) throw new Error(`in-app updates are not built for ${p.platform} yet; the file is at ${file}`);
   const helper = path.join(work, 'swap.sh');
   fs.writeFileSync(helper, script, { mode: 0o755 });
-  const child = spawn('/bin/sh', [helper], { detached: true, stdio: 'ignore', env: { ...p.env, PEARKIT_UPDATE_TO: String(version || '') } });
+  const child = spawn('/bin/sh', [helper], {
+    detached: true,
+    stdio: 'ignore',
+    env: { ...p.env, PEARKIT_UPDATE_TO: String(version || '') },
+  });
   child.unref();
   return { dest, helper };
 }

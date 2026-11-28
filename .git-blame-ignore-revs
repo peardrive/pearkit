@@ -1,0 +1,3 @@
+# Commits git blame should skip (GitHub honours this file in its blame view too).
+# The one-time Prettier reformat: no logic changed, so it should not hide who wrote a line.
+59c3386

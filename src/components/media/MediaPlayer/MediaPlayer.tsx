@@ -117,7 +117,10 @@ function sameReading(a: EngineReading, b: EngineReading): boolean {
   );
 }
 
-function sameCaptions(a: readonly (CaptionChoice | AudioChoice)[], b: readonly (CaptionChoice | AudioChoice)[]): boolean {
+function sameCaptions(
+  a: readonly (CaptionChoice | AudioChoice)[],
+  b: readonly (CaptionChoice | AudioChoice)[],
+): boolean {
   return a.length === b.length && a.every((c, i) => c.key === b[i]?.key && c.selected === b[i]?.selected);
 }
 
@@ -214,11 +217,9 @@ export function MediaPlayer({
   }, [controlsOpacity]);
 
   const hideControls = useCallback(() => {
-    Animated.timing(controlsOpacity, { toValue: 0, duration: 250, useNativeDriver: NATIVE }).start(
-      ({ finished }) => {
-        if (finished) setControlsShown(false);
-      },
-    );
+    Animated.timing(controlsOpacity, { toValue: 0, duration: 250, useNativeDriver: NATIVE }).start(({ finished }) => {
+      if (finished) setControlsShown(false);
+    });
   }, [controlsOpacity]);
 
   const state = { kind, playing: reading.playing, menuOpen, scrubbing: scrub !== null, failed: reading.failed };
@@ -491,7 +492,12 @@ export function MediaPlayer({
         {failedVideo && (
           <View style={[styles.centre, styles.passTouches]}>
             <Text style={styles.failText}>{failedText}</Text>
-            <Pressable style={styles.pillBtn} onPress={onShare} accessibilityRole="button" accessibilityLabel={shareLabel}>
+            <Pressable
+              style={styles.pillBtn}
+              onPress={onShare}
+              accessibilityRole="button"
+              accessibilityLabel={shareLabel}
+            >
               <PlayerIcon name="share" size={16} />
               <Text style={styles.pillBtnText}>{shareLabel}</Text>
             </Pressable>
@@ -580,7 +586,12 @@ export function MediaPlayer({
                       <View style={[styles.barFill, { width: `${percent}%` }]} />
                     </View>
                     <View
-                      style={[styles.barKnob, styles.noTouches, scrub !== null && styles.barKnobHeld, { left: `${percent}%` }]}
+                      style={[
+                        styles.barKnob,
+                        styles.noTouches,
+                        scrub !== null && styles.barKnobHeld,
+                        { left: `${percent}%` },
+                      ]}
                     />
                   </View>
                   <Text style={styles.timeText}>{reading.duration > 0 ? clockText(reading.duration) : '—:—'}</Text>

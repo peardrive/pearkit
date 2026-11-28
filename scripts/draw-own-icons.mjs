@@ -8,7 +8,7 @@
 // The glyphs are pasted into src/components/media/MediaPlayer/PlayerIcon.tsx (speed, turn-auto) and
 // src/components/files/FileViews/FileViewIcon.tsx (the rest).
 
-import fs from "node:fs";
+import fs from 'node:fs';
 
 const f = (n) => String(Math.round(n * 100) / 100);
 const rad = (d) => (d * Math.PI) / 180;
@@ -52,13 +52,13 @@ const WIDE = 19;
 /** `count` blocks stacked with the gap between them, centred in the square. */
 function stack(count, h, r) {
   const top = (24 - (count * h + (count - 1) * GAP)) / 2;
-  return Array.from({ length: count }, (_, i) => block(LEFT, top + i * (h + GAP), WIDE, h, r)).join("");
+  return Array.from({ length: count }, (_, i) => block(LEFT, top + i * (h + GAP), WIDE, h, r)).join('');
 }
 function fourSquares(r) {
   const side = (WIDE - GAP) / 2;
   return [0, 1]
     .flatMap((row) => [0, 1].map((col) => block(LEFT + col * (side + GAP), LEFT + row * (side + GAP), side, side, r)))
-    .join("");
+    .join('');
 }
 
 // ---- A rabbit seen from the side, sitting, ears up: built from overlapping ovals.
@@ -75,37 +75,66 @@ const RABBIT = [
   [18.5, 9.4, 0.62, 0.62, 0, true], // eye
 ];
 
-const PAGE = "M7.6 2.5H13.5L19 8V18.9A2.6 2.6 0 0 1 16.4 21.5H7.6A2.6 2.6 0 0 1 5 18.9V5.1A2.6 2.6 0 0 1 7.6 2.5Z";
+const PAGE = 'M7.6 2.5H13.5L19 8V18.9A2.6 2.6 0 0 1 16.4 21.5H7.6A2.6 2.6 0 0 1 5 18.9V5.1A2.6 2.6 0 0 1 7.6 2.5Z';
 
 const glyphs = {
   // The player's.
-  "speed": { box: 24, fill: RABBIT.map((e) => ellipse(...e)).join("") },
-  "turn-auto": { box: 24, fill: head(12, 12, 7.6, 260, 5.0, 6.6), stroke: ring(12, 12, 7.6, -42, 260), strokeWidth: 2.4 },
+  speed: { box: 24, fill: RABBIT.map((e) => ellipse(...e)).join('') },
+  'turn-auto': {
+    box: 24,
+    fill: head(12, 12, 7.6, 260, 5.0, 6.6),
+    stroke: ring(12, 12, 7.6, -42, 260),
+    strokeWidth: 2.4,
+  },
   // The three ways to see a list of files.
-  "view-list": { box: 24, fill: stack(4, 2.2, 1.1) },
-  "view-expanded": { box: 24, fill: stack(3, 5, 1.7) },
-  "view-grid": { box: 24, fill: fourSquares(2.1) },
+  'view-list': { box: 24, fill: stack(4, 2.2, 1.1) },
+  'view-expanded': { box: 24, fill: stack(3, 5, 1.7) },
+  'view-grid': { box: 24, fill: fourSquares(2.1) },
   // What a file is, when there is no picture of it.
-  "kind-file": { box: 24, fill: PAGE },
-  "kind-document": { box: 24, evenodd: true, fill: PAGE + block(8, 10.2, 8, 1.7, 0.85) + block(8, 13.4, 8, 1.7, 0.85) + block(8, 16.6, 5, 1.7, 0.85) },
-  "kind-image": { box: 24, evenodd: true, fill: block(2.5, 4.5, 19, 15, 2.6) + ellipse(8.2, 9.4, 1.8, 1.8) + "M5.2 16.8L10 11.6L12.9 14.6L15.2 12.4L18.8 16.8Z" },
-  "kind-video": { box: 24, evenodd: true, fill: block(2.5, 5, 19, 14, 2.8) + "M10.2 8.9L15.4 12L10.2 15.1Z" },
-  "kind-audio": { box: 256, fill: "M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z" },
-  "kind-folder": { box: 24, fill: "M4.6 4.5H9.2L11.4 7H19.4A2.1 2.1 0 0 1 21.5 9.1V17.4A2.1 2.1 0 0 1 19.4 19.5H4.6A2.1 2.1 0 0 1 2.5 17.4V6.6A2.1 2.1 0 0 1 4.6 4.5Z" },
-  "tick": { box: 256, fill: "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z" },
-  "more": { box: 24, fill: ellipse(12, 5, 1.9, 1.9) + ellipse(12, 12, 1.9, 1.9) + ellipse(12, 19, 1.9, 1.9) },
+  'kind-file': { box: 24, fill: PAGE },
+  'kind-document': {
+    box: 24,
+    evenodd: true,
+    fill: PAGE + block(8, 10.2, 8, 1.7, 0.85) + block(8, 13.4, 8, 1.7, 0.85) + block(8, 16.6, 5, 1.7, 0.85),
+  },
+  'kind-image': {
+    box: 24,
+    evenodd: true,
+    fill:
+      block(2.5, 4.5, 19, 15, 2.6) + ellipse(8.2, 9.4, 1.8, 1.8) + 'M5.2 16.8L10 11.6L12.9 14.6L15.2 12.4L18.8 16.8Z',
+  },
+  'kind-video': { box: 24, evenodd: true, fill: block(2.5, 5, 19, 14, 2.8) + 'M10.2 8.9L15.4 12L10.2 15.1Z' },
+  'kind-audio': {
+    box: 256,
+    fill: 'M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z',
+  },
+  'kind-folder': {
+    box: 24,
+    fill: 'M4.6 4.5H9.2L11.4 7H19.4A2.1 2.1 0 0 1 21.5 9.1V17.4A2.1 2.1 0 0 1 19.4 19.5H4.6A2.1 2.1 0 0 1 2.5 17.4V6.6A2.1 2.1 0 0 1 4.6 4.5Z',
+  },
+  tick: {
+    box: 256,
+    fill: 'M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z',
+  },
+  more: { box: 24, fill: ellipse(12, 5, 1.9, 1.9) + ellipse(12, 12, 1.9, 1.9) + ellipse(12, 19, 1.9, 1.9) },
 };
 
 const args = process.argv.slice(2);
-if (args[0] === "--preview" && args[1]) {
+if (args[0] === '--preview' && args[1]) {
   const svg = (g, size) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 ${g.box} ${g.box}" fill="none">` +
-    (g.stroke ? `<path d="${g.stroke}" stroke="#fff" stroke-width="${g.strokeWidth}" stroke-linecap="round"/>` : "") +
-    `<path d="${g.fill}" fill="#fff" fill-rule="${g.evenodd ? "evenodd" : "nonzero"}"/></svg>`;
+    (g.stroke ? `<path d="${g.stroke}" stroke="#fff" stroke-width="${g.strokeWidth}" stroke-linecap="round"/>` : '') +
+    `<path d="${g.fill}" fill="#fff" fill-rule="${g.evenodd ? 'evenodd' : 'nonzero'}"/></svg>`;
   const rows = Object.entries(glyphs)
-    .map(([name, g]) => `<div style="display:flex;align-items:center;gap:18px;margin:8px 0">${svg(g, 96)}${svg(g, 48)}${svg(g, 24)}${svg(g, 18)}<span>${name}</span></div>`)
-    .join("");
-  fs.writeFileSync(args[1], `<!doctype html><body style="margin:0;background:#1c1c1e;color:#fff;font:12px system-ui;padding:16px">${rows}</body>`);
+    .map(
+      ([name, g]) =>
+        `<div style="display:flex;align-items:center;gap:18px;margin:8px 0">${svg(g, 96)}${svg(g, 48)}${svg(g, 24)}${svg(g, 18)}<span>${name}</span></div>`,
+    )
+    .join('');
+  fs.writeFileSync(
+    args[1],
+    `<!doctype html><body style="margin:0;background:#1c1c1e;color:#fff;font:12px system-ui;padding:16px">${rows}</body>`,
+  );
 } else {
   console.log(JSON.stringify(glyphs, null, 2));
 }

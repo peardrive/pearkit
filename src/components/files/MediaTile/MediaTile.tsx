@@ -1,7 +1,13 @@
 import React from 'react';
 import {
-  Image, Platform, Pressable, StyleSheet, View,
-  type ImageSourcePropType, type StyleProp, type ViewStyle,
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+  type ImageSourcePropType,
+  type StyleProp,
+  type ViewStyle,
 } from 'react-native';
 import { cn } from '@/utils/cn';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -53,9 +59,23 @@ export interface MediaTileProps {
  * them out with `Masonry`.
  */
 export function MediaTile({
-  source, kind = 'video', aspectRatio = 16 / 9, title, meta, badge, selected, favorite,
-  preview, reveal = 'auto', onHoverChange, onPress, onLongPress, radius = 10,
-  accessibilityLabel, className, style,
+  source,
+  kind = 'video',
+  aspectRatio = 16 / 9,
+  title,
+  meta,
+  badge,
+  selected,
+  favorite,
+  preview,
+  reveal = 'auto',
+  onHoverChange,
+  onPress,
+  onLongPress,
+  radius = 10,
+  accessibilityLabel,
+  className,
+  style,
 }: MediaTileProps) {
   const theme = useTheme();
   const [hovered, setHovered] = React.useState(false);
@@ -67,7 +87,7 @@ export function MediaTile({
   const mode = reveal === 'auto' ? (canHover ? 'hover' : 'always') : reveal;
   const showInfo = !!(title || meta) && (mode === 'always' || hovered);
   const kindMeta = fileKindMeta[kind];
-  const src = typeof source === 'string' ? { uri: source } : source ?? null;
+  const src = typeof source === 'string' ? { uri: source } : (source ?? null);
   const pressable = !!(onPress || onLongPress);
   return (
     <Pressable
@@ -89,7 +109,10 @@ export function MediaTile({
       {src ? (
         <Image source={src} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
       ) : (
-        <View style={StyleSheet.absoluteFill} className={cn('items-center justify-center', statusSoftBg[kindMeta.tone])}>
+        <View
+          style={StyleSheet.absoluteFill}
+          className={cn('items-center justify-center', statusSoftBg[kindMeta.tone])}
+        >
           <Icon name={kindMeta.icon} size={28} tone={statusToken[kindMeta.tone]} />
         </View>
       )}

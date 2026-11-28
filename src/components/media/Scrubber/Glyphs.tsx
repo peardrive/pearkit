@@ -33,7 +33,16 @@ export function Playhead({ x, height, tone = 'playhead', color, className, style
       className={cn('absolute top-0', className)}
       style={[{ left: x - w / 2, width: w, height }, style]}
     >
-      <View style={{ position: 'absolute', left: (w - PLAYHEAD.lineWidth) / 2, top: 0, bottom: 0, width: PLAYHEAD.lineWidth, backgroundColor: c }} />
+      <View
+        style={{
+          position: 'absolute',
+          left: (w - PLAYHEAD.lineWidth) / 2,
+          top: 0,
+          bottom: 0,
+          width: PLAYHEAD.lineWidth,
+          backgroundColor: c,
+        }}
+      />
       <Svg width={w} height={PLAYHEAD.capHeight} style={{ position: 'absolute', top: 0, left: 0 }}>
         <Path d={playheadCapPath(w / 2, 0)} fill={c} />
       </Svg>
@@ -62,7 +71,8 @@ export interface InOutPinProps {
  */
 export function InOutPin({ x, height, lit, tone = 'overlay', outlineTone = 'inset', className, style }: InOutPinProps) {
   const theme = useTheme();
-  const c = theme.colors[tone], o = theme.colors[outlineTone];
+  const c = theme.colors[tone],
+    o = theme.colors[outlineTone];
   const r = lit ? PIN.ballRadiusLit : PIN.ballRadius;
   const box = PIN.ballRadiusLit * 2 + 2;
   return (
@@ -71,7 +81,16 @@ export function InOutPin({ x, height, lit, tone = 'overlay', outlineTone = 'inse
       className={cn('absolute top-0', className)}
       style={[{ left: x - box / 2, width: box, height: height + PIN.drop + PIN.ballRadius * 2 }, style]}
     >
-      <View style={{ position: 'absolute', left: (box - PIN.lineWidth) / 2, top: 0, height: height + PIN.drop, width: PIN.lineWidth, backgroundColor: c }} />
+      <View
+        style={{
+          position: 'absolute',
+          left: (box - PIN.lineWidth) / 2,
+          top: 0,
+          height: height + PIN.drop,
+          width: PIN.lineWidth,
+          backgroundColor: c,
+        }}
+      />
       <View
         style={{
           position: 'absolute',

@@ -99,7 +99,11 @@ export function PlayerMenu(props: PlayerMenuProps) {
               disabled={!canStepSpeed(props.speed, -1)}
               onPress={() => props.onSpeed(stepSpeed(props.speed, -1))}
             />
-            <Text style={styles.speedValue} maxFontSizeMultiplier={1.15} accessibilityLabel={`Speed ${speedLabel(props.speed)}`}>
+            <Text
+              style={styles.speedValue}
+              maxFontSizeMultiplier={1.15}
+              accessibilityLabel={`Speed ${speedLabel(props.speed)}`}
+            >
               {speedLabel(props.speed)}
             </Text>
             <RoundButton
@@ -143,7 +147,12 @@ export function PlayerMenu(props: PlayerMenuProps) {
         {lines.includes('audio') && (
           <Line icon="audio-track" name="Audio track" dim={!sound.available}>
             <Pressable
-              style={[styles.language, styles.soundName, !sound.available && styles.spent, soundOpen && styles.languageOpen]}
+              style={[
+                styles.language,
+                styles.soundName,
+                !sound.available && styles.spent,
+                soundOpen && styles.languageOpen,
+              ]}
               onPress={() => setOpen((was) => (was === 'audio' ? null : 'audio'))}
               disabled={!sound.available}
               accessibilityRole="button"
@@ -292,7 +301,11 @@ function Toggle(props: {
   }, [slide, value]);
   return (
     <Pressable
-      style={[styles.toggle, { backgroundColor: value ? props.accent : 'rgba(255,255,255,0.24)' }, props.disabled && styles.spent]}
+      style={[
+        styles.toggle,
+        { backgroundColor: value ? props.accent : 'rgba(255,255,255,0.24)' },
+        props.disabled && styles.spent,
+      ]}
       onPress={() => props.onChange(!value)}
       disabled={props.disabled}
       accessibilityRole="switch"

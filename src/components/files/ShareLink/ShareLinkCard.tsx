@@ -48,7 +48,10 @@ export function ShareLinkCard({
   style,
 }: ShareLinkCardProps) {
   const copy = () => (onCopy ? onCopy(link) : copyToClipboard(link));
-  const secondary = secondaryAction === undefined ? { label: 'Save QR', icon: 'import' as IconSource, onPress: onSaveQr } : secondaryAction;
+  const secondary =
+    secondaryAction === undefined
+      ? { label: 'Save QR', icon: 'import' as IconSource, onPress: onSaveQr }
+      : secondaryAction;
   const vertical = layout === 'vertical';
 
   return (
@@ -60,7 +63,12 @@ export function ShareLinkCard({
             {title}
           </Text>
           {description ? (
-            <Text variant="caption" tone="subtle" numberOfLines={vertical ? 2 : 1} className={vertical ? 'text-center' : undefined}>
+            <Text
+              variant="caption"
+              tone="subtle"
+              numberOfLines={vertical ? 2 : 1}
+              className={vertical ? 'text-center' : undefined}
+            >
               {description}
             </Text>
           ) : null}
@@ -68,7 +76,16 @@ export function ShareLinkCard({
         <LinkField value={link} onCopy={onCopy} />
         <View className="w-full flex-row gap-2">
           <Button variant="primary" size="md" fill icon="copy" label={copyLabel} onPress={copy} />
-          {secondary ? <Button variant="secondary" size="md" fill icon={secondary.icon} label={secondary.label} onPress={secondary.onPress} /> : null}
+          {secondary ? (
+            <Button
+              variant="secondary"
+              size="md"
+              fill
+              icon={secondary.icon}
+              label={secondary.label}
+              onPress={secondary.onPress}
+            />
+          ) : null}
         </View>
       </View>
     </Card>

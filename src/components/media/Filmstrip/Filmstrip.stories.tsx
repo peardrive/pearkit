@@ -21,7 +21,13 @@ const meta: Meta<typeof Filmstrip> = {
     radius: { control: { type: 'range', min: 0, max: 16, step: 1 } },
   },
   args: { frames: demoFrames(12), height: 30, radius: 6 },
-  decorators: [(Story) => <View style={{ width: 420 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 420 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 type Story = StoryObj<typeof Filmstrip>;
@@ -31,12 +37,14 @@ export const Playground: Story = {};
 export const Variants: Story = {
   render: () => (
     <View className="gap-5">
-      {([
-        ['12 frames · 30px', { frames: demoFrames(12), height: 30 }],
-        ['still arriving: 3 empty cells', { frames: demoFrames(12, [5, 6, 11]), height: 30 }],
-        ['6 frames · 48px · square corners', { frames: demoFrames(6), height: 48, radius: 0 }],
-        ['one frame · a thumbnail', { frames: demoFrames(1), height: 54, radius: 8 }],
-      ] as const).map(([label, props]) => (
+      {(
+        [
+          ['12 frames · 30px', { frames: demoFrames(12), height: 30 }],
+          ['still arriving: 3 empty cells', { frames: demoFrames(12, [5, 6, 11]), height: 30 }],
+          ['6 frames · 48px · square corners', { frames: demoFrames(6), height: 48, radius: 0 }],
+          ['one frame · a thumbnail', { frames: demoFrames(1), height: 54, radius: 8 }],
+        ] as const
+      ).map(([label, props]) => (
         <View key={label} className="gap-1.5">
           <Text variant="micro">{label}</Text>
           <Filmstrip {...props} />

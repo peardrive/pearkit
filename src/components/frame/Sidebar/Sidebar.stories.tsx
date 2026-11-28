@@ -36,7 +36,13 @@ const meta: Meta<typeof Sidebar> = {
     },
   },
   args: { resizable: true, defaultWidth: 236, minWidth: 200, maxWidth: 380, collapsedWidth: 76 },
-  decorators: [(Story) => <View style={{ height: 640 }} className="flex-row bg-background"><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ height: 640 }} className="flex-row bg-background">
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 type Story = StoryObj<typeof Sidebar>;
@@ -45,8 +51,23 @@ function Actions() {
   const { collapsed } = useSidebar();
   return (
     <View className={collapsed ? 'items-center gap-2 pb-2.5' : 'w-full flex-row gap-2 pb-2.5'}>
-      <Button variant="primary" size="lg" glow fill={!collapsed} icon="arrow-up" label={collapsed ? undefined : 'Send'} accessibilityLabel="Send" />
-      <Button variant="secondary" size="lg" fill={!collapsed} icon="arrow-down" label={collapsed ? undefined : 'Receive'} accessibilityLabel="Receive" />
+      <Button
+        variant="primary"
+        size="lg"
+        glow
+        fill={!collapsed}
+        icon="arrow-up"
+        label={collapsed ? undefined : 'Send'}
+        accessibilityLabel="Send"
+      />
+      <Button
+        variant="secondary"
+        size="lg"
+        fill={!collapsed}
+        icon="arrow-down"
+        label={collapsed ? undefined : 'Receive'}
+        accessibilityLabel="Receive"
+      />
     </View>
   );
 }
@@ -121,7 +142,10 @@ export const Resizable: Story = {
 
 export const Collapsed: Story = { render: (args) => <FullSidebar {...args} defaultCollapsed /> };
 
-export const Fixed: Story = { name: 'Fixed width (not resizable)', render: (args) => <FullSidebar {...args} resizable={false} /> };
+export const Fixed: Story = {
+  name: 'Fixed width (not resizable)',
+  render: (args) => <FullSidebar {...args} resizable={false} />,
+};
 
 /** Plain background instead of the gradient, narrower bounds. */
 export const Configured: Story = {
@@ -131,7 +155,13 @@ export const Configured: Story = {
 export const Items: StoryObj<typeof SidebarItem> = {
   name: 'SidebarItem',
   parameters: { layout: 'padded' },
-  decorators: [(Story) => <View className="p-6"><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View className="p-6">
+        <Story />
+      </View>
+    ),
+  ],
   render: () => (
     <SidebarSurface>
       <SidebarItem icon="grid-1" label="Selected" count={12} selected />

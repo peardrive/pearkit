@@ -158,7 +158,11 @@ export function useFileItems<Extra = unknown>(
   reader: FileReader<Extra>,
   source: FileSource | null,
 ): FileItemsState<Extra> {
-  const [state, setState] = useState<Omit<FileItemsState<Extra>, 'reload'>>({ items: [], loading: !!source, error: null });
+  const [state, setState] = useState<Omit<FileItemsState<Extra>, 'reload'>>({
+    items: [],
+    loading: !!source,
+    error: null,
+  });
   const [round, setRound] = useState(0);
   const key = source ? fileSourceKey(source) : '';
   const latest = useRef({ reader, source });

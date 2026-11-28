@@ -66,7 +66,14 @@ function Playground({ noMic, variant }: { noMic?: boolean; variant?: 'expanded' 
         <View className="w-60 gap-2" accessibilityRole={'navigation' as never} aria-label="sidebar">
           <SectionLabel label="Library" />
           {['Files', 'Shared', 'Peers'].map((v) => (
-            <Button key={v} label={v} variant={view === v ? 'secondary' : 'ghost'} size="sm" onPress={() => setView(v)} className="self-stretch" />
+            <Button
+              key={v}
+              label={v}
+              variant={view === v ? 'secondary' : 'ghost'}
+              size="sm"
+              onPress={() => setView(v)}
+              className="self-stretch"
+            />
           ))}
         </View>
         <View className="flex-1 gap-3" aria-label="grid" accessibilityRole={'main' as never}>
@@ -93,7 +100,8 @@ function Playground({ noMic, variant }: { noMic?: boolean; variant?: 'expanded' 
         {saved.map((n) => (
           <Card key={n.id} className="gap-2 p-3">
             <Text variant="body-lg">
-              {n.id} · {n.meta.seconds}s · {n.steps.length} steps{n.blob ? ` · audio ${Math.round(n.blob.size / 1024)} KB (${n.type})` : ` · NO AUDIO: ${n.meta.noAudio}`}
+              {n.id} · {n.meta.seconds}s · {n.steps.length} steps
+              {n.blob ? ` · audio ${Math.round(n.blob.size / 1024)} KB (${n.type})` : ` · NO AUDIO: ${n.meta.noAudio}`}
             </Text>
             <ScrollView className="max-h-56" nestedScrollEnabled>
               {n.steps.map((s, i) => (
@@ -117,7 +125,14 @@ export const Default: Story = {
 
 export const Compact: Story = {
   name: 'Compact (phone, crowded bar)',
-  parameters: { docs: { description: { story: '`variant="compact"`: a round mic when idle; recording, a red circle with three bars and nothing else. The time and steps are in the accessibility label.' } } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`variant="compact"`: a round mic when idle; recording, a red circle with three bars and nothing else. The time and steps are in the accessibility label.',
+      },
+    },
+  },
   render: () => <Playground variant="compact" />,
 };
 
@@ -126,7 +141,11 @@ function SideBySide() {
   const notes = useMemo(
     () =>
       [false, false, true, true].map((noMic) =>
-        createDebugNotes({ app: 'storybook', save: async () => ({ stored: true }), recorder: noMic ? createUnavailableRecorder('NotAllowedError: Permission denied') : undefined }),
+        createDebugNotes({
+          app: 'storybook',
+          save: async () => ({ stored: true }),
+          recorder: noMic ? createUnavailableRecorder('NotAllowedError: Permission denied') : undefined,
+        }),
       ),
     [],
   );
@@ -153,6 +172,13 @@ export const Variants: Story = {
 
 export const NoMicrophone: Story = {
   name: 'Without a microphone',
-  parameters: { docs: { description: { story: 'The recorder was refused: the note runs grey, keeps every step, and `note.json` carries `noAudio` with the reason.' } } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The recorder was refused: the note runs grey, keeps every step, and `note.json` carries `noAudio` with the reason.',
+      },
+    },
+  },
   render: () => <Playground noMic />,
 };

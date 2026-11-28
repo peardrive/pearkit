@@ -108,7 +108,8 @@ export function Scrubber({
   const pinAt = (x: number): TimeRangeEdge | null => {
     const s = live.current;
     if (!s.canTrim) return null;
-    const di = Math.abs(x - s.xOf(s.tr.range.in)), dOut = Math.abs(x - s.xOf(s.tr.range.out));
+    const di = Math.abs(x - s.xOf(s.tr.range.in)),
+      dOut = Math.abs(x - s.xOf(s.tr.range.out));
     if (Math.min(di, dOut) > GRAB) return null;
     if (di === dOut) return x < s.xOf(s.tr.range.in) ? 'in' : 'out';
     return di < dOut ? 'in' : 'out';
@@ -121,7 +122,8 @@ export function Scrubber({
         onMoveShouldSetPanResponder: () => live.current.canSeek || live.current.canTrim,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: (e: GestureResponderEvent) => {
-          const s = live.current, x = e.nativeEvent.locationX;
+          const s = live.current,
+            x = e.nativeEvent.locationX;
           const edge = pinAt(x);
           if (edge) {
             drag.current = { kind: 'pin', edge, x0: x };
@@ -133,22 +135,30 @@ export function Scrubber({
           } else drag.current = null;
         },
         onPanResponderMove: (_e, g) => {
-          const d = drag.current, s = live.current;
+          const d = drag.current,
+            s = live.current;
           if (!d) return;
           const x = d.x0 + g.dx;
           if (d.kind === 'pin') s.tr.move(s.tOf(x));
           else s.onSeek?.(s.tOf(x), false);
         },
         onPanResponderRelease: (_e, g) => {
-          const d = drag.current, s = live.current;
+          const d = drag.current,
+            s = live.current;
           drag.current = null;
           if (!d) return;
           const x = d.x0 + g.dx;
-          if (d.kind === 'pin') { s.tr.move(s.tOf(x)); s.tr.end(); }
-          else { setScrubbing(false); s.onSeek?.(s.tOf(x), true); }
+          if (d.kind === 'pin') {
+            s.tr.move(s.tOf(x));
+            s.tr.end();
+          } else {
+            setScrubbing(false);
+            s.onSeek?.(s.tOf(x), true);
+          }
         },
         onPanResponderTerminate: () => {
-          const d = drag.current, s = live.current;
+          const d = drag.current,
+            s = live.current;
           drag.current = null;
           if (!d) return;
           if (d.kind === 'pin') s.tr.end();
@@ -167,14 +177,26 @@ export function Scrubber({
     const node = ref.current as unknown as HTMLElement | null;
     if (!node?.addEventListener) return;
     const listener = (e: KeyboardEvent) => {
-      const k = keys.current, t = k.time ?? 0, s = k.step * (e.shiftKey ? 10 : 1);
-      const seek = (to: number) => { if (k.canSeek) { e.preventDefault(); k.onSeek?.(clamp(to, 0, k.dur), true); } };
+      const k = keys.current,
+        t = k.time ?? 0,
+        s = k.step * (e.shiftKey ? 10 : 1);
+      const seek = (to: number) => {
+        if (k.canSeek) {
+          e.preventDefault();
+          k.onSeek?.(clamp(to, 0, k.dur), true);
+        }
+      };
       if (e.key === 'ArrowLeft') seek(t - s);
       else if (e.key === 'ArrowRight') seek(t + s);
       else if (e.key === 'Home') seek(0);
       else if (e.key === 'End') seek(k.dur);
-      else if ((e.key === 'i' || e.key === 'I') && k.canTrim && k.time != null) { e.preventDefault(); k.tr.set({ in: t, out: k.tr.range.out }); }
-      else if ((e.key === 'o' || e.key === 'O') && k.canTrim && k.time != null) { e.preventDefault(); k.tr.set({ in: k.tr.range.in, out: t }); }
+      else if ((e.key === 'i' || e.key === 'I') && k.canTrim && k.time != null) {
+        e.preventDefault();
+        k.tr.set({ in: t, out: k.tr.range.out });
+      } else if ((e.key === 'o' || e.key === 'O') && k.canTrim && k.time != null) {
+        e.preventDefault();
+        k.tr.set({ in: k.tr.range.in, out: t });
+      }
     };
     node.addEventListener('keydown', listener);
     return () => node.removeEventListener('keydown', listener);
@@ -188,12 +210,11 @@ export function Scrubber({
   };
 
   const r = tr.range;
-  const xIn = xOf(r.in), xOut = xOf(r.out);
+  const xIn = xOf(r.in),
+    xOut = xOf(r.out);
   const litEdge = tr.dragging ?? hoverPin;
   const cursor =
-    Platform.OS === 'web' && !disabled
-      ? litEdge ? 'cursor-ew-resize' : canSeek ? 'cursor-pointer' : null
-      : null;
+    Platform.OS === 'web' && !disabled ? (litEdge ? 'cursor-ew-resize' : canSeek ? 'cursor-pointer' : null) : null;
 
   return (
     <View
@@ -212,17 +233,27 @@ export function Scrubber({
     >
       <View
         pointerEvents="none"
-        className={cn('absolute left-0 right-0 top-0 overflow-hidden rounded-md', !children && 'bg-overlay/[0.06]', trackClassName)}
+        className={cn(
+          'absolute left-0 right-0 top-0 overflow-hidden rounded-md',
+          !children && 'bg-overlay/[0.06]',
+          trackClassName,
+        )}
         style={{ height: h }}
       >
         {children}
         {range && dimOutside ? (
           <>
             <View className="absolute top-0 bottom-0 left-0 bg-inset/[0.6]" style={{ width: xIn }} />
-            <View className="absolute top-0 bottom-0 right-0 bg-inset/[0.6]" style={{ width: Math.max(0, width - xOut) }} />
+            <View
+              className="absolute top-0 bottom-0 right-0 bg-inset/[0.6]"
+              style={{ width: Math.max(0, width - xOut) }}
+            />
           </>
         ) : range ? (
-          <View className="absolute top-0 bottom-0 bg-overlay/[0.14]" style={{ left: xIn, width: Math.max(0, xOut - xIn) }} />
+          <View
+            className="absolute top-0 bottom-0 bg-overlay/[0.14]"
+            style={{ left: xIn, width: Math.max(0, xOut - xIn) }}
+          />
         ) : null}
         {range && frame ? (
           <View

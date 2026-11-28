@@ -25,7 +25,17 @@ export interface EnterKey {
 }
 
 const OWN_ENTER_TAGS = new Set(['BUTTON', 'A', 'SELECT', 'SUMMARY']);
-const OWN_ENTER_ROLES = new Set(['button', 'link', 'checkbox', 'switch', 'radio', 'tab', 'menuitem', 'option', 'combobox']);
+const OWN_ENTER_ROLES = new Set([
+  'button',
+  'link',
+  'checkbox',
+  'switch',
+  'radio',
+  'tab',
+  'menuitem',
+  'option',
+  'combobox',
+]);
 
 type El = { tagName?: unknown; isContentEditable?: boolean; getAttribute?: (name: string) => string | null };
 

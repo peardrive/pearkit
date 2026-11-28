@@ -1,7 +1,7 @@
 name: Design change
 description: A new design, token change, theme update or visual revision of existing components.
-title: "[Design] "
-labels: ["type: design", "status: triage"]
+title: '[Design] '
+labels: ['type: design', 'status: triage']
 body:
   - type: markdown
     attributes:

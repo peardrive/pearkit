@@ -8,7 +8,14 @@ import { formatClock } from '@/utils/format';
 const meta: Meta<typeof RecordButton> = {
   title: 'RecordButton',
   component: RecordButton,
-  parameters: { docs: { description: { component: 'The one record button: arm, record and stop are one round key in three states; a pulsing square says "recording". The label beside it is the app\'s word or its clock.' } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'The one record button: arm, record and stop are one round key in three states; a pulsing square says "recording". The label beside it is the app\'s word or its clock.',
+      },
+    },
+  },
   argTypes: {
     state: { control: 'inline-radio', options: ['arm', 'ready', 'recording', 'busy'] },
     size: { control: 'inline-radio', options: ['md', 'lg'] },
@@ -30,13 +37,34 @@ function Walk({ size = 'md' as 'md' | 'lg' }) {
     const t = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(t);
   }, [state]);
-  const label = state === 'arm' ? 'Arm' : state === 'ready' ? 'Record' : state === 'busy' ? 'Saving…' : formatClock((now - t0) / 1000);
+  const label =
+    state === 'arm'
+      ? 'Arm'
+      : state === 'ready'
+        ? 'Record'
+        : state === 'busy'
+          ? 'Saving…'
+          : formatClock((now - t0) / 1000);
   const press = () => {
     if (state === 'arm') setState('ready');
-    else if (state === 'ready') { setT0(Date.now()); setNow(Date.now()); setState('recording'); }
-    else if (state === 'recording') { setState('busy'); setTimeout(() => setState('ready'), 1200); }
+    else if (state === 'ready') {
+      setT0(Date.now());
+      setNow(Date.now());
+      setState('recording');
+    } else if (state === 'recording') {
+      setState('busy');
+      setTimeout(() => setState('ready'), 1200);
+    }
   };
-  return <RecordButton state={state} label={label} size={size} onPress={press} tooltip={{ label: state === 'recording' ? 'Pause' : state === 'arm' ? 'Arm' : 'Record', shortcut: 'R' }} />;
+  return (
+    <RecordButton
+      state={state}
+      label={label}
+      size={size}
+      onPress={press}
+      tooltip={{ label: state === 'recording' ? 'Pause' : state === 'arm' ? 'Arm' : 'Record', shortcut: 'R' }}
+    />
+  );
 }
 
 export const Variants: Story = {

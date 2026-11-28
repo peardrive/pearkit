@@ -6,10 +6,18 @@ import { DangerZone } from './DangerZone';
 const meta: Meta<typeof DangerZone> = {
   title: 'DangerZone',
   component: DangerZone,
-  parameters: { docs: { description: { component: 'A destructive action with its consequence spelled out next to it.' } } },
+  parameters: {
+    docs: { description: { component: 'A destructive action with its consequence spelled out next to it.' } },
+  },
   argTypes: { layout: { control: 'inline-radio', options: ['horizontal', 'vertical'] } },
   args: { onPress: fn() },
-  decorators: [(Story) => <View style={{ width: 520 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 520 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 export const Playground: StoryObj<typeof DangerZone> = {};

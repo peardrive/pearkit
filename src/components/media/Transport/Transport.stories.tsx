@@ -26,16 +26,26 @@ const meta: Meta<typeof Transport> = {
     disabled: { control: 'boolean' },
   },
   args: { duration: 92, size: 'sm', times: true, fractionDigits: 1, disabled: false },
-  decorators: [(Story) => <View style={{ width: 480 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 480 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 type Story = StoryObj<typeof Transport>;
 
 /** A clock that runs while "playing", stops at the out point, and holds the range. */
-function Player(props: Partial<TransportProps> & { duration: number; label?: string; trims?: boolean; children?: React.ReactNode }) {
+function Player(
+  props: Partial<TransportProps> & { duration: number; label?: string; trims?: boolean; children?: React.ReactNode },
+) {
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(props.time ?? 0);
-  const [range, setRange] = useState<TimeRange | null>(props.trims ? props.range ?? { in: 0, out: props.duration } : null);
+  const [range, setRange] = useState<TimeRange | null>(
+    props.trims ? (props.range ?? { in: 0, out: props.duration }) : null,
+  );
   const last = useRef(0);
   useEffect(() => {
     if (!playing) return;
@@ -47,7 +57,10 @@ function Player(props: Partial<TransportProps> & { duration: number; label?: str
       setTime((t) => {
         const end = range?.out ?? props.duration;
         const next = t + dt;
-        if (next >= end) { setPlaying(false); return end; }
+        if (next >= end) {
+          setPlaying(false);
+          return end;
+        }
         return next;
       });
       raf = requestAnimationFrame(tick);
@@ -57,7 +70,8 @@ function Player(props: Partial<TransportProps> & { duration: number; label?: str
   }, [playing, range?.out, props.duration]);
   const toggle = () => {
     if (!playing) {
-      const start = range?.in ?? 0, end = range?.out ?? props.duration;
+      const start = range?.in ?? 0,
+        end = range?.out ?? props.duration;
       if (time >= end - 0.05 || time < start) setTime(start);
     }
     setPlaying((p) => !p);
@@ -90,9 +104,21 @@ export const Variants: Story = {
     <View className="gap-6">
       <Player duration={92} time={14} label="play and scrub · sm" />
       <Player duration={92} time={14} size="md" label="md" />
-      <Player duration={92} time={14} trims range={{ in: 8, out: 40 }} label="trims too: the range, the in – out · length times, the whole-clip button" />
+      <Player
+        duration={92}
+        time={14}
+        trims
+        range={{ in: 8, out: 40 }}
+        label="trims too: the range, the in – out · length times, the whole-clip button"
+      />
       <Player duration={92} time={14} size="md" label="a waveform inside the bar">
-        <Waveform source={demoPeaks(92)} window={{ from: 0, to: 92 }} className="absolute inset-0" style={{ height: 26 }} opacity={0.45} />
+        <Waveform
+          source={demoPeaks(92)}
+          window={{ from: 0, to: 92 }}
+          className="absolute inset-0"
+          style={{ height: 26 }}
+          opacity={0.45}
+        />
       </Player>
       <Player duration={3725} time={3600} fractionDigits={0} label="over an hour, no fraction" />
       <Player duration={92} time={14} disabled label="disabled" />

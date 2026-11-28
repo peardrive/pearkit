@@ -45,7 +45,13 @@ const meta: Meta<typeof Masonry<DemoMediaItem>> = {
     getAspectRatio: (item: DemoMediaItem) => item.aspectRatio,
     gap: 12,
   },
-  decorators: [(Story) => <View style={{ width: 720 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ width: 720 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 type Story = StoryObj<typeof Masonry<DemoMediaItem>>;
@@ -55,11 +61,13 @@ export const Playground: Story = {};
 export const Variants: Story = {
   render: () => (
     <View className="gap-8">
-      {([
-        ['auto columns from minColumnWidth 180', { minColumnWidth: 180 }],
-        ['three fixed columns', { columns: 3 }],
-        ['tight: two columns, 6px gap', { columns: 2, gap: 6 }],
-      ] as const).map(([label, props]) => (
+      {(
+        [
+          ['auto columns from minColumnWidth 180', { minColumnWidth: 180 }],
+          ['three fixed columns', { columns: 3 }],
+          ['tight: two columns, 6px gap', { columns: 2, gap: 6 }],
+        ] as const
+      ).map(([label, props]) => (
         <View key={label} className="gap-2">
           <Text variant="micro">{label}</Text>
           <Masonry

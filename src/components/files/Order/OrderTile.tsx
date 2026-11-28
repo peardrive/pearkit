@@ -30,7 +30,20 @@ export interface OrderTileProps {
  * One thing that can be chosen in order: its picture with the order number on a corner. Tap to choose, tap again
  * to let go. Use it in any grid or list where the order of what is picked matters (the pictures of a post).
  */
-export function OrderTile({ n, onPress, onLongPress, size, corner = 'top-right', dimUnchosen, chosen = 0, disabled, label, className, style, children }: OrderTileProps) {
+export function OrderTile({
+  n,
+  onPress,
+  onLongPress,
+  size,
+  corner = 'top-right',
+  dimUnchosen,
+  chosen = 0,
+  disabled,
+  label,
+  className,
+  style,
+  children,
+}: OrderTileProps) {
   const on = n > 0;
   return (
     <Pressable
@@ -45,7 +58,10 @@ export function OrderTile({ n, onPress, onLongPress, size, corner = 'top-right',
     >
       <View style={{ flex: 1, opacity: dimUnchosen && !on && chosen > 0 ? 0.55 : 1 }}>{children}</View>
       {on ? <View pointerEvents="none" className="absolute inset-0 rounded-lg border-2 border-primary" /> : null}
-      <OrderBadge n={n} style={{ position: 'absolute', top: 5, ...(corner === 'top-left' ? { left: 5 } : { right: 5 }) }} />
+      <OrderBadge
+        n={n}
+        style={{ position: 'absolute', top: 5, ...(corner === 'top-left' ? { left: 5 } : { right: 5 }) }}
+      />
     </Pressable>
   );
 }

@@ -7,9 +7,28 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
 import { View, type ViewStyle } from 'react-native';
 import {
-  Button, Icon, IconButton, NetworkStatusCard, PeerChip, ProgressBar, QRCode, RadialGlow, SearchField, ShareRow,
-  Sidebar, SidebarHeader, SidebarItem, SidebarSection, SidebarSpacer, SidebarToggle, StatusPill, Text, Thumbnail,
-  TransferCard, WindowControls, useTheme,
+  Button,
+  Icon,
+  IconButton,
+  NetworkStatusCard,
+  PeerChip,
+  ProgressBar,
+  QRCode,
+  RadialGlow,
+  SearchField,
+  ShareRow,
+  Sidebar,
+  SidebarHeader,
+  SidebarItem,
+  SidebarSection,
+  SidebarSpacer,
+  SidebarToggle,
+  StatusPill,
+  Text,
+  Thumbnail,
+  TransferCard,
+  WindowControls,
+  useTheme,
 } from '@/index';
 import { PearDropDesktop } from '@/stories/layouts/PearDropDesktop';
 import { images } from '@/stories/fixtures/shares';
@@ -28,10 +47,14 @@ function LayerTag({ index, label, sub }: { index: string; label: string; sub: st
   return (
     <View className="flex-row items-center gap-2.5">
       <View className="h-6 w-6 items-center justify-center rounded-full border border-primary/40 bg-primary/10">
-        <Text variant="micro" weight="bold" tone="primary-text">{index}</Text>
+        <Text variant="micro" weight="bold" tone="primary-text">
+          {index}
+        </Text>
       </View>
       <View>
-        <Text variant="label" weight="semibold">{label}</Text>
+        <Text variant="label" weight="semibold">
+          {label}
+        </Text>
         <Text variant="micro">{sub}</Text>
       </View>
     </View>
@@ -82,7 +105,11 @@ function Patterns() {
   return (
     <View className={`${glass} flex-row overflow-hidden`} style={[{ width: 560, height: 360 }, shadow]}>
       <Sidebar defaultWidth={210} minWidth={180}>
-        <SidebarHeader><WindowControls /><SidebarSpacer /><SidebarToggle /></SidebarHeader>
+        <SidebarHeader>
+          <WindowControls />
+          <SidebarSpacer />
+          <SidebarToggle />
+        </SidebarHeader>
         <SidebarSection title="Library">
           <SidebarItem icon="grid-1" label="All Shares" count={12} selected />
           <SidebarItem icon="export" label="Sharing now" badge={{ value: 2, tone: 'warning' }} />
@@ -93,8 +120,21 @@ function Patterns() {
       </Sidebar>
       <View className="flex-1 gap-2 p-3">
         <SearchField placeholder="Search shares" shortcut="⌘F" />
-        <ShareRow name="photo_2.mp4" meta={['Video', '1.2 GB']} thumbnail={{ source: images.videoDusk }} status="sharing" progress={0.98} selected />
-        <ShareRow name="Personal" meta={['Folder', '12 files']} thumbnail={{ kind: 'folder' }} status="active" favorite />
+        <ShareRow
+          name="photo_2.mp4"
+          meta={['Video', '1.2 GB']}
+          thumbnail={{ source: images.videoDusk }}
+          status="sharing"
+          progress={0.98}
+          selected
+        />
+        <ShareRow
+          name="Personal"
+          meta={['Folder', '12 files']}
+          thumbnail={{ kind: 'folder' }}
+          status="active"
+          favorite
+        />
         <TransferCard progress={0.98} speed="1.2 MB/s" eta={4} peers={['a12b9f03c7d14f5g', '9e7c55e0b2a811ad']} />
       </View>
     </View>
@@ -104,7 +144,14 @@ function Patterns() {
 function Header() {
   const theme = useTheme();
   const tilt = (z: number): ViewStyle => ({
-    transform: [{ perspective: 2400 }, { rotateX: '14deg' }, { rotateY: '-22deg' }, { rotateZ: '4deg' }, { translateX: z * 0.6 }, { translateY: -z * 0.35 }],
+    transform: [
+      { perspective: 2400 },
+      { rotateX: '14deg' },
+      { rotateY: '-22deg' },
+      { rotateZ: '4deg' },
+      { translateX: z * 0.6 },
+      { translateY: -z * 0.35 },
+    ],
   });
   return (
     <View className="overflow-hidden bg-background" style={{ width: W, height: H }}>
@@ -114,10 +161,15 @@ function Header() {
       {/* Copy */}
       <View className="absolute gap-6" style={{ left: 88, top: 150, width: 500 }}>
         <View className="flex-row items-center gap-3">
-          <View className="h-12 w-12 items-center justify-center rounded-[14px] bg-primary" style={{ boxShadow: '0px 10px 30px -6px rgba(166,207,56,0.45)' } as ViewStyle}>
+          <View
+            className="h-12 w-12 items-center justify-center rounded-[14px] bg-primary"
+            style={{ boxShadow: '0px 10px 30px -6px rgba(166,207,56,0.45)' } as ViewStyle}
+          >
             <Icon name="export" size={24} tone="primary-foreground" strokeWidth={2} />
           </View>
-          <Text weight="bold" style={{ fontSize: 56, letterSpacing: -1.5 }}>pearkit</Text>
+          <Text weight="bold" style={{ fontSize: 56, letterSpacing: -1.5 }}>
+            pearkit
+          </Text>
         </View>
         <Text weight="semibold" tone="foreground" style={{ fontSize: 26, lineHeight: 34 }}>
           One themeable component library for React Native and Electron.
@@ -128,7 +180,9 @@ function Header() {
         <View className="flex-row flex-wrap gap-2 pt-1">
           {['React Native', 'Electron', 'Tailwind · NativeWind', 'Runtime themes', 'Storybook'].map((t) => (
             <View key={t} className="rounded-full border border-overlay/10 bg-overlay/5 px-3 py-1.5">
-              <Text variant="label" weight="semibold" tone="muted">{t}</Text>
+              <Text variant="label" weight="semibold" tone="muted">
+                {t}
+              </Text>
             </View>
           ))}
         </View>
@@ -136,7 +190,17 @@ function Header() {
 
       {/* Layers */}
       <View className="absolute" style={{ left: 700, top: 70, width: 900, height: 740 }}>
-        <View className="absolute" style={[{ left: 140, top: 0, width: 1180, height: 738 }, tilt(0), { transform: [...(tilt(0).transform as never[]), { scale: 0.6 }], transformOrigin: 'top left' } as ViewStyle]}>
+        <View
+          className="absolute"
+          style={[
+            { left: 140, top: 0, width: 1180, height: 738 },
+            tilt(0),
+            {
+              transform: [...(tilt(0).transform as never[]), { scale: 0.6 }],
+              transformOrigin: 'top left',
+            } as ViewStyle,
+          ]}
+        >
           <PearDropDesktop height={738} showTooltip={false} resizable={false} />
         </View>
         <View className="absolute" style={[{ left: 70, top: 215 }, tilt(0)]}>

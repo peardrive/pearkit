@@ -1,7 +1,7 @@
 name: Bug report
 description: Something in pearkit renders or behaves incorrectly.
-title: "[Bug] "
-labels: ["type: bug", "status: triage"]
+title: '[Bug] '
+labels: ['type: bug', 'status: triage']
 body:
   - type: markdown
     attributes:

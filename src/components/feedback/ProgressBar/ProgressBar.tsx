@@ -27,7 +27,16 @@ export interface ProgressBarProps {
   accessibilityLabel?: string;
 }
 
-export function ProgressBar({ value, variant = 'transfer', tone = 'primary', colors, height = 4, className, style, accessibilityLabel }: ProgressBarProps) {
+export function ProgressBar({
+  value,
+  variant = 'transfer',
+  tone = 'primary',
+  colors,
+  height = 4,
+  className,
+  style,
+  accessibilityLabel,
+}: ProgressBarProps) {
   const theme = useTheme();
   const v = clamp(Number.isFinite(value) ? value : 0, 0, 1);
   const stops =

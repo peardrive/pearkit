@@ -22,7 +22,11 @@ export interface AppWindowProps {
 export function AppWindow({ children, framed = false, className, style }: AppWindowProps) {
   return (
     <View
-      className={cn('flex-1 flex-row overflow-hidden bg-background', framed && 'rounded-window border border-overlay/[0.08]', className)}
+      className={cn(
+        'flex-1 flex-row overflow-hidden bg-background',
+        framed && 'rounded-window border border-overlay/[0.08]',
+        className,
+      )}
       style={[framed ? ({ boxShadow: '0px 30px 70px 0px rgba(0,0,0,0.55)' } as ViewStyle) : null, style]}
     >
       {children}
@@ -50,11 +54,26 @@ export interface PaneProps {
 const surfaces = { pane: 'bg-pane', background: 'bg-background', transparent: 'bg-transparent' };
 
 /** A vertical column of the app layout (list pane, detail pane…). */
-export function Pane({ children, width, minWidth, surface = 'background', bordered, glow, className, style }: PaneProps) {
+export function Pane({
+  children,
+  width,
+  minWidth,
+  surface = 'background',
+  bordered,
+  glow,
+  className,
+  style,
+}: PaneProps) {
   const theme = useTheme();
   return (
     <View
-      className={cn('relative h-full overflow-hidden', width == null ? 'min-w-0 flex-1' : 'shrink-0', surfaces[surface], bordered && 'border-r border-overlay/[0.06]', className)}
+      className={cn(
+        'relative h-full overflow-hidden',
+        width == null ? 'min-w-0 flex-1' : 'shrink-0',
+        surfaces[surface],
+        bordered && 'border-r border-overlay/[0.06]',
+        className,
+      )}
       style={[{ width, minWidth }, style]}
     >
       {glow ? <RadialGlow color={theme.colors.primary} /> : null}
@@ -77,7 +96,11 @@ export interface PaneBodyProps {
 export function PaneBody({ children, scrollable = true, className, contentClassName }: PaneBodyProps) {
   if (!scrollable) return <View className={cn('flex-1', className, contentClassName)}>{children}</View>;
   return (
-    <ScrollView className={cn('flex-1', className)} contentContainerClassName={cn('flex-grow', contentClassName)} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      className={cn('flex-1', className)}
+      contentContainerClassName={cn('flex-grow', contentClassName)}
+      showsVerticalScrollIndicator={false}
+    >
       {children}
     </ScrollView>
   );

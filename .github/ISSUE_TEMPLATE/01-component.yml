@@ -1,7 +1,7 @@
 name: New component
 description: Propose a new component (primitive, chrome or pattern) for pearkit.
-title: "[Component] "
-labels: ["type: component", "status: triage"]
+title: '[Component] '
+labels: ['type: component', 'status: triage']
 body:
   - type: markdown
     attributes:

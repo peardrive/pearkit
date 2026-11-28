@@ -64,7 +64,12 @@ export function pearkitWindowOptions(opts: { platform?: string } = {}) {
   const platform = opts.platform ?? hostPlatform() ?? 'darwin';
   return platform === 'darwin'
     ? // Hide the native traffic lights — <WindowControls/> draws them inside the sidebar.
-      { frame: false, titleBarStyle: 'hidden' as const, trafficLightPosition: { x: -100, y: -100 }, backgroundColor: '#09080d' }
+      {
+        frame: false,
+        titleBarStyle: 'hidden' as const,
+        trafficLightPosition: { x: -100, y: -100 },
+        backgroundColor: '#09080d',
+      }
     : { frame: false, backgroundColor: '#09080d' };
 }
 
@@ -80,25 +85,38 @@ export function attachPearkitWindowBridge({
   zoomAction?: 'fullscreen' | 'maximize';
 }) {
   const watched = new WeakSet<WindowLike>();
-  const stateOf = (w: WindowLike): PearkitWindowState => ({ focused: w.isFocused(), maximized: w.isMaximized(), fullscreen: w.isFullScreen() });
-  const push = (w: WindowLike) => { if (!w.isDestroyed()) w.webContents.send(CHANNEL_STATE, stateOf(w)); };
+  const stateOf = (w: WindowLike): PearkitWindowState => ({
+    focused: w.isFocused(),
+    maximized: w.isMaximized(),
+    fullscreen: w.isFullScreen(),
+  });
+  const push = (w: WindowLike) => {
+    if (!w.isDestroyed()) w.webContents.send(CHANNEL_STATE, stateOf(w));
+  };
 
   ipcMain.on(CHANNEL_ACTION, (event, action: Action) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) return;
     if (!watched.has(win)) {
       watched.add(win);
-      for (const e of ['focus', 'blur', 'maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen']) win.on(e, () => push(win));
+      for (const e of ['focus', 'blur', 'maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen'])
+        win.on(e, () => push(win));
     }
     switch (action) {
-      case 'close': win.close(); break;
-      case 'minimize': win.minimize(); break;
+      case 'close':
+        win.close();
+        break;
+      case 'minimize':
+        win.minimize();
+        break;
       case 'zoom':
         if (zoomAction === 'fullscreen') win.setFullScreen(!win.isFullScreen());
         else if (win.isMaximized()) win.unmaximize();
         else win.maximize();
         break;
-      case 'sync': push(win); break;
+      case 'sync':
+        push(win);
+        break;
     }
   });
 }
@@ -123,7 +141,9 @@ export function exposePearkitWindowBridge({
         const handler = (_e: unknown, s: PearkitWindowState) => listener(s);
         ipcRenderer.on(CHANNEL_STATE, handler);
         ipcRenderer.send(CHANNEL_ACTION, 'sync');
-        return () => { ipcRenderer.removeListener(CHANNEL_STATE, handler); };
+        return () => {
+          ipcRenderer.removeListener(CHANNEL_STATE, handler);
+        };
       },
     },
   });

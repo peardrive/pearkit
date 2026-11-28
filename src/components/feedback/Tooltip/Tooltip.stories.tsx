@@ -8,11 +8,22 @@ const meta: Meta<typeof Tooltip> = {
   title: 'Tooltip',
   component: Tooltip,
   parameters: {
-    docs: { description: { component: 'Hover tooltip with an optional shortcut. Hover on desktop / web, long-press on touch. Sizes to its content without measuring, so it behaves identically on native and web.' } },
+    docs: {
+      description: {
+        component:
+          'Hover tooltip with an optional shortcut. Hover on desktop / web, long-press on touch. Sizes to its content without measuring, so it behaves identically on native and web.',
+      },
+    },
   },
   argTypes: { placement: { control: 'inline-radio', options: ['top', 'bottom', 'left', 'right'] } },
   args: { label: 'Copy link', shortcut: '⌘C', placement: 'bottom', defaultOpen: true },
-  decorators: [(Story) => <View className="items-center p-16"><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View className="items-center p-16">
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 type Story = StoryObj<typeof Tooltip>;

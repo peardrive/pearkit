@@ -62,17 +62,33 @@ export interface PlayheadCap {
 }
 
 /** The strip's cap (tiny). A timeline ruler passes its own, bigger one. */
-export const PLAYHEAD_CAP: PlayheadCap = { width: PLAYHEAD.capWidth, height: PLAYHEAD.capHeight, shoulder: PLAYHEAD.capShoulder };
+export const PLAYHEAD_CAP: PlayheadCap = {
+  width: PLAYHEAD.capWidth,
+  height: PLAYHEAD.capHeight,
+  shoulder: PLAYHEAD.capShoulder,
+};
 
 /** The house's five corners, point down, centred on `x` with its roof at `top`. */
 export function playheadCapPoints(x: number, top: number, cap: PlayheadCap = PLAYHEAD_CAP): Array<[number, number]> {
-  const w = cap.width / 2, s = cap.shoulder, h = cap.height;
-  return [[x - w, top], [x + w, top], [x + w, top + s], [x, top + h], [x - w, top + s]];
+  const w = cap.width / 2,
+    s = cap.shoulder,
+    h = cap.height;
+  return [
+    [x - w, top],
+    [x + w, top],
+    [x + w, top + s],
+    [x, top + h],
+    [x - w, top + s],
+  ];
 }
 
 /** The house as an SVG path. */
 export function playheadCapPath(x: number, top: number, cap: PlayheadCap = PLAYHEAD_CAP): string {
-  return playheadCapPoints(x, top, cap).map(([px, py], i) => `${i ? 'L' : 'M'}${px} ${py}`).join(' ') + ' Z';
+  return (
+    playheadCapPoints(x, top, cap)
+      .map(([px, py], i) => `${i ? 'L' : 'M'}${px} ${py}`)
+      .join(' ') + ' Z'
+  );
 }
 
 export interface PaintPlayheadOptions {
@@ -91,7 +107,10 @@ export interface PaintPlayheadOptions {
 }
 
 /** Draw the playhead on a canvas: the line and the house. */
-export function paintPlayhead(ctx: Canvas2D, { x, top, height, color, lineWidth = PLAYHEAD.lineWidth, cap = PLAYHEAD_CAP, headless = false }: PaintPlayheadOptions): void {
+export function paintPlayhead(
+  ctx: Canvas2D,
+  { x, top, height, color, lineWidth = PLAYHEAD.lineWidth, cap = PLAYHEAD_CAP, headless = false }: PaintPlayheadOptions,
+): void {
   ctx.fillStyle = color;
   ctx.fillRect(x - lineWidth / 2, top, lineWidth, height);
   if (headless) return;
@@ -99,7 +118,10 @@ export function paintPlayhead(ctx: Canvas2D, { x, top, height, color, lineWidth 
 }
 
 /** Just the house — for a ruler that keeps the head while the lanes under it scroll. */
-export function paintPlayheadCap(ctx: Canvas2D, { x, top, color, cap = PLAYHEAD_CAP }: { x: number; top: number; color: string; cap?: PlayheadCap }): void {
+export function paintPlayheadCap(
+  ctx: Canvas2D,
+  { x, top, color, cap = PLAYHEAD_CAP }: { x: number; top: number; color: string; cap?: PlayheadCap },
+): void {
   ctx.fillStyle = color;
   ctx.beginPath();
   playheadCapPoints(x, top, cap).forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));

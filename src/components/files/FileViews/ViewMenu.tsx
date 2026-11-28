@@ -1,20 +1,5 @@
-import React, {
-  useCallback,
-  useRef,
-  useState,
-  type ComponentRef,
-  type ComponentType,
-  type ReactNode,
-} from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import React, { useCallback, useRef, useState, type ComponentRef, type ComponentType, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { FileViewIcon } from './FileViewIcon';
 import { fileViewChoices, viewMenuPlace, type FileViewMode, type ViewMenuAnchor } from './fileViewLogic';
@@ -147,11 +132,7 @@ export function ViewMenu({
     <View style={styles.wrap}>
       <Pressable
         ref={button}
-        style={[
-          styles.button,
-          { height: size, borderRadius: Math.round(size * 0.27), backgroundColor: track },
-          style,
-        ]}
+        style={[styles.button, { height: size, borderRadius: Math.round(size * 0.27), backgroundColor: track }, style]}
         onPress={press}
         accessibilityRole="button"
         accessibilityLabel={`${current.label}. Change view`}

@@ -26,7 +26,10 @@ export default meta;
 
 export const Playground: StoryObj<typeof ResizeHandle> = {
   render: (args) => (
-    <View className="h-[220px] flex-row rounded-card bg-overlay/[0.02] p-2" style={args.orientation === 'horizontal' ? { flexDirection: 'column', width: 360 } : undefined}>
+    <View
+      className="h-[220px] flex-row rounded-card bg-overlay/[0.02] p-2"
+      style={args.orientation === 'horizontal' ? { flexDirection: 'column', width: 360 } : undefined}
+    >
       <View className="flex-1 rounded-lg bg-overlay/[0.04]" />
       <ResizeHandle {...args} />
       <View className="flex-1 rounded-lg bg-overlay/[0.04]" />
@@ -61,7 +64,12 @@ function Stacked() {
   return (
     <View className="h-[320px] w-[420px] rounded-card bg-overlay/[0.02] p-2">
       <View className="rounded-lg bg-overlay/[0.05]" style={{ height: top }} />
-      <ResizeHandle orientation="horizontal" onResizeStart={() => (start.current = top)} onResize={(d) => setTop(clamp(Math.round(start.current + d), 60, 240))} onReset={() => setTop(140)} />
+      <ResizeHandle
+        orientation="horizontal"
+        onResizeStart={() => (start.current = top)}
+        onResize={(d) => setTop(clamp(Math.round(start.current + d), 60, 240))}
+        onReset={() => setTop(140)}
+      />
       <View className="flex-1 rounded-lg bg-overlay/[0.05]" />
     </View>
   );

@@ -11,7 +11,14 @@ const meta: Meta<typeof QuickSettings> = {
   title: 'QuickSettings',
   component: QuickSettings,
   subcomponents: { QuickSettingsLine } as never,
-  parameters: { docs: { description: { component: 'The small options box that pops up from a control: one line per setting, the name left, its control right, and one plain button at the foot to the full page. The host places it and puts it away on a press outside.' } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'The small options box that pops up from a control: one line per setting, the name left, its control right, and one plain button at the foot to the full page. The host places it and puts it away on a press outside.',
+      },
+    },
+  },
   args: { width: 300 },
 };
 export default meta;
@@ -25,8 +32,17 @@ function Camera() {
       <QuickSettingsLine icon="video" name="Camera" detail={on ? 'On' : 'Off: black frames go into the take'}>
         <Switch value={on} onValueChange={setOn} accessibilityLabel="Camera" />
       </QuickSettingsLine>
-      <QuickSettingsLine name={facing === 'front' ? 'Front camera' : 'Back camera'} detail="Flip while a take runs; it keeps rolling">
-        <IconButton icon="refresh" size="sm" variant="subtle" tooltip="Flip" onPress={() => setFacing((f) => (f === 'front' ? 'back' : 'front'))} />
+      <QuickSettingsLine
+        name={facing === 'front' ? 'Front camera' : 'Back camera'}
+        detail="Flip while a take runs; it keeps rolling"
+      >
+        <IconButton
+          icon="refresh"
+          size="sm"
+          variant="subtle"
+          tooltip="Flip"
+          onPress={() => setFacing((f) => (f === 'front' ? 'back' : 'front'))}
+        />
       </QuickSettingsLine>
     </QuickSettings>
   );
@@ -38,9 +54,23 @@ function Player() {
   return (
     <QuickSettings title="Playback" width={280} footer={{ label: 'All settings', onPress: () => {} }}>
       <QuickSettingsLine icon="clock" name="Speed">
-        <IconButton icon="chevron-left" size="xs" variant="subtle" accessibilityLabel="Slower" onPress={() => setSpeed((v) => Math.max(0.5, v - 0.25))} />
-        <Text variant="body-sm" weight="semibold" style={{ minWidth: 36, textAlign: 'center' }}>{speed}×</Text>
-        <IconButton icon="chevron-right" size="xs" variant="subtle" accessibilityLabel="Faster" onPress={() => setSpeed((v) => Math.min(2, v + 0.25))} />
+        <IconButton
+          icon="chevron-left"
+          size="xs"
+          variant="subtle"
+          accessibilityLabel="Slower"
+          onPress={() => setSpeed((v) => Math.max(0.5, v - 0.25))}
+        />
+        <Text variant="body-sm" weight="semibold" style={{ minWidth: 36, textAlign: 'center' }}>
+          {speed}×
+        </Text>
+        <IconButton
+          icon="chevron-right"
+          size="xs"
+          variant="subtle"
+          accessibilityLabel="Faster"
+          onPress={() => setSpeed((v) => Math.min(2, v + 0.25))}
+        />
       </QuickSettingsLine>
       <QuickSettingsLine icon="refresh" name="Loop">
         <Switch value={loop} onValueChange={setLoop} size="sm" accessibilityLabel="Loop" />

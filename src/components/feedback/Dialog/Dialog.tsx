@@ -85,8 +85,12 @@ export function Dialog({
   useEffect(() => {
     if (!open || Platform.OS !== 'web' || typeof window === 'undefined' || (!onClose && !submit)) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { onClose?.(); return; }
-      if (!submit || !enterPressesMain(e, panel.current as unknown as { contains: (node: never) => boolean } | null)) return;
+      if (e.key === 'Escape') {
+        onClose?.();
+        return;
+      }
+      if (!submit || !enterPressesMain(e, panel.current as unknown as { contains: (node: never) => boolean } | null))
+        return;
       e.preventDefault();
       submit();
     };
@@ -121,10 +125,26 @@ export function Dialog({
                   </View>
                 ) : null}
                 <View className="min-w-0 flex-1 gap-1 pt-0.5">
-                  {title ? <Text variant="title" accessibilityRole="header">{title}</Text> : null}
-                  {description ? <Text variant="caption" tone="muted" className="leading-[17px]">{description}</Text> : null}
+                  {title ? (
+                    <Text variant="title" accessibilityRole="header">
+                      {title}
+                    </Text>
+                  ) : null}
+                  {description ? (
+                    <Text variant="caption" tone="muted" className="leading-[17px]">
+                      {description}
+                    </Text>
+                  ) : null}
                 </View>
-                {onClose && !hideCloseButton ? <IconButton icon="close" size="sm" accessibilityLabel="Close" onPress={onClose} className="-mr-1.5 -mt-1" /> : null}
+                {onClose && !hideCloseButton ? (
+                  <IconButton
+                    icon="close"
+                    size="sm"
+                    accessibilityLabel="Close"
+                    onPress={onClose}
+                    className="-mr-1.5 -mt-1"
+                  />
+                ) : null}
               </View>
             ) : null}
             <DialogSubmitContext.Provider value={submit}>

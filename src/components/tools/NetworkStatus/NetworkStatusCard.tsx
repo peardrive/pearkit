@@ -68,7 +68,13 @@ export function NetworkStatusCard({
   if (compact) {
     return (
       <Tooltip label={text} shortcut={peers != null ? `${peers} peers` : undefined} placement="right" offset={10}>
-        <View className={cn('h-[34px] w-[34px] items-center justify-center rounded-lg border border-overlay/[0.07] bg-overlay/[0.04]', className)} style={style}>
+        <View
+          className={cn(
+            'h-[34px] w-[34px] items-center justify-center rounded-lg border border-overlay/[0.07] bg-overlay/[0.04]',
+            className,
+          )}
+          style={style}
+        >
           <StatusDot tone={meta.tone} glow={state === 'connected'} pulse={state === 'connecting'} />
         </View>
       </Tooltip>
@@ -76,7 +82,12 @@ export function NetworkStatusCard({
   }
 
   return (
-    <Card size="sm" className={className} style={style} accessibilityLabel={`Network: ${text}${peers != null ? `, ${peers} peers` : ''}`}>
+    <Card
+      size="sm"
+      className={className}
+      style={style}
+      accessibilityLabel={`Network: ${text}${peers != null ? `, ${peers} peers` : ''}`}
+    >
       <View className="w-full flex-row items-center gap-2">
         <StatusDot tone={meta.tone} glow={state === 'connected'} pulse={state === 'connecting'} />
         <Text variant="body" weight="semibold" numberOfLines={1}>

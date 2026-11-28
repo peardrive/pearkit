@@ -23,7 +23,12 @@ export interface LinkFieldProps {
 export function LinkField({ value, displayValue, onCopy, feedbackDuration = 1500, className, style }: LinkFieldProps) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   const copy = async () => {
     if (onCopy) await onCopy(value);

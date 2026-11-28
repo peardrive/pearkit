@@ -1,6 +1,12 @@
 import React, { useId } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient as SvgLinearGradient, RadialGradient as SvgRadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, {
+  Defs,
+  LinearGradient as SvgLinearGradient,
+  RadialGradient as SvgRadialGradient,
+  Rect,
+  Stop,
+} from 'react-native-svg';
 
 export type GradientStop = string | { color: string; offset: number; opacity?: number };
 
@@ -39,11 +45,23 @@ export interface LinearGradientProps {
  * gradient module and no CSS-only tricks, so it renders identically in React
  * Native and react-native-web.
  */
-export function LinearGradient({ colors, direction = 'to-right', radius = 0, absoluteFill = true, className, style, children }: LinearGradientProps) {
+export function LinearGradient({
+  colors,
+  direction = 'to-right',
+  radius = 0,
+  absoluteFill = true,
+  className,
+  style,
+  children,
+}: LinearGradientProps) {
   const id = `pk-lg-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const stops = normalizeStops(colors);
   return (
-    <View pointerEvents={children ? 'box-none' : 'none'} className={className} style={[absoluteFill && StyleSheet.absoluteFill, style]}>
+    <View
+      pointerEvents={children ? 'box-none' : 'none'}
+      className={className}
+      style={[absoluteFill && StyleSheet.absoluteFill, style]}
+    >
       <Svg width="100%" height="100%" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
         <Defs>
           <SvgLinearGradient id={id} {...DIRECTIONS[direction]}>
@@ -73,13 +91,30 @@ export interface RadialGlowProps {
 }
 
 /** Soft radial light, e.g. the green glow in the corner of the detail pane. */
-export function RadialGlow({ color, intensity = 0.07, cx = -0.05, cy = 1.25, rx = 0.6, ry = 0.85, style }: RadialGlowProps) {
+export function RadialGlow({
+  color,
+  intensity = 0.07,
+  cx = -0.05,
+  cy = 1.25,
+  rx = 0.6,
+  ry = 0.85,
+  style,
+}: RadialGlowProps) {
   const id = `pk-rg-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
       <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
         <Defs>
-          <SvgRadialGradient id={id} cx={cx * 100} cy={cy * 100} rx={rx * 100} ry={ry * 100} fx={cx * 100} fy={cy * 100} gradientUnits="userSpaceOnUse">
+          <SvgRadialGradient
+            id={id}
+            cx={cx * 100}
+            cy={cy * 100}
+            rx={rx * 100}
+            ry={ry * 100}
+            fx={cx * 100}
+            fy={cy * 100}
+            gradientUnits="userSpaceOnUse"
+          >
             <Stop offset={0} stopColor={color} stopOpacity={intensity} />
             <Stop offset={1} stopColor={color} stopOpacity={0} />
           </SvgRadialGradient>

@@ -16,13 +16,13 @@ See it: `npm run storybook`, then **Components → MediaPlayer**. Use the mouse 
 
 ## How it is put together
 
-| File | What it is |
-| --- | --- |
-| `playerLogic.ts` | Every rule, as plain functions with no screen: what a button does, how far a swipe must go, how a caption track is named, how big the menu is. Tested in `playerLogic.test.ts`. |
-| `MediaPlayer.tsx` | The player: draws the controls and turns touches into calls on the rules. |
-| `PlayerMenu.tsx` | The options box. |
-| `PlayerIcon.tsx` | The player's own filled icons (shapes from Phosphor Icons, MIT, plus four drawn for it). |
-| `web/WebMedia.tsx` | The engine for a browser (`<video>`, `<audio>`), used by Storybook and desktop apps. |
+| File               | What it is                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `playerLogic.ts`   | Every rule, as plain functions with no screen: what a button does, how far a swipe must go, how a caption track is named, how big the menu is. Tested in `playerLogic.test.ts`. |
+| `MediaPlayer.tsx`  | The player: draws the controls and turns touches into calls on the rules.                                                                                                       |
+| `PlayerMenu.tsx`   | The options box.                                                                                                                                                                |
+| `PlayerIcon.tsx`   | The player's own filled icons (shapes from Phosphor Icons, MIT, plus four drawn for it).                                                                                        |
+| `web/WebMedia.tsx` | The engine for a browser (`<video>`, `<audio>`), used by Storybook and desktop apps.                                                                                            |
 
 The player does not play anything itself. The app gives it an **engine**: eight small calls
 (`play`, `pause`, `seekTo`, `setRate`, `setLoop`, `read`, `captions`, `chooseCaption`), and two
@@ -37,7 +37,7 @@ const { engine, attach } = useWebMedia();
   kind="video"
   title="Holiday.mp4"
   engine={engine}
-  settings={settings}                       // { loop, rotation }: the app stores these
+  settings={settings} // { loop, rotation }: the app stores these
   onSettingsChange={(change) => save(change)}
   onClose={close}
   onShare={share}
@@ -45,7 +45,7 @@ const { engine, attach } = useWebMedia();
   onPrevious={previous ? (state) => open(previous, state.playing) : undefined}
 >
   <WebVideo src={url} attach={attach} />
-</MediaPlayer>
+</MediaPlayer>;
 ```
 
 Three things stay with the app, because only the app can do them:

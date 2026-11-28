@@ -228,8 +228,7 @@ export function FileGridCell<Extra = unknown>({
   const state = item.shortStatus ?? item.status ?? ' ';
   // A long state ("Uploading 100%") is shrunk a little to fit rather than cut short. A phone
   // measures the text and does it itself; the web cannot, so it is worked out here.
-  const stateSize =
-    Platform.OS === 'web' ? fitTextSize(state, tile + GRID_TEXT_SPILL * 2, text.status) : text.status;
+  const stateSize = Platform.OS === 'web' ? fitTextSize(state, tile + GRID_TEXT_SPILL * 2, text.status) : text.status;
   return (
     <Pressable
       style={[{ width: tile }, item.dim && styles.dim]}
@@ -301,18 +300,12 @@ export function FileExpandedRow<Extra = unknown>({
       >
         <FileThumb item={item} size={EXPANDED_THUMB} radius={10} colors={colors} renderThumb={renderThumb} />
         <View style={styles.expandedText}>
-          <Text
-            style={[styles.expandedName, { color: colors.text }]}
-            numberOfLines={1}
-            ellipsizeMode="middle"
-          >
+          <Text style={[styles.expandedName, { color: colors.text }]} numberOfLines={1} ellipsizeMode="middle">
             {item.name}
           </Text>
           {under ? (
             <Text style={[styles.expandedUnder, { color: colors.muted }]} numberOfLines={1}>
-              {item.status ? (
-                <Text style={{ color: toneColor(item.tone, colors) }}>{item.status}</Text>
-              ) : null}
+              {item.status ? <Text style={{ color: toneColor(item.tone, colors) }}>{item.status}</Text> : null}
               {item.status && item.detail ? ` · ${item.detail}` : item.status ? null : under}
             </Text>
           ) : null}

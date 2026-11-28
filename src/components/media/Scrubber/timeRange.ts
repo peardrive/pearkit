@@ -45,7 +45,10 @@ export function clampRange(range: TimeRange, bounds: TimeRangeBounds): TimeRange
   let o = clamp(Number.isFinite(range.out) ? range.out : max, min + minGap, max);
   if (o - i < minGap) {
     o = i + minGap;
-    if (o > max) { o = max; i = max - minGap; }
+    if (o > max) {
+      o = max;
+      i = max - minGap;
+    }
   }
   return { in: i, out: o };
 }

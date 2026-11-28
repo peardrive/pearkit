@@ -64,11 +64,7 @@ export type PlayerKind = 'video' | 'audio' | 'image';
  *   stay upright for someone who chose upright.
  * - Sound stays upright.
  */
-export function screenRotationFor(
-  open: boolean,
-  kind: PlayerKind | null,
-  rotation: RotationLock,
-): RotationLock {
+export function screenRotationFor(open: boolean, kind: PlayerKind | null, rotation: RotationLock): RotationLock {
   if (!open) return 'portrait';
   if (kind === 'video') return rotation;
   if (kind === 'image') return rotation === 'portrait' ? 'portrait' : 'auto';
@@ -350,9 +346,7 @@ function trackFacts(track: CaptionTrack, noise: RegExp = CAPTION_NOISE): TrackFa
  * list. A language is written once ("EN", "English"); the region is added only when two tracks
  * share a language ("EN-US" and "EN-GB"), and words such as "transcribed" never appear.
  */
-export function captionNames(
-  tracks: readonly CaptionTrack[] | null | undefined,
-): { label: string; short: string }[] {
+export function captionNames(tracks: readonly CaptionTrack[] | null | undefined): { label: string; short: string }[] {
   const list = Array.isArray(tracks) ? tracks.filter(Boolean) : [];
   const facts = list.map((t) => trackFacts(t));
   const perLanguage = new Map<string, number>();
@@ -446,9 +440,7 @@ const AUDIO_NOISE = /\b(audio|sound ?track|track)\b/gi;
  * its language. Two tracks with the same name get their language added, and are numbered if they
  * still read the same.
  */
-export function audioNames(
-  tracks: readonly MediaAudioTrack[] | null | undefined,
-): { label: string; short: string }[] {
+export function audioNames(tracks: readonly MediaAudioTrack[] | null | undefined): { label: string; short: string }[] {
   const list = Array.isArray(tracks) ? tracks.filter(Boolean) : [];
   const facts = list.map((t) => {
     const f = trackFacts(t, AUDIO_NOISE);
@@ -463,7 +455,8 @@ export function audioNames(
   const perName = new Map<string, number>();
   for (const f of facts) if (f.own) perName.set(f.own, (perName.get(f.own) ?? 0) + 1);
   const named = facts.map((f, i) => {
-    if (!f.own) return f.language ? { label: f.language, short: f.code } : { label: `Track ${i + 1}`, short: `${i + 1}` };
+    if (!f.own)
+      return f.language ? { label: f.language, short: f.code } : { label: `Track ${i + 1}`, short: `${i + 1}` };
     const shared = (perName.get(f.own) ?? 0) > 1 && !!f.language;
     const label = shared ? `${f.own} (${f.language})` : f.own;
     return { label, short: label };
@@ -507,9 +500,11 @@ export function audioChoices(
  * The Audio track line of the menu: the track playing, and a list to pick another from. With one
  * track or none there is nothing to choose, and the line is dimmed.
  */
-export function audioLine(
-  choices: readonly AudioChoice[] | null | undefined,
-): { available: boolean; shown: AudioChoice | null; tracks: AudioChoice[] } {
+export function audioLine(choices: readonly AudioChoice[] | null | undefined): {
+  available: boolean;
+  shown: AudioChoice | null;
+  tracks: AudioChoice[];
+} {
   const tracks = [...(choices ?? [])];
   const shown = tracks.find((c) => c.selected) ?? tracks[0] ?? null;
   return { available: tracks.length > 1, shown, tracks };
@@ -539,7 +534,6 @@ export function captionSwitchTarget(
   if (!on) return -1;
   return captionLine(choices, remembered).shown?.index ?? -1;
 }
-
 
 // ---------------------------------------------------------------------------
 // Controls on screen
@@ -721,7 +715,9 @@ export type MenuLine = 'speed' | 'loop' | 'orientation' | 'audio' | 'captions';
  */
 export function menuLines(kind: PlayerKind, can: { audioTracks?: boolean } = {}): MenuLine[] {
   if (kind === 'video') {
-    return can.audioTracks ? ['speed', 'loop', 'orientation', 'audio', 'captions'] : ['speed', 'loop', 'orientation', 'captions'];
+    return can.audioTracks
+      ? ['speed', 'loop', 'orientation', 'audio', 'captions']
+      : ['speed', 'loop', 'orientation', 'captions'];
   }
   if (kind === 'audio') return ['speed', 'loop'];
   return [];

@@ -25,7 +25,11 @@ export function TransferRate({ direction, value, tone, className, style }: Trans
       className={cn('flex-row items-center gap-1.5', className)}
       style={style}
     >
-      <Icon name={direction === 'up' ? 'arrow-up' : 'arrow-down'} size={12} tone={tone ?? (direction === 'up' ? 'primary' : 'primary-strong')} />
+      <Icon
+        name={direction === 'up' ? 'arrow-up' : 'arrow-down'}
+        size={12}
+        tone={tone ?? (direction === 'up' ? 'primary' : 'primary-strong')}
+      />
       <Text variant="label" numberOfLines={1}>
         {text}
       </Text>

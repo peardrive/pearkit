@@ -67,7 +67,7 @@ jobs:
           publish_dir: ./storybook-static
           destination_dir: ${{ steps.slot.outputs.dir }}
           keep_files: true
-          commit_message: "preview: ${{ steps.slot.outputs.dir }} @ ${{ steps.slot.outputs.sha }}"
+          commit_message: 'preview: ${{ steps.slot.outputs.dir }} @ ${{ steps.slot.outputs.sha }}'
 
   remove:
     # A closed pull request takes its preview with it.

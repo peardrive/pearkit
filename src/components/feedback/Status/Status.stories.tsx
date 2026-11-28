@@ -62,9 +62,18 @@ export const Dots: StoryObj<typeof StatusDot> = {
         ))}
       </Showcase>
       <Showcase title="Glow · pulse">
-        <View className="flex-row items-center gap-2"><StatusDot tone="success" glow /><Text variant="label">Connected</Text></View>
-        <View className="flex-row items-center gap-2"><StatusDot tone="warning" pulse /><Text variant="label">Connecting…</Text></View>
-        <View className="flex-row items-center gap-2"><StatusDot tone="neutral" size={10} /><Text variant="label">Offline</Text></View>
+        <View className="flex-row items-center gap-2">
+          <StatusDot tone="success" glow />
+          <Text variant="label">Connected</Text>
+        </View>
+        <View className="flex-row items-center gap-2">
+          <StatusDot tone="warning" pulse />
+          <Text variant="label">Connecting…</Text>
+        </View>
+        <View className="flex-row items-center gap-2">
+          <StatusDot tone="neutral" size={10} />
+          <Text variant="label">Offline</Text>
+        </View>
       </Showcase>
     </Column>
   ),

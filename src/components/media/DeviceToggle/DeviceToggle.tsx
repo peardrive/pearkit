@@ -40,9 +40,28 @@ export interface DeviceToggleProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const sizes: Record<DeviceToggleSize, { box: number; radius: string; left: string; right: string; icon: number; caret: number; slash: number }> = {
-  md: { box: 50, radius: 'rounded-[15px]', left: 'rounded-l-[15px]', right: 'rounded-r-[15px]', icon: 23, caret: 20, slash: 28 },
-  sm: { box: 40, radius: 'rounded-[13px]', left: 'rounded-l-[13px]', right: 'rounded-r-[13px]', icon: 21, caret: 18, slash: 24 },
+const sizes: Record<
+  DeviceToggleSize,
+  { box: number; radius: string; left: string; right: string; icon: number; caret: number; slash: number }
+> = {
+  md: {
+    box: 50,
+    radius: 'rounded-[15px]',
+    left: 'rounded-l-[15px]',
+    right: 'rounded-r-[15px]',
+    icon: 23,
+    caret: 20,
+    slash: 28,
+  },
+  sm: {
+    box: 40,
+    radius: 'rounded-[13px]',
+    left: 'rounded-l-[13px]',
+    right: 'rounded-r-[13px]',
+    icon: 21,
+    caret: 18,
+    slash: 24,
+  },
 };
 
 /**
@@ -50,7 +69,26 @@ const sizes: Record<DeviceToggleSize, { box: number; radius: string; left: strin
  * red with a slash through the icon, so the state reads from across a room. A microphone shows its level along the
  * body's bottom. `compact` drops the caret for a thumb (a long press opens the options instead).
  */
-export function DeviceToggle({ icon, label, on, onToggle, onOptions, optionsOpen, optionsLabel, shortcut, level, hot, compact, nudge, disabled, size = 'md', testID, caretTestID, className, style }: DeviceToggleProps) {
+export function DeviceToggle({
+  icon,
+  label,
+  on,
+  onToggle,
+  onOptions,
+  optionsOpen,
+  optionsLabel,
+  shortcut,
+  level,
+  hot,
+  compact,
+  nudge,
+  disabled,
+  size = 'md',
+  testID,
+  caretTestID,
+  className,
+  style,
+}: DeviceToggleProps) {
   const s = sizes[size];
   const shake = useRef(new Animated.Value(0)).current;
   const lastNudge = useRef(nudge);
@@ -113,8 +151,14 @@ export function DeviceToggle({ icon, label, on, onToggle, onOptions, optionsOpen
           className,
         )}
       >
-        {compact ? body : (
-          <Tooltip label={label} shortcut={shortcut ? `${shortcut} · ${on ? 'on' : 'off'}` : on ? 'on' : 'off'} disabled={disabled}>
+        {compact ? (
+          body
+        ) : (
+          <Tooltip
+            label={label}
+            shortcut={shortcut ? `${shortcut} · ${on ? 'on' : 'off'}` : on ? 'on' : 'off'}
+            disabled={disabled}
+          >
             {body}
           </Tooltip>
         )}

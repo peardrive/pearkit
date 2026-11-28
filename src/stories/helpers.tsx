@@ -3,7 +3,15 @@ import React from 'react';
 import { View } from 'react-native';
 import { Text, cn } from '@/index';
 
-export function Showcase({ title, children, className }: { title?: string; children: React.ReactNode; className?: string }) {
+export function Showcase({
+  title,
+  children,
+  className,
+}: {
+  title?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <View className="gap-2.5">
       {title ? <Text variant="overline">{title}</Text> : null}
@@ -12,8 +20,20 @@ export function Showcase({ title, children, className }: { title?: string; child
   );
 }
 
-export function Column({ children, className, width }: { children: React.ReactNode; className?: string; width?: number }) {
-  return <View className={cn('gap-6', className)} style={width ? { width } : undefined}>{children}</View>;
+export function Column({
+  children,
+  className,
+  width,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  width?: number;
+}) {
+  return (
+    <View className={cn('gap-6', className)} style={width ? { width } : undefined}>
+      {children}
+    </View>
+  );
 }
 
 /** Sidebar-coloured surface for previewing sidebar parts in isolation. */

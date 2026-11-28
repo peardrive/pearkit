@@ -5,11 +5,24 @@ import { Text, type TextVariant } from '@/index';
 const meta: Meta<typeof Text> = {
   title: 'Foundations/Typography',
   component: Text,
-  parameters: { docs: { description: { component: 'Plus Jakarta Sans, with the type scale lifted from the Figma file. `Text` handles fonts per platform: CSS family + weight on web, one registered family per weight on native (`theme.fonts.native`).' } } },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Plus Jakarta Sans, with the type scale lifted from the Figma file. `Text` handles fonts per platform: CSS family + weight on web, one registered family per weight on native (`theme.fonts.native`).',
+      },
+    },
+  },
   argTypes: {
-    variant: { control: 'select', options: ['display', 'title', 'body-lg', 'body', 'body-sm', 'label', 'caption', 'micro', 'overline'] },
+    variant: {
+      control: 'select',
+      options: ['display', 'title', 'body-lg', 'body', 'body-sm', 'label', 'caption', 'micro', 'overline'],
+    },
     weight: { control: 'inline-radio', options: [undefined, 'regular', 'medium', 'semibold', 'bold'] },
-    tone: { control: 'select', options: [undefined, 'foreground', 'muted', 'subtle', 'primary-text', 'danger', 'warning', 'success'] },
+    tone: {
+      control: 'select',
+      options: [undefined, 'foreground', 'muted', 'subtle', 'primary-text', 'danger', 'warning', 'success'],
+    },
   },
   args: { children: 'Share files peer-to-peer', variant: 'body' },
 };
@@ -35,7 +48,9 @@ export const Scale: StoryObj<typeof Text> = {
       {scale.map(([v, spec, sample]) => (
         <View key={v} className="flex-row items-baseline gap-6">
           <View className="w-[170px] gap-0.5">
-            <Text variant="label" weight="semibold">{v}</Text>
+            <Text variant="label" weight="semibold">
+              {v}
+            </Text>
             <Text variant="micro">{spec}</Text>
           </View>
           <Text variant={v}>{sample}</Text>
@@ -49,7 +64,9 @@ export const Tones: StoryObj<typeof Text> = {
   render: () => (
     <View className="gap-2">
       {(['foreground', 'muted', 'subtle', 'primary-text', 'success', 'warning', 'danger', 'info'] as const).map((t) => (
-        <Text key={t} tone={t} variant="body">{t}</Text>
+        <Text key={t} tone={t} variant="body">
+          {t}
+        </Text>
       ))}
     </View>
   ),

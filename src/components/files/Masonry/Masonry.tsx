@@ -29,8 +29,15 @@ export interface MasonryProps<T> {
  * function a virtualized host can reuse.
  */
 export function Masonry<T>({
-  items, renderItem, keyExtractor, columns, minColumnWidth = 220, gap = 12,
-  getAspectRatio, className, style,
+  items,
+  renderItem,
+  keyExtractor,
+  columns,
+  minColumnWidth = 220,
+  gap = 12,
+  getAspectRatio,
+  className,
+  style,
 }: MasonryProps<T>) {
   const [width, setWidth] = React.useState(0);
   const count = columns ?? (width > 0 ? masonryColumnCount(width, minColumnWidth, gap) : 0);

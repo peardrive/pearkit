@@ -11,7 +11,7 @@ const meta: Meta<typeof Chip> = {
     docs: {
       description: {
         component:
-          'A small token for a tag or an active filter: press to toggle, ✕ to remove. The independent sibling of `SegmentedControl` — chips don\'t exclude each other, so they fit tag lists, filter bars and token inputs.',
+          "A small token for a tag or an active filter: press to toggle, ✕ to remove. The independent sibling of `SegmentedControl` — chips don't exclude each other, so they fit tag lists, filter bars and token inputs.",
       },
     },
   },

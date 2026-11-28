@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  TextInput,
+  View,
+  type StyleProp,
+  type TextInputProps,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import { cn } from '@/utils/cn';
 import { Icon } from '@/icons';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -7,9 +16,12 @@ import { fontWeightValue } from '@/theme/tokens';
 import { Text } from '@/components/foundations/Text/Text';
 
 const LINE = 20; // one line of the box
-const PAD = 16;  // its padding, top and bottom together
+const PAD = 16; // its padding, top and bottom together
 
-export interface CommentBoxProps extends Omit<TextInputProps, 'style' | 'value' | 'onChangeText' | 'multiline' | 'editable' | 'placeholderTextColor'> {
+export interface CommentBoxProps extends Omit<
+  TextInputProps,
+  'style' | 'value' | 'onChangeText' | 'multiline' | 'editable' | 'placeholderTextColor'
+> {
   value: string;
   onChangeText: (text: string) => void;
   /** Send what is in the box. The box does not empty itself: the app does, once the comment went. */
@@ -36,7 +48,25 @@ export interface CommentBoxProps extends Omit<TextInputProps, 'style' | 'value' 
  * answering somebody. On a keyboard, Enter sends and Shift+Enter starts a new line.
  */
 export const CommentBox = React.forwardRef<React.ComponentRef<typeof TextInput>, CommentBoxProps>(function CommentBox(
-  { value, onChangeText, onSend, sending, replyTo, onCancelReply, error, note, maxLines = 5, disabled, className, style, inputStyle, placeholder, onFocus, onBlur, ...rest },
+  {
+    value,
+    onChangeText,
+    onSend,
+    sending,
+    replyTo,
+    onCancelReply,
+    error,
+    note,
+    maxLines = 5,
+    disabled,
+    className,
+    style,
+    inputStyle,
+    placeholder,
+    onFocus,
+    onBlur,
+    ...rest
+  },
   ref,
 ) {
   const theme = useTheme();
@@ -44,17 +74,28 @@ export const CommentBox = React.forwardRef<React.ComponentRef<typeof TextInput>,
   const [height, setHeight] = useState(LINE);
   const can = !!value.trim() && !sending && !disabled;
   const web = Platform.OS === 'web';
-  const send = () => { if (can) onSend(); };
+  const send = () => {
+    if (can) onSend();
+  };
   return (
     <View className={cn('w-full gap-1.5', className)} style={style}>
       {replyTo ? (
         <View className="flex-row items-center gap-2">
           <Text variant="caption" tone="muted" numberOfLines={1} className="flex-1">
-            Replying to <Text variant="caption" weight="bold" tone="foreground">{replyTo.name || '?'}</Text>
+            Replying to{' '}
+            <Text variant="caption" weight="bold" tone="foreground">
+              {replyTo.name || '?'}
+            </Text>
             {replyTo.where ? ` in ${replyTo.where}` : ''}
           </Text>
           {onCancelReply ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Cancel the reply" hitSlop={10} onPress={onCancelReply} className={cn(web && 'cursor-pointer')}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Cancel the reply"
+              hitSlop={10}
+              onPress={onCancelReply}
+              className={cn(web && 'cursor-pointer')}
+            >
               <Icon name="close" size={14} tone="muted" />
             </Pressable>
           ) : null}
@@ -62,10 +103,14 @@ export const CommentBox = React.forwardRef<React.ComponentRef<typeof TextInput>,
       ) : null}
       {error ? (
         <View accessibilityLiveRegion="polite">
-          <Text variant="caption" tone="danger">{error}</Text>
+          <Text variant="caption" tone="danger">
+            {error}
+          </Text>
         </View>
       ) : note ? (
-        <Text variant="caption" tone="muted">{note}</Text>
+        <Text variant="caption" tone="muted">
+          {note}
+        </Text>
       ) : null}
       <View
         className={cn(
@@ -83,17 +128,38 @@ export const CommentBox = React.forwardRef<React.ComponentRef<typeof TextInput>,
           placeholder={placeholder ?? (replyTo ? 'Write a reply…' : 'Write a comment…')}
           placeholderTextColor={theme.colors.subtle}
           accessibilityLabel={rest.accessibilityLabel ?? (replyTo ? 'Write a reply' : 'Write a comment')}
-          onFocus={(e) => { setFocused(true); onFocus?.(e); }}
-          onBlur={(e) => { setFocused(false); onBlur?.(e); }}
-          onContentSizeChange={(e) => setHeight(Math.max(LINE, Math.min(maxLines * LINE, Math.ceil(e.nativeEvent.contentSize.height))))}
-          onKeyPress={web ? (e) => {
-            const k = e.nativeEvent as unknown as { key: string; shiftKey?: boolean; isComposing?: boolean };
-            if (k.key === 'Enter' && !k.shiftKey && !k.isComposing) { (e as unknown as { preventDefault: () => void }).preventDefault(); send(); }
-          } : undefined}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          onContentSizeChange={(e) =>
+            setHeight(Math.max(LINE, Math.min(maxLines * LINE, Math.ceil(e.nativeEvent.contentSize.height))))
+          }
+          onKeyPress={
+            web
+              ? (e) => {
+                  const k = e.nativeEvent as unknown as { key: string; shiftKey?: boolean; isComposing?: boolean };
+                  if (k.key === 'Enter' && !k.shiftKey && !k.isComposing) {
+                    (e as unknown as { preventDefault: () => void }).preventDefault();
+                    send();
+                  }
+                }
+              : undefined
+          }
           className="min-w-0 flex-1 p-0 text-body text-foreground"
           textAlignVertical="top"
           style={[
-            { height, lineHeight: LINE, maxHeight: maxLines * LINE + PAD, fontFamily: web ? theme.fonts.web : theme.fonts.native?.medium, fontWeight: web || !theme.fonts.native ? fontWeightValue.medium : undefined } as TextStyle,
+            {
+              height,
+              lineHeight: LINE,
+              maxHeight: maxLines * LINE + PAD,
+              fontFamily: web ? theme.fonts.web : theme.fonts.native?.medium,
+              fontWeight: web || !theme.fonts.native ? fontWeightValue.medium : undefined,
+            } as TextStyle,
             web ? ({ outlineStyle: 'none', resize: 'none' } as unknown as TextStyle) : null,
             inputStyle,
           ]}
@@ -109,7 +175,9 @@ export const CommentBox = React.forwardRef<React.ComponentRef<typeof TextInput>,
           className={cn(web && can && 'cursor-pointer')}
           style={{ height: LINE, justifyContent: 'center' }}
         >
-          <Text variant="label" weight="bold" tone={can ? 'primary-text' : 'subtle'}>{sending ? 'Sending…' : 'Send'}</Text>
+          <Text variant="label" weight="bold" tone={can ? 'primary-text' : 'subtle'}>
+            {sending ? 'Sending…' : 'Send'}
+          </Text>
         </Pressable>
       </View>
     </View>

@@ -12,9 +12,20 @@ const meta: Meta<typeof Dialog> = {
   component: Dialog,
   parameters: {
     layout: 'fullscreen',
-    docs: { description: { component: 'Centered modal on top of React Native `Modal` (portalled on web, with the theme re-applied inside). Escape and backdrop close it; `actions` render as a right-aligned footer. `onSubmit` names the one main action: Enter presses it, never with `destructive`.' } },
+    docs: {
+      description: {
+        component:
+          'Centered modal on top of React Native `Modal` (portalled on web, with the theme re-applied inside). Escape and backdrop close it; `actions` render as a right-aligned footer. `onSubmit` names the one main action: Enter presses it, never with `destructive`.',
+      },
+    },
   },
-  decorators: [(Story) => <View style={{ minHeight: 560 }}><Story /></View>],
+  decorators: [
+    (Story) => (
+      <View style={{ minHeight: 560 }}>
+        <Story />
+      </View>
+    ),
+  ],
 };
 export default meta;
 type Story = StoryObj<typeof Dialog>;
@@ -25,14 +36,25 @@ export const JoinSpace: Story = {
     const [open, setOpen] = useState(true);
     return (
       <View className="p-6">
-        <Button variant="secondary" icon="arrow-down" label="Receive" onPress={() => setOpen(true)} className="self-start" />
+        <Button
+          variant="secondary"
+          icon="arrow-down"
+          label="Receive"
+          onPress={() => setOpen(true)}
+          className="self-start"
+        />
         <Dialog
           open={open}
           onClose={() => setOpen(false)}
           icon="arrow-down"
           title="Receive files"
           description="Paste the share link someone sent you. You'll see their files as soon as you're connected."
-          actions={<><Button label="Cancel" variant="ghost" onPress={() => setOpen(false)} /><Button label="Join space" variant="primary" icon="link" onPress={() => setOpen(false)} /></>}
+          actions={
+            <>
+              <Button label="Cancel" variant="ghost" onPress={() => setOpen(false)} />
+              <Button label="Join space" variant="primary" icon="link" onPress={() => setOpen(false)} />
+            </>
+          }
         >
           <TextField label="Share link" mono icon="link" placeholder="pearcore://…" autoFocus />
         </Dialog>
@@ -46,15 +68,28 @@ export const Confirm: Story = {
     const [open, setOpen] = useState(true);
     return (
       <View className="p-6">
-        <Button variant="danger" icon="stop-circle" label="Stop sharing" onPress={() => setOpen(true)} className="self-start" />
+        <Button
+          variant="danger"
+          icon="stop-circle"
+          label="Stop sharing"
+          onPress={() => setOpen(true)}
+          className="self-start"
+        />
         <Dialog
           open={open}
           onClose={() => setOpen(false)}
           title="Stop sharing photo_2.mp4?"
           width={380}
-          actions={<><Button label="Keep sharing" variant="ghost" onPress={() => setOpen(false)} /><Button label="Stop sharing" variant="danger" onPress={() => setOpen(false)} /></>}
+          actions={
+            <>
+              <Button label="Keep sharing" variant="ghost" onPress={() => setOpen(false)} />
+              <Button label="Stop sharing" variant="danger" onPress={() => setOpen(false)} />
+            </>
+          }
         >
-          <Text variant="body" tone="muted">Peers that haven't finished downloading will lose access. The file stays on your disk.</Text>
+          <Text variant="body" tone="muted">
+            Peers that haven't finished downloading will lose access. The file stays on your disk.
+          </Text>
         </Dialog>
       </View>
     );
@@ -68,10 +103,19 @@ export const EnterJoins: Story = {
     const [open, setOpen] = useState(true);
     const [link, setLink] = useState('');
     const [joined, setJoined] = useState(0);
-    const join = () => { setJoined((n) => n + 1); setOpen(false); };
+    const join = () => {
+      setJoined((n) => n + 1);
+      setOpen(false);
+    };
     return (
       <View className="p-6 gap-3">
-        <Button variant="secondary" icon="arrow-down" label="Receive" onPress={() => setOpen(true)} className="self-start" />
+        <Button
+          variant="secondary"
+          icon="arrow-down"
+          label="Receive"
+          onPress={() => setOpen(true)}
+          className="self-start"
+        />
         <Text variant="body" tone="muted">{`Joined ${joined} time${joined === 1 ? '' : 's'}`}</Text>
         <Dialog
           open={open}
@@ -81,9 +125,22 @@ export const EnterJoins: Story = {
           description="Paste the share link and press Enter."
           onSubmit={join}
           submitDisabled={!link.trim()}
-          actions={<><Button label="Cancel" variant="ghost" onPress={() => setOpen(false)} /><Button label="Join space" variant="primary" icon="link" disabled={!link.trim()} onPress={join} /></>}
+          actions={
+            <>
+              <Button label="Cancel" variant="ghost" onPress={() => setOpen(false)} />
+              <Button label="Join space" variant="primary" icon="link" disabled={!link.trim()} onPress={join} />
+            </>
+          }
         >
-          <TextField label="Share link" mono icon="link" placeholder="pearcore://…" value={link} onChangeText={setLink} autoFocus />
+          <TextField
+            label="Share link"
+            mono
+            icon="link"
+            placeholder="pearcore://…"
+            value={link}
+            onChangeText={setLink}
+            autoFocus
+          />
         </Dialog>
       </View>
     );
@@ -115,10 +172,19 @@ export const EnterNeverDeletes: Story = {
   render: () => {
     const [open, setOpen] = useState(true);
     const [deleted, setDeleted] = useState(0);
-    const remove = () => { setDeleted((n) => n + 1); setOpen(false); };
+    const remove = () => {
+      setDeleted((n) => n + 1);
+      setOpen(false);
+    };
     return (
       <View className="p-6 gap-3">
-        <Button variant="danger" icon="stop-circle" label="Delete post" onPress={() => setOpen(true)} className="self-start" />
+        <Button
+          variant="danger"
+          icon="stop-circle"
+          label="Delete post"
+          onPress={() => setOpen(true)}
+          className="self-start"
+        />
         <Text variant="body" tone="muted">{`Deleted ${deleted}`}</Text>
         <Dialog
           open={open}
@@ -127,9 +193,16 @@ export const EnterNeverDeletes: Story = {
           width={380}
           destructive
           onSubmit={remove}
-          actions={<><Button label="Cancel" variant="ghost" onPress={() => setOpen(false)} /><Button label="Delete post" variant="danger" onPress={remove} /></>}
+          actions={
+            <>
+              <Button label="Cancel" variant="ghost" onPress={() => setOpen(false)} />
+              <Button label="Delete post" variant="danger" onPress={remove} />
+            </>
+          }
         >
-          <Text variant="body" tone="muted">It leaves the Space for everyone.</Text>
+          <Text variant="body" tone="muted">
+            It leaves the Space for everyone.
+          </Text>
         </Dialog>
       </View>
     );
