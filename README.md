@@ -1,4 +1,3 @@
-
 <p align="center"><img src="stories/docs/assets/icon.png" alt="The Pearkit icon" width="96" /></p>
 
 <h1 align="center">pearkit</h1>
