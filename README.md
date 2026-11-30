@@ -1,6 +1,12 @@
-<p align="center"><img src="stories/docs/assets/icon.png" alt="The Pearkit icon" width="112" /></p>
+<p align="center"><img src="stories/docs/assets/icon.png" alt="The Pearkit icon" width="96" /></p>
 
 <h1 align="center">pearkit</h1>
+<p align="center">
+  <a href="https://github.com/peardrive/pearkit/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/peardrive/pearkit?style=flat-square&color=9ece6a"></a>
+  <a href="https://github.com/peardrive/pearkit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/peardrive/pearkit/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://peardrive.github.io/pearkit/main"><img alt="Documentation: peardrive.github.io/pearkit/main" src="https://img.shields.io/badge/docs-peardrive.github.io%2Fpearkit%2Fmain-7aa2f7?style=flat-square"></a>
+
+</p>
 
 <p align="center">
   <b>One themeable component library for React Native and Electron.</b><br/>
@@ -8,11 +14,11 @@
   The UI kit behind the PearDrive apps.
 </p>
 
-<br>
+<p align="center">
+  <img src="stories/docs/assets/readme-header.png" alt="pearkit components floating over each other: a Send button, a scrubber, a search field, a share row and a chip" />
+</p>
 
 pearkit is the shared interface layer for PearDrive. It gives an app one set of components that run natively on iOS and Android and render through `react-native-web` in Electron, so a screen does not have to be built twice. The components are styled with the same Tailwind classes everywhere, and a runtime theme decides what those classes actually look like.
-
-The result is a library that stays consistent without becoming rigid. An app can use the built-in Pear Dark or Pear Light theme, derive a custom theme from either one, or nest a different theme inside part of a screen. A component asks for a token by name rather than a fixed colour, which is what lets the same piece feel at home in more than one product.
 
 ## Quick start
 
@@ -43,6 +49,8 @@ npm run storybook
 Every component has a story with a playground and its real variants. The Foundations stories show the colour tokens, the type scale, the icon set and the themes side by side. The Layouts stories show the full PearDrop desktop window and the mobile screens, built only from library components, so a broken piece shows up in a real arrangement. A theme switcher in the toolbar rerenders any story in Pear Dark, Pear Light or a custom theme.
 
 The category overviews are worth reading before the individual stories. They explain what belongs in each part of the library and where the boundaries are, without repeating the component list that Storybook already provides.
+
+The same Storybook is published at [peardrive.github.io/pearkit/main](https://peardrive.github.io/pearkit/main), so you can browse it without cloning anything.
 
 ## Scripts
 
