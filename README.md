@@ -1,12 +1,12 @@
-<p align="center">
-  <a href="https://github.com/peardrive/pearkit/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/peardrive/pearkit?style=flat-square&color=9ece6a"></a>
-  <a href="https://github.com/peardrive/pearkit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/peardrive/pearkit/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="https://peardrive.github.io/pearkit/main"><img alt="Documentation" src="https://img.shields.io/badge/docs-storybook-7aa2f7?style=flat-square"></a>
-</p>
 
 <p align="center"><img src="stories/docs/assets/icon.png" alt="The Pearkit icon" width="96" /></p>
 
 <h1 align="center">pearkit</h1>
+<p align="center">
+  <a href="https://github.com/peardrive/pearkit/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/peardrive/pearkit?style=flat-square&color=9ece6a"></a>
+  <a href="https://github.com/peardrive/pearkit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/peardrive/pearkit/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://peardrive.github.io/pearkit/develop"><img alt="Documentation: peardrive.github.io/pearkit/develop" src="https://img.shields.io/badge/peardrive.github.io%2Fpearkit%2Fdevelop-7aa2f7?style=flat-square"></a>
+</p>
 
 <p align="center">
   <b>One themeable component library for React Native and Electron.</b><br/>
@@ -56,7 +56,7 @@ Every component has a story with a playground and its real variants. The Foundat
 
 The category overviews are worth reading before the individual stories. They explain what belongs in each part of the library and where the boundaries are, without repeating the component list that Storybook already provides.
 
-The same Storybook is published at [peardrive.github.io/pearkit/main](https://peardrive.github.io/pearkit/main), so you can browse it without cloning anything.
+The same Storybook is published at [peardrive.github.io/pearkit/develop](https://peardrive.github.io/pearkit/develop), so you can browse it without cloning anything.
 
 ## Scripts
 
