@@ -167,7 +167,7 @@ export function MessageRow({
           </Text>
         ) : (
           // The words as Markdown: bold, code, lists, a fenced block, links. A pending row is lighter as a whole.
-          <MarkdownText text={m.text} variant={compact ? 'body-sm' : 'body'} tone="foreground" selectable onLinkPress={onLinkPress} />
+          <MarkdownText text={m.text} variant={compact ? 'body-sm' : 'body'} tone="foreground" selectable onLinkPress={onLinkPress} onCopyCode={onCopy} />
         )}
       </Pressable>
       ) : null}

@@ -31,6 +31,22 @@ describe('blocks', () => {
     ]);
   });
 
+  // Guy, 2026-11-30 (debug note 13-50-18): copied code must be the exact code. A fence the reader missed became a
+  // paragraph, where * _ and \ are formatting, so the shown and copied command changed.
+  test('every fence form is code, and the code comes out character for character', () => {
+    const cmd = 'cd /Users/guy/Anjou/leaf-note && /opt/homebrew/bin/node ../_publishing/lessons/check.mjs leaf-note --platform ios';
+    expect(parseMarkdown('```\n' + cmd + '\n```')).toEqual([{ type: 'code', lang: undefined, text: cmd }]);
+    const tricky = 'rm -rf build/*_tmp && echo \\*done\\* `date` # **not bold**';
+    expect(parseMarkdown('```bash title="clean"\n' + tricky + '\n```')).toEqual([{ type: 'code', lang: 'bash', text: tricky }]);
+    expect(parseMarkdown('~~~sh\n' + tricky + '\n~~~')).toEqual([{ type: 'code', lang: 'sh', text: tricky }]);
+    // a longer fence holds a shorter one inside it, as Markdown about Markdown does
+    expect(parseMarkdown('````md\n```\ninner\n```\n````')).toEqual([{ type: 'code', lang: 'md', text: '```\ninner\n```' }]);
+  });
+
+  test('a fence indented under a list item loses that indent only', () => {
+    expect(parseMarkdown('   ```\n   a\n     b\n   ```')).toEqual([{ type: 'code', lang: undefined, text: 'a\n  b' }]);
+  });
+
   test('a fence without a language, and one never closed, still make a code block', () => {
     expect(parseMarkdown('```\nx\n```')).toEqual([{ type: 'code', lang: undefined, text: 'x' }]);
     expect(parseMarkdown('```\nx\ny')).toEqual([{ type: 'code', lang: undefined, text: 'x\ny' }]);

@@ -24,7 +24,15 @@ export type Block =
   | { type: 'quote'; children: Block[] }
   | { type: 'hr' };
 
-const FENCE = /^\s*```\s*([\w+-]*)\s*$/;
+// An opening fence: three or more backticks or tildes, then an optional info string (`bash`, `ts title="x"`, ...).
+// Anything not read as a fence falls into a paragraph, where `*`, `_` and `\\` are read as formatting, so a code block
+// missed here would show (and copy) changed code (Guy, 2026-11-30: "It should be the exact code every single time").
+const FENCE = /^(\s*)(`{3,}|~{3,})\s*([^`]*?)\s*$/;
+/** The line that closes a fence opened with `mark`: the same character, at least as many, nothing after. */
+const closes = (line: string, mark: string) => {
+  const m = /^\s*(`{3,}|~{3,})\s*$/.exec(line);
+  return !!m && m[1]![0] === mark[0] && m[1]!.length >= mark.length;
+};
 const HR = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
 const HEADING = /^\s*(#{1,6})\s+(.+?)\s*#*\s*$/;
 const BULLET = /^\s*[-*+]\s+(.*)$/;
@@ -50,10 +58,18 @@ export function parseMarkdown(text: string | null | undefined): Block[] {
     const fence = FENCE.exec(line);
     if (fence) {
       flush();
+      const indent = fence[1]!.length;
+      const mark = fence[2]!;
+      const lang = fence[3]!.split(/\s+/)[0] || undefined;
       const code: string[] = [];
       i++;
-      while (i < lines.length && !FENCE.test(lines[i]!)) code.push(lines[i++]!);
-      blocks.push({ type: 'code', lang: fence[1] || undefined, text: code.join('\n') });
+      while (i < lines.length && !closes(lines[i]!, mark)) {
+        // a fence indented under a list item: its lines lose that indent, and no more (CommonMark's rule)
+        const l = lines[i++]!;
+        const lead = /^ */.exec(l)![0].length;
+        code.push(l.slice(Math.min(indent, lead)));
+      }
+      blocks.push({ type: 'code', lang, text: code.join('\n') });
       continue;
     }
 

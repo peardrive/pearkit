@@ -1,6 +1,8 @@
-import React, { useMemo } from 'react';
-import { Linking, Platform, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Linking, Platform, Pressable, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { cn } from '../../utils/cn';
+import { copyToClipboard } from '../../utils/clipboard';
+import { Icon } from '../../icons/Icon';
 import type { ColorToken } from '../../theme/tokens';
 import { Text, type TextVariant } from '../Text/Text';
 import { parseMarkdown, type Block, type Inline } from './markdown';
@@ -19,6 +21,11 @@ export interface MarkdownTextProps {
   tone?: ColorToken;
   /** Let the words be selected. Default true. */
   selectable?: boolean;
+  /**
+   * Told after a code block was tapped and copied, with the code and whether it reached the clipboard (a toast, say).
+   * Tapping a code block always copies its exact text, the lines between the fences, never what the screen shows.
+   */
+  onCopyCode?: (code: string, ok: boolean) => void;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -35,7 +42,7 @@ const scale: Record<MarkdownVariant, { text: TextVariant; line: number; code: Te
  * code, lists, quotes, links and rules — what a chat message or an agent's answer needs. The reading rules live in
  * `markdown.ts` (`parseMarkdown`, `parseInline`, `plainText`).
  */
-export function MarkdownText({ text, variant = 'body', onLinkPress, tone = 'foreground', selectable = true, className, style }: MarkdownTextProps) {
+export function MarkdownText({ text, variant = 'body', onLinkPress, tone = 'foreground', selectable = true, onCopyCode, className, style }: MarkdownTextProps) {
   const blocks = useMemo(() => parseMarkdown(text), [text]);
   const s = scale[variant];
   const open = (href: string) => {
@@ -45,7 +52,7 @@ export function MarkdownText({ text, variant = 'body', onLinkPress, tone = 'fore
   return (
     <View className={cn('gap-2', className)} style={style}>
       {blocks.map((b, i) => (
-        <BlockView key={i} block={b} s={s} tone={tone} selectable={selectable} open={open} />
+        <BlockView key={i} block={b} s={s} tone={tone} selectable={selectable} open={open} onCopyCode={onCopyCode} />
       ))}
     </View>
   );
@@ -53,7 +60,7 @@ export function MarkdownText({ text, variant = 'body', onLinkPress, tone = 'fore
 
 type Scale = (typeof scale)[MarkdownVariant];
 
-function BlockView({ block: b, s, tone, selectable, open }: { block: Block; s: Scale; tone: ColorToken; selectable: boolean; open: (href: string) => void }) {
+function BlockView({ block: b, s, tone, selectable, open, onCopyCode }: { block: Block; s: Scale; tone: ColorToken; selectable: boolean; open: (href: string) => void; onCopyCode?: (code: string, ok: boolean) => void }) {
   switch (b.type) {
     case 'paragraph':
       return (
@@ -70,13 +77,7 @@ function BlockView({ block: b, s, tone, selectable, open }: { block: Block; s: S
       );
     }
     case 'code':
-      return (
-        <View className="rounded-md border border-overlay/[0.06] bg-inset px-3 py-2" accessibilityLabel={b.lang ? `${b.lang} code` : 'code'}>
-          <Text variant={s.code} weight="regular" tone={tone} selectable={selectable} style={{ fontFamily: MONO, lineHeight: s.codeLine } as TextStyle}>
-            {b.text}
-          </Text>
-        </View>
-      );
+      return <CodeBlock code={b.text} lang={b.lang} s={s} tone={tone} selectable={selectable} onCopy={onCopyCode} />;
     case 'list':
       return (
         <View className="gap-1" accessibilityRole="list">
@@ -96,13 +97,70 @@ function BlockView({ block: b, s, tone, selectable, open }: { block: Block; s: S
       return (
         <View className="gap-2 border-l-2 border-overlay/20 pl-3">
           {b.children.map((c, i) => (
-            <BlockView key={i} block={c} s={s} tone="muted" selectable={selectable} open={open} />
+            <BlockView key={i} block={c} s={s} tone="muted" selectable={selectable} open={open} onCopyCode={onCopyCode} />
           ))}
         </View>
       );
     case 'hr':
       return <View className="my-1 h-px bg-overlay/10" accessibilityRole="none" />;
   }
+}
+
+/** How long the copy mark stays after a touch, a hover ending, or a copy. */
+const SHOW_MS = 1800;
+
+/**
+ * A fenced code block (Guy, 2026-11-30: "simply clicking tapping on this block right here should copy it ... It should
+ * never ever copy anything other than the explicit full code"). Every line is shown, wrapped, never cut. A tap copies
+ * `code` exactly; the copy mark sits at its top right, shown for a moment whenever the block is touched or hovered
+ * (like the hidden arrows of a scrolling row), and turns into a tick once the code is on the clipboard.
+ */
+function CodeBlock({ code, lang, s, tone, selectable, onCopy }: { code: string; lang?: string; s: Scale; tone: ColorToken; selectable: boolean; onCopy?: (code: string, ok: boolean) => void }) {
+  const [shown, setShown] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const showFor = (ms: number) => {
+    setShown(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => { setShown(false); setCopied(false); }, ms);
+  };
+  const copy = async () => {
+    const ok = await copyToClipboard(code);
+    onCopy?.(code, ok);
+    setCopied(ok);
+    showFor(SHOW_MS);
+  };
+  const what = lang ? `${lang} code` : 'code';
+  return (
+    <Pressable
+      onPress={copy}
+      onPressIn={() => showFor(SHOW_MS)}
+      onHoverIn={() => { setShown(true); if (timer.current) clearTimeout(timer.current); }}
+      onHoverOut={() => showFor(600)}
+      // a finger that lands on the block to scroll still shows the mark, though the press is cancelled
+      {...({ onTouchStart: () => showFor(SHOW_MS) } as object)}
+      // On the web a "button" role draws a <button>, and the message around it is one already: a button inside a button
+      // is invalid HTML. The web keeps the label (and the tap); a phone's native view keeps the role.
+      accessibilityRole={Platform.OS === 'web' ? undefined : 'button'}
+      accessibilityLabel={`${what}. Tap to copy`}
+      accessibilityHint={copied ? 'Copied' : undefined}
+      className="relative rounded-md border border-overlay/[0.06] bg-inset py-2 pl-3 pr-9"
+    >
+      <Text variant={s.code} weight="regular" tone={tone} selectable={selectable} style={{ fontFamily: MONO, lineHeight: s.codeLine } as TextStyle}>
+        {code}
+      </Text>
+      <View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        className={cn('absolute right-1.5 top-1.5 rounded-sm bg-overlay/10 p-1', shown || copied ? 'opacity-100' : 'opacity-0')}
+        style={Platform.OS === 'web' ? ({ transition: 'opacity 150ms' } as ViewStyle) : undefined}
+      >
+        <Icon name={copied ? 'tick' : 'copy'} size={14} tone={copied ? 'primary-text' : 'muted'} />
+      </View>
+    </Pressable>
+  );
 }
 
 function Spans({ nodes, s, tone, open, bold, italic }: { nodes: Inline[]; s: Scale; tone: ColorToken; open: (href: string) => void; bold?: boolean; italic?: boolean }) {
