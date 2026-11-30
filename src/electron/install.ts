@@ -3,8 +3,11 @@
  * relaunch. Moved from PearDrive (electron/updater.js) so every Anjou desktop app swaps the same way.
  *
  * A process can't replace itself while it runs, so a small shell helper starts DETACHED, waits for this process to
- * exit, swaps the bundle (keeping the previous one beside it for one cycle, so a bad build is one `mv` from undone),
- * and opens the new one.
+ * exit, swaps the bundle (keeping the previous one for one cycle, so a bad build is one `mv` from undone), and opens
+ * the new one. On macOS the previous copy goes to ~/.anjou/updates/previous.noindex/, not beside the app: Spotlight
+ * lists every .app it finds, so an X.app.previous in /Applications showed up as a second X (and its four helper apps,
+ * without icons) in the Mac's app list. Spotlight skips a folder whose name ends in .noindex. A copy an older version
+ * of this helper left beside the app is put away by `stowPrevious()`, which an app calls once when it starts.
  *
  *   macOS   the zip is unpacked with ditto; the .app inside replaces the running bundle (/Applications/X.app, or
  *           wherever this copy runs from). Files the app wrote itself carry no quarantine mark, so Gatekeeper doesn't
@@ -20,7 +23,7 @@
  * Main process only (`pearkit/electron` is never part of a React Native or renderer bundle).
  */
 /// <reference types="node" />
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -42,6 +45,13 @@ export function installedAt(): string | null {
   return null;
 }
 
+/** Where the macOS swap keeps the copy it replaced: out of Spotlight's sight (.noindex). */
+export function previousCopy(dest: string, home: string = os.homedir()): string {
+  return path.join(home, '.anjou', 'updates', 'previous.noindex', path.basename(dest));
+}
+
+const LSREGISTER = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister';
+
 export interface SwapScriptOptions {
   platform?: string;
   pid?: number;
@@ -57,24 +67,29 @@ export interface SwapScriptOptions {
   identifier?: string;
   /** The command that opens the new copy (tests pass their own). */
   open?: string | null;
+  /** Where the replaced copy is kept (macOS); default `previousCopy(dest)`. */
+  keep?: string | null;
 }
 
 /** The helper, as text. Pure, so it can be tried against a throwaway bundle. */
-export function swapScript({ platform = proc().platform, pid = proc().pid, fresh, dest, work, sign = '-', identifier, open = null }: SwapScriptOptions): string | null {
+export function swapScript({ platform = proc().platform, pid = proc().pid, fresh, dest, work, sign = '-', identifier, open = null, keep = null }: SwapScriptOptions): string | null {
   const wait = `i=0; while kill -0 "$PID" 2>/dev/null && [ $i -lt 240 ]; do sleep 0.5; i=$((i+1)); done`;
   if (platform === 'darwin') {
     return `#!/bin/sh
-PID=${pid}; NEW=${sh(fresh)}; DEST=${sh(dest)}
+PID=${pid}; NEW=${sh(fresh)}; DEST=${sh(dest)}; PREV=${sh(keep || previousCopy(dest))}
+LSR=${LSREGISTER}
 ${wait}
-rm -rf "$DEST.previous"
-mv "$DEST" "$DEST.previous" || exit 1
+rm -rf "$DEST.previous" "$PREV"
+mkdir -p "$(dirname "$PREV")" || exit 1
+mv "$DEST" "$PREV" || exit 1
 if ditto "$NEW" "$DEST"; then
   xattr -dr com.apple.quarantine "$DEST" 2>/dev/null
   if codesign -dv "$DEST" 2>&1 | grep -q '^TeamIdentifier=[A-Z0-9]\\{10\\}$'; then :; else
     codesign --force --deep --sign ${sh(sign)}${identifier ? ` --identifier ${sh(identifier)}` : ''} "$DEST" 2>/dev/null
   fi
+  [ -x "$LSR" ] && "$LSR" -u "$PREV" >/dev/null 2>&1
 else
-  rm -rf "$DEST"; mv "$DEST.previous" "$DEST"
+  rm -rf "$DEST"; mv "$PREV" "$DEST"
 fi
 rm -rf ${sh(work)}
 ${open || 'open "$DEST"'}
@@ -131,4 +146,21 @@ export async function installUpdate({ file, version, identifier, signId }: Insta
   const child = spawn('/bin/sh', [helper], { detached: true, stdio: 'ignore', env: { ...p.env, PEARKIT_UPDATE_TO: String(version || '') } });
   child.unref();
   return { dest, helper };
+}
+
+/**
+ * Put away a copy an older helper left beside the app (`X.app.previous`), so the Mac's app list shows one X. An app
+ * calls this once when it starts; it does nothing when there is no such copy, off macOS, or from source. Resolves to
+ * where the copy went, or null. Never throws: a copy that can't be moved stays where it is.
+ */
+export function stowPrevious({ dest = installedAt(), keep = null }: { dest?: string | null; keep?: string | null } = {}): Promise<string | null> {
+  return new Promise((resolve) => {
+    const stray = dest ? `${dest}.previous` : null;
+    if (proc().platform !== 'darwin' || !dest || !stray || !fs.existsSync(stray)) return resolve(null);
+    const prev = keep || previousCopy(dest);
+    const script = `LSR=${LSREGISTER}; [ -x "$LSR" ] && "$LSR" -u ${sh(stray)} >/dev/null 2>&1
+rm -rf ${sh(prev)}; mkdir -p ${sh(path.dirname(prev))} && mv ${sh(stray)} ${sh(prev)} || exit 1
+[ -x "$LSR" ] && "$LSR" -u ${sh(prev)} >/dev/null 2>&1; exit 0`;
+    execFile('/bin/sh', ['-c', script], (err) => resolve(err ? null : prev));
+  });
 }
