@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="stories/docs/assets/readme-header.png" alt="pearkit components: the PearDrop desktop window, a file grid, a waveform and a comment thread" />
+  <img src="stories/docs/assets/readme-header.png" alt="pearkit components floating over each other: a Send button, a scrubber, a search field, a share row and a chip" />
 </p>
 
 pearkit is the shared interface layer for PearDrive. It gives an app one set of components that run natively on iOS and Android and render through `react-native-web` in Electron, so a screen does not have to be built twice. The components are styled with the same Tailwind classes everywhere, and a runtime theme decides what those classes actually look like.
