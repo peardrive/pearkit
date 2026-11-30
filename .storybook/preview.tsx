@@ -6,6 +6,7 @@ import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
 import '../global.css';
 import { ThemeProvider } from '@/theme';
+import { pearkitStorybookTheme } from './theme';
 import { storybookThemes } from './themes';
 
 /* Scroll bars inside a preview stay out of the way: a thin thumb, shown only while the pointer is over the thing that
@@ -96,25 +97,38 @@ const preview: Preview = {
     options: {
       storySort: {
         // The categories, in the order of AGENTS.md. A folder in src/components is a section here.
+        // Each category opens with its Overview page; the array after a name is that section's order.
         order: [
           'Introduction',
           'Docs',
           'Foundations',
+          ['Overview', '*'],
           'Buttons',
+          ['Overview', '*'],
           'Input',
+          ['Overview', '*'],
           'Feedback',
+          ['Overview', '*'],
           'People',
+          ['Overview', '*'],
           'Files',
+          ['Overview', '*'],
           'Media',
+          ['Overview', '*'],
           'Conversation',
+          ['Overview', '*'],
           'Frame',
+          ['Overview', '*'],
           'Tools',
+          ['Overview', '*'],
           'Layouts',
+          ['Overview', '*'],
           '*',
         ],
       },
     },
-    docs: { codePanel: true },
+    // Docs pages live in the preview iframe, so they need the same dark chrome as the manager.
+    docs: { codePanel: true, toc: true, theme: pearkitStorybookTheme },
   },
   decorators: [
     (Story, ctx) => (

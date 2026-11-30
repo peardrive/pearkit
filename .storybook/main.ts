@@ -43,12 +43,12 @@ const config: StorybookConfig = {
       files: '**/*.stories.@(ts|tsx)',
     })),
     '../stories/**/*.mdx',
-    // Whole screens and the internal README story keep explicit `Layouts/…` and `Internal/…` titles.
+    // Whole screens keep explicit `Layouts/…` titles.
     '../stories/**/*.stories.@(ts|tsx)',
   ],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   framework: '@storybook/react-vite',
-  staticDirs: [{ from: '../docs/assets', to: '/assets' }],
+  staticDirs: [{ from: '../stories/docs/assets', to: '/assets' }],
   async viteFinal(config) {
     // Drop Storybook's own React plugin; pearkit() adds one compiled against NativeWind.
     const own = (config.plugins ?? [])

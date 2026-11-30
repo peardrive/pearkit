@@ -65,5 +65,5 @@ body:
         - label: Built from React Native primitives only, styled with token classes
         - label: Exposes `className` and `style` on the root
         - label: Story with a `Playground` and real variants
-        - label: Exported from `src/components/index.ts` and listed in `docs/components.md`
+        - label: Exported from `src/components/index.ts` and added to `scripts/public-names.txt`
         - label: Changeset added (`npx changeset`)

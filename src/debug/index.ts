@@ -14,7 +14,7 @@
  *
  * The app gives: a save function, a place for the button, and stable names for the things a person can
  * click. The module gives: the recorder, the trace, every click/scroll/key written down (web), and the
- * button. Format of a saved note and the reader's side: docs/debug-notes.md.
+ * button. Format of a saved note and the reader's side: stories/docs/debug-notes.md.
  */
 import { installCapture, type CaptureOptions, type DescribeFn, type RegionFn } from './capture';
 import { canRecordAudio, createUnavailableRecorder, createWebRecorder } from './recorder';

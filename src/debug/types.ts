@@ -5,7 +5,7 @@
  * while it ran, each stamped with its time into the recording. The app stores
  * three files per note (`note.<audio>`, `trace.jsonl`, `note.json`) and shares
  * them however it shares things (a pearcore space, a room); a helper on another
- * machine then works through the note step by step. See docs/debug-notes.md.
+ * machine then works through the note step by step. See stories/docs/debug-notes.md.
  */
 
 /** What kind of thing a step records. Apps may add their own kinds. */
