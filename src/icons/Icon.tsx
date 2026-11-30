@@ -1,8 +1,8 @@
 import React from 'react';
 import Svg, { Path } from 'react-native-svg';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { useTheme } from '../theme/ThemeProvider';
-import type { ColorToken } from '../theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import type { ColorToken } from '@/theme/tokens';
 import { iconRegistry, type IconName } from './registry';
 
 export interface IconProps {
@@ -25,7 +25,16 @@ export interface IconProps {
  * Renders a glyph from the pearkit icon set with `react-native-svg`
  * (works on iOS, Android, web and Electron).
  */
-export function Icon({ name, size = 16, tone = 'icon', color, strokeWidth, className, style, accessibilityLabel }: IconProps) {
+export function Icon({
+  name,
+  size = 16,
+  tone = 'icon',
+  color,
+  strokeWidth,
+  className,
+  style,
+  accessibilityLabel,
+}: IconProps) {
   const theme = useTheme();
   const def = iconRegistry[name];
   if (!def) {
@@ -46,8 +55,13 @@ export function Icon({ name, size = 16, tone = 'icon', color, strokeWidth, class
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
         {def.paths.map((p, i) => {
           const sp = p as {
-            d: string; stroke?: boolean; fill?: boolean; strokeWidth?: number;
-            strokeLinecap?: 'round' | 'butt' | 'square'; strokeLinejoin?: 'round' | 'miter' | 'bevel'; strokeMiterlimit?: number;
+            d: string;
+            stroke?: boolean;
+            fill?: boolean;
+            strokeWidth?: number;
+            strokeLinecap?: 'round' | 'butt' | 'square';
+            strokeLinejoin?: 'round' | 'miter' | 'bevel';
+            strokeMiterlimit?: number;
           };
           return (
             <Path

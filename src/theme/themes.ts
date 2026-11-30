@@ -53,6 +53,9 @@ export const darkTheme: Theme = {
 
     'qr-background': '#ffffff',
     'qr-foreground': '#0b0b0c',
+
+    playhead: '#ffd60a',
+    rec: '#ff453a',
   },
 };
 
@@ -99,6 +102,9 @@ export const lightTheme: Theme = {
 
     'qr-background': '#ffffff',
     'qr-foreground': '#0b0b0c',
+
+    playhead: '#d9a400',
+    rec: '#e0352b',
   },
 };
 

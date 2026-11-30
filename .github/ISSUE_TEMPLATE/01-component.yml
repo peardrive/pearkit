@@ -1,7 +1,7 @@
 name: New component
 description: Propose a new component (primitive, chrome or pattern) for pearkit.
-title: "[Component] "
-labels: ["type: component", "status: triage"]
+title: '[Component] '
+labels: ['type: component', 'status: triage']
 body:
   - type: markdown
     attributes:
@@ -65,5 +65,5 @@ body:
         - label: Built from React Native primitives only, styled with token classes
         - label: Exposes `className` and `style` on the root
         - label: Story with a `Playground` and real variants
-        - label: Exported from `src/components/index.ts` and listed in `docs/components.md`
+        - label: Exported from `src/components/index.ts` and added to `scripts/public-names.txt`
         - label: Changeset added (`npx changeset`)

@@ -18,5 +18,5 @@ Closes #
 - [ ] Branch is named `<type>/<issue>-<short-name>` and targets **develop**
 - [ ] Changeset added (`npx changeset`) — or label `no-changeset` for repo-only changes (CI, tooling)
 - [ ] Stories added/updated; `npm run typecheck` and `npm run build-storybook` pass
-- [ ] Docs updated (`docs/components.md`, guides) if the public API changed
+- [ ] Docs updated (`stories/docs/` guides) if the public API changed
 - [ ] Breaking changes called out in the changeset with a migration note

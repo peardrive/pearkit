@@ -34,7 +34,11 @@ export function createTheme(base: Theme = darkTheme, overrides: ThemeOverrides =
 /** `#a6ce39` → `"166 206 57"` (the channel format the Tailwind preset expects). */
 export function hexToChannels(hex: string): string {
   let h = hex.trim().replace('#', '');
-  if (h.length === 3 || h.length === 4) h = h.split('').map((c) => c + c).join('');
+  if (h.length === 3 || h.length === 4)
+    h = h
+      .split('')
+      .map((c) => c + c)
+      .join('');
   const n = parseInt(h.slice(0, 6), 16);
   if (Number.isNaN(n)) {
     throw new Error(`[pearkit] Theme colours must be hex strings, received "${hex}"`);

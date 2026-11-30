@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# pearkit
+
+**One set of React components for React Native and Electron.** pearkit is styled with Tailwind through NativeWind and themed at runtime. It is the UI layer of the PearDrive apps, and the components here were broken down from the PearDrop desktop design.
+
+## How it is built
+
+Every component is made from React Native primitives: `View`, `Text`, `Pressable`, `TextInput` and `react-native-svg`. On iOS and Android those render as native views. In Electron they render to the DOM through `react-native-web`. There is no second implementation hiding behind the scenes.
+
+Styling goes through `className`. The same Tailwind classes compile to CSS on the web and to native styles on a phone, which is why a component can look and behave the same in both places. Every component accepts `className` and `style` on its root, and your classes win because the result is merged with `tailwind-merge`.
+
+The theme is the third layer. `ThemeProvider` turns a theme object into CSS variables, and the Tailwind preset maps colour classes to those variables. A class such as `bg-primary` follows the active theme, including opacity modifiers, so switching themes does not require a rebuild. Themes can be changed, nested or derived while the app is running.
+
+## What is in the documentation
+
+The sidebar is organised the same way as the library. Foundations covers the colours, type, icons and themes. The component categories cover the pieces you build a screen with: buttons, inputs, feedback, files, media, conversation and the frame of the window. The Tools and Layouts sections show complete features and whole screens assembled from those pieces.
+
+Each category opens with an overview. The overview explains what belongs in the category and how to think about the boundary; it does not repeat the list of components, because the stories in the same section already do that. If you want to see a piece in action, open its story. If you want to understand why it exists, read the overview.
+
+The **Theme** switcher in the toolbar rerenders a story in Pear Dark, Pear Light or a custom theme. The docs pages themselves stay in the dark documentation theme, but the stories inside them follow the switcher.
+
+## Starting a new app
+
+The official setup lives in two boilerplates, one for each platform. They are the recommended starting point after installing pearkit, and they already contain the wiring that the platform guides describe.
+
+- [Electron app boilerplate](https://github.com/peardrive/electron-app-boilerplate)
+- [React Native app boilerplate](https://github.com/peardrive/react-native-app-boilerplate)
+
+If the app already exists, the getting started guide walks through the same setup by hand.
+
+## Next
+
+- [Getting started](?path=/docs/docs-getting-started--docs)
+- [Theming](?path=/docs/docs-theming--docs)
+- [Electron](?path=/docs/docs-electron--docs) · [React Native](?path=/docs/docs-react-native--docs)
+- [Contributing](?path=/docs/docs-contributing--docs) · [Releasing](?path=/docs/docs-releasing--docs)

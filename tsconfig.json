@@ -3,6 +3,12 @@
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "paths": {
+      // `@/…` is `src/…`, with one exception: the dev-only Storybook material at the repo root.
+      // TypeScript picks the longest matching prefix, so this entry must stay first.
+      "@/stories/*": ["./stories/*"],
+      "@/*": ["./src/*"]
+    },
     "jsx": "react-jsx",
     "jsxImportSource": "nativewind",
     "strict": true,
@@ -13,5 +19,5 @@
     "lib": ["ESNext", "DOM"],
     "types": []
   },
-  "include": ["src", ".storybook", "nativewind-env.d.ts"]
+  "include": ["src", "stories", ".storybook", "nativewind-env.d.ts"]
 }
