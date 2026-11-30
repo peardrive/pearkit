@@ -27,19 +27,17 @@ Folder names are camelCase and, where a single word will do, one word. Ask one q
 
 > **What is the person making when they reach for this?**
 
-| Category         | What goes there                                 | Examples                                                                                                |
-| ---------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| **Foundations**  | The look everything shares                      | Colors, Typography, Icons, Theming, Gradient                                                            |
-| **Buttons**      | Things you press                                | Button, IconButton, Chip, Kbd, Switch                                                                   |
-| **Input**        | Things you type or drop into                    | TextField, SearchField, LinkField                                                                       |
-| **Feedback**     | Things that tell you something                  | Status, CountBadge, ProgressBar, Tooltip, Dialog, EmptyState, DangerZone                                |
-| **People**       | Who someone is                                  | Avatar, PeerChip                                                                                        |
-| **Files**        | Showing, listing and sending files              | Thumbnail, MediaTile, FileViews, Masonry, FileHeader, ShareRow, ShareLinkCard, TransferCard, QRCode     |
-| **Media**        | Playing and editing audio and video             | Transport, Scrubber, Waveform, Filmstrip, TrimStrip, MediaPlayer                                        |
-| **Conversation** | Chat, comments and reactions                    | SocialBar, CommentBox, CommentThread                                                                    |
-| **Frame**        | The window and how you move around it           | AppWindow & Pane, Sidebar, Toolbar, PaneHeader, FolderTabs, WindowControls, ResizeHandle, Card, Divider |
-| **Tools**        | Ready-made features every app carries           | DebugNotesButton, UpdateNotice, NetworkStatusCard                                                       |
-| **Layouts**      | Whole screens, built only from the pieces above | PearDrop Desktop, PearDrop Mobile                                                                       |
+- **Foundations** — the look everything shares: colour, type, icons and themes.
+- **Buttons** — things you press.
+- **Input** — things you type or drop into.
+- **Feedback** — things that tell you something.
+- **People** — who someone is.
+- **Files** — showing, listing and sending files.
+- **Media** — playing and editing audio and video.
+- **Conversation** — chat, comments and reactions.
+- **Frame** — the window and how you move around it.
+- **Tools** — ready-made features every app carries.
+- **Layouts** — whole screens, built only from the pieces above.
 
 How to choose:
 
@@ -50,7 +48,7 @@ How to choose:
 - **A whole screen is a Layout.** A podcast player screen (artwork, player, controls, settings) is a Layout made
   from Media pieces. If a Layout needs markup of its own, a piece is missing: add the piece.
 - **Nothing fits?** Pick the closest and say so in the pull request. A new category is added only when three or
-  more pieces share a job no category covers; add it to the table above, add its folder and `titlePrefix` to
+  more pieces share a job no category covers; add it to the list above, add its folder and `titlePrefix` to
   `COMPONENT_CATEGORIES` in `.storybook/main.ts`, and add it to the sidebar order in `.storybook/preview.tsx`, in
   the same pull request.
 - **Moving a piece to another category is free.** Move the folder. Its Storybook section follows, and no import
@@ -85,4 +83,4 @@ Apps break when a name changes, never when a piece moves. So:
 5. Pull request into `develop`, titled `type(Name): subject` with a lowercase subject, for example
    `feat(Scrubber): add chapter marks`.
 
-The longer guide to the code itself is `docs/contributing.md`.
+The longer guide to the code itself is `CONTRIBUTING.md`.

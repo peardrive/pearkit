@@ -17,4 +17,4 @@ Pick the bump and write one or two sentences for the changelog, written for the 
 For breaking changes, include a short migration note in the changeset.
 
 The files here are consumed by `npm run release:prepare`, which bumps `package.json` and writes them into `CHANGELOG.md`.
-See [docs/releasing.md](../docs/releasing.md).
+See [stories/docs/releasing.md](../stories/docs/releasing.md).

@@ -2,33 +2,21 @@
 
 One player for video, sound and pictures, the same on iPhone, Android and the web.
 
-See it: `npm run storybook`, then **Components → MediaPlayer**. Use the mouse as a finger.
+See it in Storybook: `npm run storybook`, then open the Media category. Use the mouse as if it were a finger.
 
 ## What it does
 
-- Play and pause, 15 seconds back and forward, a bar to drag.
-- An options box that drops down from its button (top right), one line per setting:
-  **Speed** (minus, value, plus), **Loop** (switch), **Orientation** (auto, upright, sideways),
-  **Audio track** (the sound track playing, and a list of the others), **Captions** (language and a
-  switch). Sound shows Speed and Loop; a picture has no options.
-- Swipe **up** to put the player away. Swipe **left or right** to move to the next or previous file.
-- A file that cannot be shown says "Cannot display this file." (one message for every kind of file) and offers the share button; it never leaves a blank screen.
+The player plays and pauses, moves fifteen seconds back and forward, and has a bar you can drag. An options box drops down from the button in the top right, with one line per setting: speed, loop, orientation, audio track and captions. Sound shows speed and loop; a picture has no options.
+
+A swipe up puts the player away. A swipe left or right moves to the next or previous file. A file that cannot be shown says “Cannot display this file.” and offers the share button rather than leaving a blank screen.
 
 ## How it is put together
 
-| File               | What it is                                                                                                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `playerLogic.ts`   | Every rule, as plain functions with no screen: what a button does, how far a swipe must go, how a caption track is named, how big the menu is. Tested in `playerLogic.test.ts`. |
-| `MediaPlayer.tsx`  | The player: draws the controls and turns touches into calls on the rules.                                                                                                       |
-| `PlayerMenu.tsx`   | The options box.                                                                                                                                                                |
-| `PlayerIcon.tsx`   | The player's own filled icons (shapes from Phosphor Icons, MIT, plus four drawn for it).                                                                                        |
-| `web/WebMedia.tsx` | The engine for a browser (`<video>`, `<audio>`), used by Storybook and desktop apps.                                                                                            |
+The rules live in `playerLogic.ts` as plain functions with no screen attached: what a button does, how far a swipe must go, how a caption track is named, how big the menu is. Those rules are tested in `playerLogic.test.ts`.
 
-The player does not play anything itself. The app gives it an **engine**: eight small calls
-(`play`, `pause`, `seekTo`, `setRate`, `setLoop`, `read`, `captions`, `chooseCaption`), and two
-optional ones (`audioTracks`, `chooseAudioTrack`), onto
-whatever plays files there, such as expo-video on a phone or a `<video>` element in a browser. That is
-what lets one player run everywhere, and what lets the rules be tested without a device.
+`MediaPlayer.tsx` draws the controls and turns touches into calls on those rules. `PlayerMenu.tsx` draws the options box. `PlayerIcon.tsx` holds the player's own filled icons, with shapes from Phosphor Icons and a few drawn for the player. `web/WebMedia.tsx` is the engine for a browser, using a `<video>` or `<audio>` element, and is what Storybook and the desktop apps use.
+
+The player does not play anything itself. The app gives it an engine: eight small calls for `play`, `pause`, `seekTo`, `setRate`, `setLoop`, `read`, `captions` and `chooseCaption`, plus two optional ones for `audioTracks` and `chooseAudioTrack`. The engine is whatever plays files in that environment, such as expo-video on a phone or a `<video>` element in a browser. That is what lets one player run everywhere, and it is also what lets the rules be tested without a device.
 
 ```tsx
 const { engine, attach } = useWebMedia();
@@ -48,48 +36,32 @@ const { engine, attach } = useWebMedia();
 </MediaPlayer>;
 ```
 
-Three things stay with the app, because only the app can do them:
-
-1. **Turning the screen.** The window that holds the player has to allow it. Use
-   `screenRotationFor` and `windowOrientationsFor` from the rules to decide.
-2. **Remembering Loop and Orientation.** The player reports changes; the app saves them.
-3. **The list of files.** Give `onNext` / `onPrevious` only when there is a file that way, and
-   answer by showing a new player (a new `key`) with `enterFrom` set to the side it arrives from.
+Three things stay with the app because only the app can do them. Turning the screen is one: the window that holds the player has to allow it, and `screenRotationFor` and `windowOrientationsFor` help decide. Remembering loop and orientation is another: the player reports changes, and the app saves them. The list of files is the third: give `onNext` and `onPrevious` only when there is a file in that direction, and answer by showing a new player with a new `key` and `enterFrom` set to the side it arrives from.
 
 ## One exception to the library's rules
 
-Everything else in Pearkit is styled with class names (NativeWind). This folder uses plain
-React Native styles and imports only `react`, `react-native` and `react-native-svg`. That is on
-purpose: an app can take a copy of this folder without setting up NativeWind first.
+Everything else in pearkit is styled with class names through NativeWind. This folder uses plain React Native styles and imports only `react`, `react-native` and `react-native-svg`. That is on purpose: an app can take a copy of the folder without setting up NativeWind first.
 
 ## Using it in an app today
 
-Until Pearkit is published as a package, an app keeps a copy made by a script, never by hand
-(PearDrop mobile: `npm run pearkit:sync`, and `npm run pearkit:check` to prove the copy is
-untouched and current). Change the player here, look at it in Storybook, then sync the apps.
+Until pearkit is published as a package, an app keeps a copy made by a script rather than by hand. PearDrop mobile uses `npm run pearkit:sync`, and `npm run pearkit:check` proves that the copy is untouched and current. Change the player here, look at it in Storybook, then sync the apps.
 
 ## Not yet proven
 
-- Android on a real device (it compiles; nobody has held it).
-- Tablets.
+Android on a real device is unproven: it compiles, but nobody has held it. Tablets are also untested.
 
 ## Audio tracks
 
-A film may carry several sound tracks: another language, a commentary, a second mix. An engine that
-can list them adds two calls, and the menu then has an **Audio track** line. An engine without them
-is unchanged: no line, nothing to update.
+A film may carry several sound tracks: another language, a commentary or a second mix. An engine that can list them adds two calls, and the menu then has an audio-track line. An engine without them is unchanged: there is no line and nothing to update.
 
 ```ts
 audioTracks: () => ({ tracks: player.availableAudioTracks ?? [], current: player.audioTrack ?? null }),
 chooseAudioTrack: (index) => { player.audioTrack = player.availableAudioTracks[index] ?? null; },
 ```
 
-(That is expo-video on a phone.) Each track is `{ id?, language?, label? }`. The line is dimmed when
-the file has only one track.
+That is expo-video on a phone. Each track is `{ id?, language?, label? }`, and the line is dimmed when the file has only one track.
 
-In a browser the engine from `useWebMedia()` has the two calls when the browser lists sound tracks
-(`webListsAudioTracks()`): Safari does; Chrome and Electron only with the feature switched on. In
-an Electron app, on the window that shows the player:
+In a browser, the engine from `useWebMedia()` has the two calls when the browser lists sound tracks through `webListsAudioTracks()`. Safari does; Chrome and Electron only with the feature switched on. In an Electron app, enable it on the window that shows the player:
 
 ```ts
 new BrowserWindow({ webPreferences: { enableBlinkFeatures: 'AudioVideoTracks' } });
