@@ -6,8 +6,10 @@
  * exit, swaps the bundle (keeping the previous one for one cycle, so a bad build is one `mv` from undone), and opens
  * the new one. On macOS the previous copy goes to ~/.anjou/updates/previous.noindex/, not beside the app: Spotlight
  * lists every .app it finds, so an X.app.previous in /Applications showed up as a second X (and its four helper apps,
- * without icons) in the Mac's app list. Spotlight skips a folder whose name ends in .noindex. A copy an older version
- * of this helper left beside the app is put away by `stowPrevious()`, which an app calls once when it starts.
+ * without icons) in the Mac's app list. Spotlight skips a folder whose name ends in .noindex. The kept copy is dated
+ * the moment it was put away (touch), so "remove it after three days" counts from the update, not from its build. A
+ * copy an older version of this helper left beside the app is put away by `stowPrevious()`, which an app calls once
+ * when it starts.
  *
  *   macOS   the zip is unpacked with ditto; the .app inside replaces the running bundle (/Applications/X.app, or
  *           wherever this copy runs from). Files the app wrote itself carry no quarantine mark, so Gatekeeper doesn't
@@ -82,6 +84,7 @@ ${wait}
 rm -rf "$DEST.previous" "$PREV"
 mkdir -p "$(dirname "$PREV")" || exit 1
 mv "$DEST" "$PREV" || exit 1
+touch "$PREV"
 if ditto "$NEW" "$DEST"; then
   xattr -dr com.apple.quarantine "$DEST" 2>/dev/null
   if codesign -dv "$DEST" 2>&1 | grep -q '^TeamIdentifier=[A-Z0-9]\\{10\\}$'; then :; else
@@ -160,6 +163,7 @@ export function stowPrevious({ dest = installedAt(), keep = null }: { dest?: str
     const prev = keep || previousCopy(dest);
     const script = `LSR=${LSREGISTER}; [ -x "$LSR" ] && "$LSR" -u ${sh(stray)} >/dev/null 2>&1
 rm -rf ${sh(prev)}; mkdir -p ${sh(path.dirname(prev))} && mv ${sh(stray)} ${sh(prev)} || exit 1
+touch ${sh(prev)}
 [ -x "$LSR" ] && "$LSR" -u ${sh(prev)} >/dev/null 2>&1; exit 0`;
     execFile('/bin/sh', ['-c', script], (err) => resolve(err ? null : prev));
   });
