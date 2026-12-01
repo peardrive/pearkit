@@ -92,7 +92,7 @@ One in/out, one playhead, one waveform, one filmstrip — for every media app, o
 | `Dock`, `DockButton` | The floating dock at the bottom: one wide glass pill (blurred on the web) with the places of the app, the chosen one embossed and its icon in the primary, badges, `inset` for the safe area. |
 | `OrgTabs` | The organizations as round avatar tabs with names under, "All" first (`ALL_ORGS`), a + last (`onAdd`), the chosen one ringed; scrolls sideways and snaps; `sm · md`. |
 | `GlassBar`, `GlassBarButton` | A floating translucent bar over content at the `top` or `bottom` (blurred on the web, a tint on a phone), `inset` for the safe area; glass-circle buttons with a label under, `active`, `badge`. |
-| `FolderTabs`, `FolderTabPage` | Tabs that open into their page: the open tab lit, the page edge running on from it across the top and fading down the sides; tabs scroll when they outgrow the row; `trailing` slot. `FolderTabPage` is the framed page on its own. |
+| `FolderTabs`, `FolderTabPage` | Tabs that open into their page: the open tab lit, the page edge running on from it across the top and fading down the sides; tabs scroll when they outgrow the row; `leading` and `trailing` slots, `iconOnly`. The top edge is drawn by the row, so the gap in it is the open tab itself (nothing measured); the row has no side padding, inset `leading` and `trailing`. `FolderTabPage` is the framed page on its own. |
 
 ## PearDrop patterns
 
