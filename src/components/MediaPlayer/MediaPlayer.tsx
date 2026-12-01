@@ -74,8 +74,8 @@ export type MediaPlayerProps = {
   settings: PlayerSettings;
   onSettingsChange: (change: Partial<PlayerSettings>) => void;
   onClose: () => void;
-  /** The button beside the options: hand the file to another app. */
-  onShare: () => void;
+  /** The button beside the options: hand the file to another app. Left out, there is no such button. */
+  onShare?: () => void;
   /** Give these when there is a file that way. `playing` says whether this one was playing. */
   onNext?: (state: { playing: boolean }) => void;
   onPrevious?: (state: { playing: boolean }) => void;
@@ -480,10 +480,12 @@ export function MediaPlayer({
         {failedVideo && (
           <View style={[styles.centre, styles.passTouches]}>
             <Text style={styles.failText}>{failedText}</Text>
-            <Pressable style={styles.pillBtn} onPress={onShare} accessibilityRole="button" accessibilityLabel={shareLabel}>
-              <PlayerIcon name="share" size={16} />
-              <Text style={styles.pillBtnText}>{shareLabel}</Text>
-            </Pressable>
+            {onShare ? (
+              <Pressable style={styles.pillBtn} onPress={onShare} accessibilityRole="button" accessibilityLabel={shareLabel}>
+                <PlayerIcon name="share" size={16} />
+                <Text style={styles.pillBtnText}>{shareLabel}</Text>
+              </Pressable>
+            ) : null}
           </View>
         )}
 
@@ -505,15 +507,17 @@ export function MediaPlayer({
             <Text style={styles.topTitle} numberOfLines={1}>
               {kind === 'audio' ? '' : title}
             </Text>
-            <Pressable
-              style={styles.topBtn}
-              onPress={onShare}
-              accessibilityRole="button"
-              accessibilityLabel={shareLabel}
-              hitSlop={8}
-            >
-              <PlayerIcon name="share" size={23} />
-            </Pressable>
+            {onShare ? (
+              <Pressable
+                style={styles.topBtn}
+                onPress={onShare}
+                accessibilityRole="button"
+                accessibilityLabel={shareLabel}
+                hitSlop={8}
+              >
+                <PlayerIcon name="share" size={23} />
+              </Pressable>
+            ) : null}
             {lines.length > 0 && !failedVideo && (
               <Pressable
                 style={[styles.topBtn, menuOpen && styles.topBtnOn]}

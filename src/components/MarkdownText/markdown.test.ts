@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { parseInline, parseMarkdown, plainText } from './markdown';
+import { joinLines, parseInline, parseMarkdown, plainText } from './markdown';
 
 describe('blocks', () => {
   test('a paragraph; a blank line starts another; one line break inside is kept', () => {
@@ -173,4 +173,26 @@ test('takes a missing text as empty (a message with only an attachment)', () => 
   expect(parseMarkdown(undefined)).toEqual([]);
   expect(parseMarkdown(null)).toEqual([]);
   expect(plainText(undefined)).toBe('');
+});
+
+describe('soft line ends (a document wrapped at a column)', () => {
+  const doc = 'Every app keeps what it shares in one space. The files in it reach\nevery device that joined.\n\n- one\n  goes on\n- two\n\n> A quote,\n> over two lines.';
+  test('a message keeps its line ends: that is the default', () => {
+    expect(parseMarkdown('first\nsecond')).toEqual([{ type: 'paragraph', children: [{ type: 'text', text: 'first\nsecond' }] }]);
+    expect(joinLines(['a', 'b'])).toBe('a\nb');
+  });
+  test('asked for, a line end inside a paragraph, a list item or a quote reads as a space', () => {
+    const blocks = parseMarkdown(doc, { softBreaks: true });
+    expect(blocks[0]).toEqual({ type: 'paragraph', children: [{ type: 'text', text: 'Every app keeps what it shares in one space. The files in it reach every device that joined.' }] });
+    expect(blocks[1]).toMatchObject({ type: 'list', items: [[{ type: 'text', text: 'one goes on' }], [{ type: 'text', text: 'two' }]] });
+    expect(blocks[2]).toEqual({ type: 'quote', children: [{ type: 'paragraph', children: [{ type: 'text', text: 'A quote, over two lines.' }] }] });
+  });
+  test('two spaces or a backslash at the end of a line still break it', () => {
+    expect(joinLines(['12 Rue Haute  ', 'Angers\\', 'France'], true)).toBe('12 Rue Haute\nAngers\nFrance');
+    // the last line's ending is no break: there is nothing after it
+    expect(joinLines(['one', 'two  '], true)).toBe('one two');
+  });
+  test('code between fences is never run together', () => {
+    expect(parseMarkdown('```\na\nb\n```', { softBreaks: true })).toEqual([{ type: 'code', lang: undefined, text: 'a\nb' }]);
+  });
 });

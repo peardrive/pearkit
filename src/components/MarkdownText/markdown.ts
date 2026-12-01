@@ -41,14 +41,38 @@ const QUOTE = /^\s*>\s?(.*)$/;
 const LINK = /^\[([^\]]*)\]\(([^)\s]+)\)/;
 const PUNCT = /[\\`*_{}[\]()#+\-.!>~|]/;
 
+export interface ParseMarkdownOptions {
+  /**
+   * Read a line end inside a paragraph, a list item or a quote as a space, the way a Markdown document is written
+   * (wrapped at a column); two spaces or a backslash at the end of a line still break it. Off by default: in a
+   * message, a line end is a line end.
+   */
+  softBreaks?: boolean;
+}
+
+const HARD_BREAK = /(?: {2,}|\\)$/;
+
+/** Lines of one paragraph as one text: kept apart as written, or run together when the line ends are soft. */
+export function joinLines(lines: string[], soft = false): string {
+  if (!soft) return lines.join('\n');
+  let out = '';
+  lines.forEach((raw, i) => {
+    const last = i === lines.length - 1;
+    const hard = !last && HARD_BREAK.test(raw);
+    out += (hard ? raw.replace(HARD_BREAK, '') : raw).trim() + (last ? '' : hard ? '\n' : ' ');
+  });
+  return out;
+}
+
 /** The blocks of a Markdown text, in order. */
-export function parseMarkdown(text: string | null | undefined): Block[] {
+export function parseMarkdown(text: string | null | undefined, options: ParseMarkdownOptions = {}): Block[] {
   text = text ?? '' // a message with only an attachment has no text
+  const soft = !!options.softBreaks;
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   const blocks: Block[] = [];
   let para: string[] = [];
   const flush = () => {
-    if (para.length) blocks.push({ type: 'paragraph', children: parseInline(para.join('\n')) });
+    if (para.length) blocks.push({ type: 'paragraph', children: parseInline(joinLines(para, soft)) });
     para = [];
   };
 
@@ -96,7 +120,7 @@ export function parseMarkdown(text: string | null | undefined): Block[] {
       flush();
       const inner = [quote[1]!];
       while (i + 1 < lines.length && QUOTE.test(lines[i + 1]!)) inner.push(QUOTE.exec(lines[++i]!)![1]!);
-      blocks.push({ type: 'quote', children: parseMarkdown(inner.join('\n')) });
+      blocks.push({ type: 'quote', children: parseMarkdown(inner.join('\n'), options) });
       continue;
     }
 
@@ -105,22 +129,22 @@ export function parseMarkdown(text: string | null | undefined): Block[] {
     if (numbered || bullet) {
       flush();
       const ordered = !!numbered;
-      const items: string[] = [numbered ? numbered[2]! : bullet![1]!];
+      const items: string[][] = [[numbered ? numbered[2]! : bullet![1]!]];
       const start = numbered ? Number(numbered[1]) : 1;
       while (i + 1 < lines.length) {
         const next = lines[i + 1]!;
         const n = NUMBERED.exec(next);
         const b = n ? null : BULLET.exec(next);
         if ((ordered && n) || (!ordered && b)) {
-          items.push(n ? n[2]! : b![1]!);
+          items.push([n ? n[2]! : b![1]!]);
           i++;
         } else if (/^\s+\S/.test(next) && !FENCE.test(next)) {
           // An indented line goes on with the item above it.
-          items[items.length - 1] += '\n' + next.trim();
+          items[items.length - 1]!.push(soft ? next.replace(/^\s+/, '') : next.trim());
           i++;
         } else break;
       }
-      blocks.push({ type: 'list', ordered, start, items: items.map(parseInline) });
+      blocks.push({ type: 'list', ordered, start, items: items.map((it) => parseInline(joinLines(it, soft))) });
       continue;
     }
 

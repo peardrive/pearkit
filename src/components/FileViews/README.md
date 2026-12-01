@@ -25,8 +25,13 @@ See it: `npm run storybook`, then **Components → FileViews**.
 ## The rules it holds
 
 - **One file record, three views.** Every view draws from `FileViewItem` (`id`, `name`, `kind`,
-  `status`, `tone`, `download`, `detail`, `thumbnail`, `dim`, `selected`, and the app's own
+  `status`, `tone`, `download`, `detail`, `thumbnail`, `dim`, `selected`, `here`, and the app's own
   record in `extra`). Switching views never changes what is known about a file.
+- **Here is a tick, not a word.** `here: true` draws a small tick in the text's colour where the
+  state is said (the end of a list line, before the detail of an expanded row, under a grid
+  tile), and a screen reader hears "on this device". Off by default. It is for an app where a
+  shared file is always shared, so "Active" tells nothing: a file is here, or its `status` says
+  it is not ("Not downloaded").
 - **The status is one state, never a chain.** `transferStatus()` speaks the universal words of
   `ShareState`: "Sharing 12%" or "Downloading 12%" while it moves, then "Active". Nothing like
   "Saved · Sharing · 12%". `transferTone()` and `transferBar()` give the colour and the bar.

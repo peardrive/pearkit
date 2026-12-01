@@ -26,6 +26,11 @@ export interface MarkdownTextProps {
    * Tapping a code block always copies its exact text, the lines between the fences, never what the screen shows.
    */
   onCopyCode?: (code: string, ok: boolean) => void;
+  /**
+   * Read a line end inside a paragraph as a space, as a Markdown document wrapped at a column is meant to be read
+   * (a file being shown, not a message someone typed). Off by default.
+   */
+  softBreaks?: boolean;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -42,8 +47,8 @@ const scale: Record<MarkdownVariant, { text: TextVariant; line: number; code: Te
  * code, lists, quotes, links and rules — what a chat message or an agent's answer needs. The reading rules live in
  * `markdown.ts` (`parseMarkdown`, `parseInline`, `plainText`).
  */
-export function MarkdownText({ text, variant = 'body', onLinkPress, tone = 'foreground', selectable = true, onCopyCode, className, style }: MarkdownTextProps) {
-  const blocks = useMemo(() => parseMarkdown(text), [text]);
+export function MarkdownText({ text, variant = 'body', onLinkPress, tone = 'foreground', selectable = true, onCopyCode, softBreaks = false, className, style }: MarkdownTextProps) {
+  const blocks = useMemo(() => parseMarkdown(text, { softBreaks }), [text, softBreaks]);
   const s = scale[variant];
   const open = (href: string) => {
     if (onLinkPress) onLinkPress(href);

@@ -18,7 +18,7 @@ export interface MediaViewerProps {
   index: number;
   onIndexChange?: (index: number) => void;
   onClose: () => void;
-  /** The share button: hand the file to another app, save it, copy its link. Without it the button is left out of the words. */
+  /** The share button: hand the file to another app, save it, copy its link. Without it there is no share button. */
   onShare?: (item: ChatAttachment) => void;
   shareLabel?: string;
   /** Loop and orientation, kept by the app; defaults are fine for a chat. */
@@ -114,7 +114,7 @@ export function MediaViewer({ open, items, index, onIndexChange, onClose, onShar
             settings={settingsNow}
             onSettingsChange={change}
             onClose={onClose}
-            onShare={() => onShare?.(current)}
+            onShare={onShare ? () => onShare(current) : undefined}
             shareLabel={shareLabel}
             onNext={hasNext ? () => go(1) : undefined}
             onPrevious={hasPrevious ? () => go(-1) : undefined}

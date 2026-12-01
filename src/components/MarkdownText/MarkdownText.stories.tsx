@@ -73,3 +73,19 @@ export const Variants: Story = {
     </Column>
   ),
 };
+
+const WRAPPED = '# A document\n\nA file written in an editor is wrapped at a column: each line of this\nparagraph ends where the editor broke it, and the reader should not\nsee those ends.\n\n- an item that\n  goes on\n- a second';
+
+/** A document wrapped at a column: as a message keeps its line ends (the default), and with `softBreaks`. */
+export const SoftBreaks: Story = {
+  render: () => (
+    <Column width={460}>
+      <Showcase title="Default: a line end is a line end">
+        <MarkdownText text={WRAPPED} />
+      </Showcase>
+      <Showcase title="softBreaks: a line end is a space">
+        <MarkdownText softBreaks text={WRAPPED} />
+      </Showcase>
+    </Column>
+  ),
+};
