@@ -49,6 +49,8 @@ function Tab({ selected, onPress, label, count, size, accessibilityLabel, childr
       accessibilityRole="tab"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected: !!selected }}
+      // react-native-web 0.21 no longer writes accessibilityState into the page
+      aria-selected={!!selected}
       className={cn('items-center gap-1', Platform.OS === 'web' && 'cursor-pointer select-none')}
       style={{ width: s.width }}
     >

@@ -47,6 +47,36 @@ export const WithTrailing: StoryObj<typeof FolderTabs> = {
   render: () => <Controlled trailing={<IconButton icon="search-normal" size="sm" accessibilityLabel="Search" />} />,
 };
 
+export const IconsAfterATitle: StoryObj<typeof FolderTabs> = {
+  name: 'Icons only, after a title',
+  render: () => {
+    const places: FolderTab[] = [
+      { value: 'chat', label: 'Chat', icon: 'chat-solid' },
+      { value: 'files', label: 'Files', icon: 'files-solid' },
+      { value: 'settings', label: 'Settings', icon: 'sliders-solid' },
+    ];
+    const [value, setValue] = useState('chat');
+    return (
+      <FolderTabs
+        tabs={places}
+        value={value}
+        onChange={setValue}
+        iconOnly
+        leading={
+          <View className="flex-1 justify-center px-1">
+            <Text variant="title" numberOfLines={1}>Main</Text>
+            <Text variant="caption" tone="subtle" numberOfLines={1}>PearDrive</Text>
+          </View>
+        }
+      >
+        <View className="h-[160px] justify-center px-2">
+          <Text variant="caption">{places.find((p) => p.value === value)?.label}: a title before the tabs, the tabs as icons, and the page still opens under the open one.</Text>
+        </View>
+      </FolderTabs>
+    );
+  },
+};
+
 export const ManyTabs: StoryObj<typeof FolderTabs> = {
   name: 'More tabs than room',
   render: () => {

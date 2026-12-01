@@ -18,6 +18,9 @@ import { useTheme } from '../../theme/ThemeProvider';
 import { withAlpha } from '../../theme/createTheme';
 import { CountBadge } from '../Badge/CountBadge';
 import { Text } from '../Text/Text';
+import { tabOpening } from './folderTabsLogic';
+
+export { tabOpening };
 
 /* ───────────────────────── the frame ───────────────────────── */
 
@@ -128,11 +131,25 @@ export interface FolderTabsProps {
   children?: React.ReactNode;
   /** Something at the end of the tab row, e.g. a search button. */
   trailing?: React.ReactNode;
+  /**
+   * Something before the tabs, e.g. the page's title. It takes the room the tabs leave, so the tabs sit at the
+   * end of the row; the page's edge still opens exactly under the open tab. Without it the tabs start at the left.
+   */
+  leading?: React.ReactNode;
+  /** Draw each tab as its icon alone; the label stays its name for a screen reader. Default false. */
+  iconOnly?: boolean;
+  /** Size of the tabs' icons. Default 14, or 18 with `iconOnly`. */
+  iconSize?: number;
+  /** Square the page's top-left corner. Default true, or false with `leading` (no tab starts in that corner). */
+  squareTopLeft?: boolean;
   /** Page corner radius. Default 12. */
   radius?: number;
   /** Inner padding of the page. Default true. */
   padded?: boolean;
   className?: string;
+  /** The row the tabs are in (with `leading` and `trailing`): a height, a safe-area padding, a drag region. */
+  rowClassName?: string;
+  rowStyle?: StyleProp<ViewStyle>;
   pageClassName?: string;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
@@ -149,9 +166,15 @@ export function FolderTabs({
   onChange,
   children,
   trailing,
+  leading,
+  iconOnly = false,
+  iconSize = iconOnly ? 18 : 14,
+  squareTopLeft = leading == null,
   radius = 12,
   padded = true,
   className,
+  rowClassName,
+  rowStyle,
   pageClassName,
   style,
   accessibilityLabel = 'Tabs',
@@ -159,13 +182,20 @@ export function FolderTabs({
   const theme = useTheme();
   const [spans, setSpans] = useState<Record<string, { x: number; w: number }>>({});
   const [scrollX, setScrollX] = useState(0);
+  // where the row of tabs starts and ends within the row, when something stands before it
+  const [strip, setStrip] = useState<{ x: number; w: number } | null>(null);
+  const onStripLayout = (e: LayoutChangeEvent) => {
+    const { x, width } = e.nativeEvent.layout;
+    setStrip((cur) => (cur?.x === x && cur.w === width ? cur : { x, w: width }));
+  };
   const onTabLayout = (key: string) => (e: LayoutChangeEvent) => {
     const { x, width } = e.nativeEvent.layout;
     setSpans((cur) => (cur[key]?.x === x && cur[key]?.w === width ? cur : { ...cur, [key]: { x, w: width } }));
   };
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setScrollX(e.nativeEvent.contentOffset.x);
   const open = spans[value];
-  const opening = open ? { start: open.x - scrollX, end: open.x + open.w - scrollX } : null; // (x is within the scrolled row, which starts where the page does)
+  // x is within the scrolled row, which starts where the page does unless something stands before it
+  const opening = open && (leading == null || strip) ? tabOpening(open, scrollX, leading != null ? strip : null) : null;
   const glow: ViewStyle =
     Platform.OS === 'web'
       ? ({ boxShadow: `0 -8px 22px -8px ${withAlpha(theme.colors.primary, 0.5)}, inset 0 1px 0 ${withAlpha(theme.colors.primary, 0.2)}` } as ViewStyle)
@@ -173,13 +203,15 @@ export function FolderTabs({
 
   return (
     <View className={cn('min-w-0', className)} style={style}>
-      <View className="flex-row items-end gap-1.5">
+      <View className={cn('flex-row items-end gap-1.5', rowClassName)} style={rowStyle}>
+        {leading != null ? <View className="min-w-0 flex-1 self-stretch">{leading}</View> : null}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           onScroll={onScroll}
+          onLayout={leading != null ? onStripLayout : undefined}
           scrollEventThrottle={16}
-          className="min-w-0 flex-1"
+          className={leading != null ? 'min-w-0 shrink grow-0' : 'min-w-0 flex-1'}
           contentContainerClassName="items-end gap-[3px] pt-2.5" /* room for the open tab's glow, which a scrolling row would otherwise clip */
           accessibilityRole={Platform.OS === 'web' ? ('tablist' as never) : undefined}
           accessibilityLabel={accessibilityLabel}
@@ -195,8 +227,11 @@ export function FolderTabs({
                 accessibilityRole="tab"
                 accessibilityLabel={t.label}
                 accessibilityState={{ selected: on, disabled: !!t.disabled }}
+                // react-native-web 0.21 no longer writes accessibilityState into the page: say it in ARIA too
+                aria-selected={on}
                 className={cn(
-                  'flex-row items-center gap-1.5 rounded-t-[11px] border border-b-0 px-[13px] pb-[7px] pt-1.5',
+                  'flex-row items-center gap-1.5 rounded-t-[11px] border border-b-0',
+                  iconOnly ? 'px-[15px] pb-[9px] pt-2' : 'px-[13px] pb-[7px] pt-1.5',
                   Platform.OS === 'web' && 'cursor-pointer select-none',
                   on ? 'z-10 border-primary/60 bg-overlay/[0.03]' : 'border-overlay/[0.08] bg-overlay/[0.03] hover:bg-overlay/[0.06]',
                   t.disabled && 'opacity-40',
@@ -204,10 +239,12 @@ export function FolderTabs({
                 )}
                 style={on ? glow : undefined}
               >
-                {renderIcon(t.icon, { size: 14, tone: on ? 'primary' : 'icon' })}
-                <Text variant="body" weight={on ? 'semibold' : 'medium'} tone={on ? 'primary-text' : 'muted'} numberOfLines={1}>
-                  {t.label}
-                </Text>
+                {renderIcon(t.icon, { size: iconSize, tone: on ? 'primary' : 'icon' })}
+                {iconOnly && t.icon != null ? null : (
+                  <Text variant="body" weight={on ? 'semibold' : 'medium'} tone={on ? 'primary-text' : 'muted'} numberOfLines={1}>
+                    {t.label}
+                  </Text>
+                )}
                 {t.count != null ? <CountBadge value={t.count} /> : null}
               </Pressable>
             );
@@ -215,7 +252,7 @@ export function FolderTabs({
         </ScrollView>
         {trailing}
       </View>
-      <FolderTabPage opening={opening} radius={radius} padded={padded} className={pageClassName}>
+      <FolderTabPage opening={opening} radius={radius} squareTopLeft={squareTopLeft} padded={padded} className={pageClassName}>
         {children}
       </FolderTabPage>
     </View>

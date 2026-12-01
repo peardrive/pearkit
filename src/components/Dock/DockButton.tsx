@@ -15,6 +15,14 @@ export interface DockButtonProps {
   badge?: number;
   onPress: () => void;
   accessibilityLabel?: string;
+  /** Height of the button. Default 48. */
+  height?: number;
+  /** Size of the icon. Default 20. */
+  iconSize?: number;
+  /** Least width of the button. Default 64. */
+  minWidth?: number;
+  /** The name under the icon. Default true. */
+  showLabel?: boolean;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -23,7 +31,7 @@ export interface DockButtonProps {
  * One place in the dock: a filled, embossed icon with its name under it, on a pad that stands a little proud
  * of the glass, lit from above. The chosen one is lifted more and its icon is painted in the primary.
  */
-export function DockButton({ icon, label, active, badge, onPress, accessibilityLabel, className, style }: DockButtonProps) {
+export function DockButton({ icon, label, active, badge, onPress, accessibilityLabel, height = 48, iconSize = 20, minWidth = 64, showLabel = true, className, style }: DockButtonProps) {
   const web = Platform.OS === 'web';
   const theme = useTheme();
   return (
@@ -32,16 +40,19 @@ export function DockButton({ icon, label, active, badge, onPress, accessibilityL
       accessibilityRole="tab"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected: !!active }}
-      className={cn('min-w-[64px] items-center justify-center gap-0.5 rounded-full px-3', !active && 'hover:opacity-90 active:opacity-80', web && 'cursor-pointer select-none', className)}
-      style={[{ height: 48 }, embossPad(theme, { active }, web), style]}
+      aria-selected={!!active}
+      className={cn('items-center justify-center gap-0.5 rounded-full px-3', !active && 'hover:opacity-90 active:opacity-80', web && 'cursor-pointer select-none', className)}
+      style={[{ height, minWidth }, embossPad(theme, { active }, web), style]}
     >
       <View className="relative">
-        {renderIcon(icon, { size: 20, tone: active ? 'primary' : 'icon-strong', emboss: true })}
+        {renderIcon(icon, { size: iconSize, tone: active ? 'primary' : 'icon-strong', emboss: true })}
         {badge ? <CountBadge value={badge} tone="danger" max={99} className="absolute -right-2.5 -top-1.5" /> : null}
       </View>
-      <Text variant="micro" weight={active ? 'bold' : 'semibold'} tone={active ? 'foreground' : 'muted'} numberOfLines={1}>
-        {label}
-      </Text>
+      {showLabel ? (
+        <Text variant="micro" weight={active ? 'bold' : 'semibold'} tone={active ? 'foreground' : 'muted'} numberOfLines={1}>
+          {label}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }

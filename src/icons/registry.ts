@@ -14,8 +14,10 @@ export interface IconPath {
 }
 
 export interface IconDefinition {
-  /** Where the glyph comes from: `vuesax` (Figma) or `pearkit` (drawn for the kit). */
-  set: 'vuesax' | 'pearkit';
+  /** Where the glyph comes from: `vuesax` (Figma), `pearkit` (drawn for the kit) or `phosphor` (solid, "fill" weight). */
+  set: 'vuesax' | 'pearkit' | 'phosphor';
+  /** The side of the square the glyph is drawn in. 24 when left out. */
+  box?: number;
   paths: IconPath[];
 }
 
@@ -1266,9 +1268,89 @@ export const iconRegistry = {
         "strokeLinejoin": "round"
       }
     ]
+  },
+  "bell-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216Z",
+        "fill": true
+      }
+    ]
+  },
+  "chat-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Z",
+        "fill": true
+      }
+    ]
+  },
+  "download-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40A8,8,0,0,0,168,96H136V32a8,8,0,0,0-16,0V96H88a8,8,0,0,0-5.66,13.66Z",
+        "fill": true
+      }
+    ]
+  },
+  "files-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M213.66,66.34l-40-40A8,8,0,0,0,168,24H88A16,16,0,0,0,72,40V56H56A16,16,0,0,0,40,72V216a16,16,0,0,0,16,16H168a16,16,0,0,0,16-16V200h16a16,16,0,0,0,16-16V72A8,8,0,0,0,213.66,66.34ZM136,192H88a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Zm0-32H88a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Zm64,24H184V104a8,8,0,0,0-2.34-5.66l-40-40A8,8,0,0,0,136,56H88V40h76.69L200,75.31Z",
+        "fill": true
+      }
+    ]
+  },
+  "folder-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M216,72H131.31L104,44.69A15.88,15.88,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.41,15.41,0,0,0,39.39,216h177.5A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40Z",
+        "fill": true
+      }
+    ]
+  },
+  "gear-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M237.94,107.21a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z",
+        "fill": true
+      }
+    ]
+  },
+  "house-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z",
+        "fill": true
+      }
+    ]
+  },
+  "sliders-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M32,80a8,8,0,0,1,8-8H77.17a28,28,0,0,1,53.66,0H216a8,8,0,0,1,0,16H130.83a28,28,0,0,1-53.66,0H40A8,8,0,0,1,32,80Zm184,88H194.83a28,28,0,0,0-53.66,0H40a8,8,0,0,0,0,16H141.17a28,28,0,0,0,53.66,0H216a8,8,0,0,0,0-16Z",
+        "fill": true
+      }
+    ]
   }
 } as const satisfies Record<string, IconDefinition>;
 
 export type IconName = keyof typeof iconRegistry;
 
-export const iconNames = ["arrow-down","arrow-up","clock","copy","export","filter","folder-open","folder","grid-1","import","info-circle","more","pause","people","scan-barcode","search-normal","setting-2-bold","sidebar-left","sort","star-bold","star","stop-circle","add","alert-circle","bell-fill","bell","bolt","chevron-down","chevron-left","chevron-right","close","document-fill","document","edit","folder-fill","globe","group","heart-bold","heart","home","image","link","menu","message-fill","message","microphone-slash","microphone","moon","more-fill","music","paperclip","play","refresh","reply","robot","share","sun","tick","video","wifi-slash"] as IconName[];
+export const iconNames = ["arrow-down","arrow-up","clock","copy","export","filter","folder-open","folder","grid-1","import","info-circle","more","pause","people","scan-barcode","search-normal","setting-2-bold","sidebar-left","sort","star-bold","star","stop-circle","add","alert-circle","bell-fill","bell","bolt","chevron-down","chevron-left","chevron-right","close","document-fill","document","edit","folder-fill","globe","group","heart-bold","heart","home","image","link","menu","message-fill","message","microphone-slash","microphone","moon","more-fill","music","paperclip","play","refresh","reply","robot","share","sun","tick","video","wifi-slash","bell-solid","chat-solid","download-solid","files-solid","folder-solid","gear-solid","house-solid","sliders-solid"] as IconName[];

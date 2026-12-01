@@ -45,6 +45,8 @@ export function Icon({ name, size = 16, tone = 'icon', color, strokeWidth, embos
     if (__DEV__) console.warn(`[pearkit] Unknown icon "${String(name)}"`);
     return null;
   }
+  // The square the glyph is drawn in: 24 for the kit's own, 256 for the solid ones from Phosphor.
+  const box = (def as { box?: number }).box ?? 24;
   const c = color ?? theme.colors[tone];
   const paint = emboss ? `url(#pk-emboss-${id})` : c;
   const gradient = emboss ? embossGradient(c) : null;
@@ -64,7 +66,7 @@ export function Icon({ name, size = 16, tone = 'icon', color, strokeWidth, embos
     ));
   // The emboss lifts the glyph by 0.6 of a grid unit: a shadow copy sits that far below it and a highlight copy
   // that far above, each showing along one edge only. Enough to be felt at 20 px, not enough to be seen.
-  const lift = 0.6;
+  const lift = (0.6 * box) / 24;
   return (
     <View
       className={className}
@@ -75,7 +77,7 @@ export function Icon({ name, size = 16, tone = 'icon', color, strokeWidth, embos
       importantForAccessibility={accessibilityLabel ? 'yes' : 'no-hide-descendants'}
       pointerEvents="none"
     >
-      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Svg width={size} height={size} viewBox={`0 0 ${box} ${box}`} fill="none">
         {gradient ? (
           <Defs>
             <LinearGradient id={`pk-emboss-${id}`} x1="0" y1="0" x2="0" y2="1">

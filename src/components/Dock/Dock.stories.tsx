@@ -61,6 +61,27 @@ export const Playground: Story = {
   },
 };
 
+const SOLID_ITEMS: DockItem[] = [
+  { key: 'home', icon: 'house-solid', label: 'Home' },
+  { key: 'activity', icon: 'bell-solid', label: 'Activity', badge: 3 },
+  { key: 'projects', icon: 'folder-solid', label: 'Projects' },
+  { key: 'settings', icon: 'gear-solid', label: 'Settings' },
+];
+
+/** A bar fixed to the bottom edge: bigger, the solid icons alone, the safe-area inset inside the bar. */
+export const OnTheEdge: Story = {
+  name: 'On the bottom edge, icons only',
+  render: () => {
+    const [value, setValue] = useState('home');
+    return (
+      <View className="relative overflow-hidden rounded-card border border-overlay/[0.08] bg-background" style={{ width: 390, height: 700 }}>
+        <MessageList messages={MESSAGES} currentUserId="me" onReact={fn()} style={{ paddingBottom: 100 }} />
+        <Dock items={SOLID_ITEMS} value={value} onChange={setValue} placement="edge" size="lg" labels={false} inset={34} />
+      </View>
+    );
+  },
+};
+
 export const Variants: Story = {
   render: () => (
     <Column>
