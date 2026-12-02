@@ -7,6 +7,7 @@ import { SidebarSurface } from '@/stories/helpers';
 
 const meta: Meta<typeof NetworkStatusCard> = {
   title: 'NetworkStatusCard',
+  tags: ['use/people/presence', 'use/feedback/status', 'project/peardrop'],
   component: NetworkStatusCard,
   parameters: {
     docs: {

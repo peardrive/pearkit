@@ -8,7 +8,8 @@ import { Text } from '@/components/foundations/Text/Text';
 import { Column, Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof DropZone> = {
-  title: 'Components/DropZone',
+  title: 'DropZone',
+  tags: ['use/forms/drop', 'use/files'],
   component: DropZone,
   parameters: {
     docs: {

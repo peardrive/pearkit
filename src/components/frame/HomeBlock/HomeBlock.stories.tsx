@@ -70,7 +70,8 @@ const DOCK: DockItem[] = [
 ];
 
 const meta: Meta<typeof HomeBlock> = {
-  title: 'Components/HomeBlock',
+  title: 'HomeBlock',
+  tags: ['use/home', 'project/peardrive'],
   component: HomeBlock,
   parameters: {
     docs: {

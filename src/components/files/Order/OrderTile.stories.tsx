@@ -11,6 +11,7 @@ import { Showcase, Column } from '@/stories/helpers';
 
 const meta: Meta<typeof OrderTile> = {
   title: 'OrderTile',
+  tags: ['use/files/browsing', 'use/forms/choice'],
   component: OrderTile,
   parameters: {
     docs: {

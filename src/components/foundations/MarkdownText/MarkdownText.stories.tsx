@@ -26,7 +26,8 @@ pearcast cut --from 1:12 --to 1:33
 More in [the editing guide](https://peardrive.com/docs/editing). Nothing is changed until you say so.`;
 
 const meta: Meta<typeof MarkdownText> = {
-  title: 'Components/MarkdownText',
+  title: 'MarkdownText',
+  tags: ['use/look', 'use/conversation/chat'],
   component: MarkdownText,
   parameters: {
     docs: {

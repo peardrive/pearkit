@@ -99,7 +99,8 @@ const LINES = [
 ];
 
 const meta: Meta<typeof MessageList> = {
-  title: 'Components/Chat',
+  title: 'Chat',
+  tags: ['use/conversation/chat', 'project/rkeychat'],
   component: MessageList,
   parameters: {
     docs: {

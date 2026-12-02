@@ -9,6 +9,7 @@ import { demoPeaks } from '@/stories/fixtures/media';
 
 const meta: Meta<typeof Scrubber> = {
   title: 'Scrubber',
+  tags: ['use/media/playback', 'use/media/editing'],
   component: Scrubber,
   parameters: {
     docs: {

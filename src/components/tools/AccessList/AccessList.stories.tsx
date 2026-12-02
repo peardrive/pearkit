@@ -5,6 +5,7 @@ import { AccessList } from './AccessList';
 
 const meta: Meta<typeof AccessList> = {
   title: 'AccessList',
+  tags: ['use/settings/access', 'project/rkeychat'],
   component: AccessList,
   parameters: {
     docs: {

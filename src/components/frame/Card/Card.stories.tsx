@@ -5,6 +5,7 @@ import { Text } from '@/components/foundations/Text/Text';
 
 const meta: Meta<typeof Card> = {
   title: 'Card',
+  tags: ['use/layout'],
   component: Card,
   parameters: {
     docs: {

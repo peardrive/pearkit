@@ -6,7 +6,8 @@ import { Button } from '@/components/buttons/Button/Button';
 import { Column, Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof Toast> = {
-  title: 'Components/Toast',
+  title: 'Toast',
+  tags: ['use/feedback/notice'],
   component: Toast,
   parameters: {
     docs: {

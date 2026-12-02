@@ -5,6 +5,7 @@ import { LinkField } from './LinkField';
 
 const meta: Meta<typeof LinkField> = {
   title: 'LinkField',
+  tags: ['use/forms/text', 'use/files/sharing'],
   component: LinkField,
   parameters: {
     docs: {

@@ -4,9 +4,10 @@
 //
 //   node scripts/draw-own-icons.mjs                 print every glyph as JSON
 //   node scripts/draw-own-icons.mjs --preview x.html  also write a page showing them at four sizes
+//   node scripts/draw-own-icons.mjs --write          write them into the one icon set, then `npm run icons`
 //
-// The glyphs are pasted into src/components/media/MediaPlayer/PlayerIcon.tsx (speed, turn-auto) and
-// src/components/files/FileViews/FileViewIcon.tsx (the rest).
+// The player's (speed, turn-auto) go to icons/player/player-<name>.svg, the file views' to
+// icons/files/file-<name>.svg.
 
 import fs from 'node:fs';
 
@@ -135,6 +136,19 @@ if (args[0] === '--preview' && args[1]) {
     args[1],
     `<!doctype html><body style="margin:0;background:#1c1c1e;color:#fff;font:12px system-ui;padding:16px">${rows}</body>`,
   );
+} else if (args[0] === '--write') {
+  const PLAYER = new Set(['speed', 'turn-auto']);
+  for (const [name, g] of Object.entries(glyphs)) {
+    const file = PLAYER.has(name) ? `icons/player/player-${name}.svg` : `icons/files/file-${name}.svg`;
+    const lines = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g.box} ${g.box}" fill="none">`];
+    if (g.stroke)
+      lines.push(
+        `  <path d="${g.stroke}" stroke="currentColor" stroke-width="${g.strokeWidth}" stroke-linecap="round"/>`,
+      );
+    lines.push(`  <path d="${g.fill}" fill="currentColor"${g.evenodd ? ' fill-rule="evenodd"' : ''}/>`);
+    fs.writeFileSync(new URL(`../${file}`, import.meta.url), lines.join('\n') + '\n</svg>\n');
+  }
+  console.log(`wrote ${Object.keys(glyphs).length} glyphs; now run npm run icons`);
 } else {
   console.log(JSON.stringify(glyphs, null, 2));
 }

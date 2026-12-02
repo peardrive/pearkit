@@ -5,6 +5,7 @@ import { Column } from '@/stories/helpers';
 
 const meta: Meta<typeof AskFold> = {
   title: 'Chat/AskFold',
+  tags: ['use/conversation/chat', 'project/rkeychat'],
   component: AskFold,
   parameters: {
     docs: {

@@ -48,7 +48,8 @@ const full = async (id: string): Promise<UpdateRelease> => {
 };
 
 const meta: Meta<typeof UpdatesPanel> = {
-  title: 'Patterns/UpdatesPanel',
+  title: 'UpdatesPanel',
+  tags: ['use/settings/updates', 'use/settings'],
   component: UpdatesPanel,
   parameters: {
     layout: 'fullscreen',

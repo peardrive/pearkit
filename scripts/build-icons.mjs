@@ -4,6 +4,8 @@
  *  icons/vuesax/*.svg   exported verbatim from the PearDrop Figma file (Vuesax set)
  *  icons/pearkit/*.svg  extra glyphs drawn on the same 24px / 1.5px grid
  *  icons/phosphor/*.svg solid glyphs copied from Phosphor's "fill" weight, in its own 256 square (see its README)
+ *  icons/player/*.svg   the media player's bold, filled set (`player-…`; mostly Phosphor, some drawn by draw-own-icons.mjs)
+ *  icons/files/*.svg    the file views' set: view switcher and file kinds (`file-…`; drawn by draw-own-icons.mjs)
  *
  * Colours in the sources are ignored: every stroke/fill becomes the icon's
  * `color` prop at render time, which is what makes icons themeable.
@@ -15,7 +17,7 @@ import { join, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const sets = ['vuesax', 'pearkit', 'phosphor'];
+const sets = ['vuesax', 'pearkit', 'phosphor', 'player', 'files'];
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 
 const icons = {};
@@ -69,8 +71,8 @@ export interface IconPath {
 }
 
 export interface IconDefinition {
-  /** Where the glyph comes from: \`vuesax\` (Figma), \`pearkit\` (drawn for the kit) or \`phosphor\` (solid, "fill" weight). */
-  set: 'vuesax' | 'pearkit' | 'phosphor';
+  /** Where the glyph comes from: \`vuesax\` (Figma), \`pearkit\` (drawn for the kit) or \`phosphor\` (solid, "fill" weight), \`player\` or \`files\` (the media player's and the file views' filled sets). */
+  set: 'vuesax' | 'pearkit' | 'phosphor' | 'player' | 'files';
   /** The side of the square the glyph is drawn in. 24 when left out. */
   box?: number;
   paths: IconPath[];

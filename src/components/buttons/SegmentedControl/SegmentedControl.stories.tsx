@@ -16,7 +16,8 @@ const VIEWS = [
 ];
 
 const meta: Meta<typeof SegmentedControl> = {
-  title: 'Components/SegmentedControl',
+  title: 'SegmentedControl',
+  tags: ['use/forms/choice'],
   component: SegmentedControl,
   parameters: {
     docs: {

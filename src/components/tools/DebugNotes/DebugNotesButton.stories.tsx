@@ -12,6 +12,7 @@ import { Toolbar, ToolbarSpacer } from '@/components/frame/Toolbar/Toolbar';
 
 const meta: Meta<typeof DebugNotesButton> = {
   title: 'DebugNotesButton',
+  tags: ['use/debugging'],
   component: DebugNotesButton,
   parameters: {
     layout: 'fullscreen',

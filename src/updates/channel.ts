@@ -361,9 +361,7 @@ export class UpdateChannel {
 }
 
 /** The channel's state as `UpdateNotice` wants it, or null when there is nothing to show. */
-export function noticeFor(
-  s: UpdateChannelState,
-): {
+export function noticeFor(s: UpdateChannelState): {
   version: string;
   behind: number;
   state: 'available' | 'downloading' | 'restarting' | 'error';

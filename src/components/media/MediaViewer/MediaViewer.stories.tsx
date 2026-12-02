@@ -50,7 +50,8 @@ function Demo({ items }: { items: ChatAttachment[] }) {
 }
 
 const meta: Meta<typeof Demo> = {
-  title: 'Components/MediaViewer',
+  title: 'MediaViewer',
+  tags: ['use/media/viewing', 'use/conversation/chat'],
   component: Demo,
   parameters: { layout: 'fullscreen' },
 };

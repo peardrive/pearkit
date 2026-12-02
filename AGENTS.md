@@ -72,13 +72,55 @@ Apps break when a name changes, never when a piece moves. So:
 
    and commit the changed list. Never delete a line from it to make the check pass.
 
+## What a piece is for: tags
+
+The folder is a piece's one place on the shelf. Tags say everything it is used for, across shelves, so a person
+looking for "everything for a chat" finds Chat, MarkdownText, EmojiPicker and MediaViewer together. They use the
+one tag model every app uses (`pearkit/tags`, see Docs → Tags and filters): `namespace/path`, where a deeper path
+sits inside a shorter one.
+
+- **`use/`** — what a person is making when they reach for it. Every story has at least one. `use/conversation`
+  covers `use/conversation/chat` and `use/conversation/comments`; `use/media` covers playback, editing,
+  recording and viewing.
+- **`project/`** — which apps use it (`project/peardrop`, `project/rkeychat`, …). Optional.
+
+They go on the story's meta, after the title:
+
+```ts
+const meta = { title: 'Chat', tags: ['use/conversation/chat', 'project/rkeychat'], component: MessageList };
+```
+
+The allowed values are in `stories/catalog.ts`. A tag that is not there fails the build; a new one is a new line
+there, in the same pull request as the piece that needs it. In Storybook, the filter button beside the search box
+lists every tag; Pearkit Studio reads the same tags.
+
+Never build a second tag or filter model in an app or in Pearkit: a gap is added to `src/tags` or `src/filter`.
+
+## Icons: one set
+
+Every icon is an SVG in `icons/<set>/` and is drawn by `<Icon name>`. The set says only where a drawing came from
+(Figma, Phosphor, drawn for Pearkit; the media player's are `player-…`, the file views' `file-…`). A piece never
+carries its own icon shapes. After adding an SVG, run `npm run icons`, and give the icon its uses in
+`ICON_USES` in `stories/catalog.ts` (the type check refuses an icon without one). The Icons page filters the one
+set by use: the media icons are a view of the same icons, never a copy.
+
+## Branches: one road into the library
+
+1. **A piece exists when it is in `develop`.** Work on a branch is a draft.
+2. **Every pushed branch gets a pull request the same day**, a draft one if it is not ready. That is what makes it
+   visible on GitHub and in Pearkit Studio.
+3. **No integration branches.** An app that needs a piece before it is released builds from a `develop` commit,
+   never from a branch that merges other branches together.
+4. **Apps build from released versions**: a release tag, not a branch and not a folder on someone's machine.
+
 ## Adding a piece: the checklist
 
 1. `src/components/<category>/<Name>/<Name>.tsx`, plus `index.ts`, exported from `src/components/index.ts`. One
    folder per piece inside the folder of its category; the category folder holds no files of its own.
 2. `src/components/<category>/<Name>/<Name>.stories.tsx` with `title: '<Name>'` (the category comes from the
-   folder), a `Playground` story and at least one story showing the real variants.
-3. React Native primitives only, styled with `className` and theme tokens. Works in both built-in themes.
+   folder), at least one `use/` tag, a `Playground` story and at least one story showing the real variants.
+3. React Native primitives only, styled with `className` and theme tokens, icons through `<Icon>`. Works in both
+   built-in themes.
 4. Update the names list (command above) and add a changeset (`npm run changeset`).
 5. Pull request into `develop`, titled `type(Name): subject` with a lowercase subject, for example
    `feat(Scrubber): add chapter marks`.

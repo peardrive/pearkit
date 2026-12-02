@@ -18,7 +18,8 @@ const ITEMS: MenuItem[] = [
 ];
 
 const meta: Meta<typeof MenuButton> = {
-  title: 'Components/Menu',
+  title: 'Menu',
+  tags: ['use/forms/choice', 'use/actions'],
   component: MenuButton,
   parameters: {
     docs: {

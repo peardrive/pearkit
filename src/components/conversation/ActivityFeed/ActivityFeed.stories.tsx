@@ -119,7 +119,8 @@ const ITEMS: ActivityItem[] = [
 ];
 
 const meta: Meta<typeof ActivityFeed> = {
-  title: 'Components/ActivityFeed',
+  title: 'ActivityFeed',
+  tags: ['use/conversation/feed', 'use/home', 'project/peardrive'],
   component: ActivityFeed,
   parameters: {
     docs: {

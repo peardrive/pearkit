@@ -4,6 +4,7 @@ import { Text, type TextVariant } from '@/index';
 
 const meta: Meta<typeof Text> = {
   title: 'Foundations/Typography',
+  tags: ['use/look'],
   component: Text,
   parameters: {
     docs: {

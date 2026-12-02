@@ -10,6 +10,7 @@ import { SetupStep } from './SetupStep';
 
 const meta: Meta<typeof SetupStep> = {
   title: 'Setup',
+  tags: ['use/first-run'],
   component: SetupStep,
   parameters: {
     layout: 'fullscreen',

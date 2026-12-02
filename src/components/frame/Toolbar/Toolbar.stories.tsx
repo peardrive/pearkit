@@ -5,6 +5,7 @@ import { Toolbar, ToolbarButton, ToolbarSeparator, ToolbarSpacer } from './Toolb
 
 const meta: Meta<typeof Toolbar> = {
   title: 'Toolbar',
+  tags: ['use/window', 'use/actions'],
   component: Toolbar,
   subcomponents: { ToolbarButton, ToolbarSeparator, ToolbarSpacer } as never,
   parameters: {

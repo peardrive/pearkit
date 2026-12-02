@@ -6,6 +6,7 @@ import { IconButton } from '@/components/buttons/IconButton/IconButton';
 
 const meta: Meta<typeof PaneHeader> = {
   title: 'PaneHeader',
+  tags: ['use/window', 'use/navigation'],
   component: PaneHeader,
   parameters: {
     docs: {

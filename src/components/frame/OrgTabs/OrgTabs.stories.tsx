@@ -40,7 +40,8 @@ function Live({
 }
 
 const meta: Meta<typeof OrgTabs> = {
-  title: 'Components/OrgTabs',
+  title: 'OrgTabs',
+  tags: ['use/navigation/tabs', 'project/peardrive'],
   component: OrgTabs,
   parameters: {
     docs: {

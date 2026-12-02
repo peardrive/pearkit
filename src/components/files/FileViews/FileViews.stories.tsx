@@ -118,6 +118,7 @@ function Demo({ mode: startMode, columns, compact, menu, width, height, onOpen, 
 
 const meta: Meta<typeof Demo> = {
   title: 'FileViews',
+  tags: ['use/files/browsing', 'project/peardrop'],
   component: Demo,
   parameters: {
     layout: 'centered',

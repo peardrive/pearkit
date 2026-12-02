@@ -6,7 +6,8 @@ import { Toggle, type ToggleProps } from './Toggle';
 import { Column, Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof Toggle> = {
-  title: 'Components/Toggle',
+  title: 'Toggle',
+  tags: ['use/forms/choice', 'use/settings'],
   component: Toggle,
   parameters: {
     docs: {

@@ -8,6 +8,7 @@ const NOW = Date.now();
 
 const meta: Meta<typeof AskCard> = {
   title: 'Chat/AskCard',
+  tags: ['use/conversation/chat', 'use/feedback/confirm', 'project/rkeychat'],
   component: AskCard,
   parameters: {
     docs: {

@@ -5,6 +5,7 @@ import { ShareLinkCard } from './ShareLinkCard';
 
 const meta: Meta<typeof ShareLinkCard> = {
   title: 'ShareLinkCard',
+  tags: ['use/files/sharing', 'project/peardrop'],
   component: ShareLinkCard,
   parameters: {
     docs: {

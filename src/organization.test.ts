@@ -1,10 +1,12 @@
 /**
- * One promise from AGENTS.md, checked:
+ * Two promises from AGENTS.md, checked:
  *
- *   A name an app can import never disappears by accident. scripts/public-names.txt lists every name exported from
- *   `pearkit` and `pearkit/electron`. A name missing from the code fails here; so does a new name missing from the
+ *   1. A name an app can import never disappears by accident. scripts/public-names.txt lists every name exported from
+ *   `pearkit` and each of its entry points (`pearkit/electron`, `/tags`, `/filter`, `/updates`). A name missing from the code fails here; so does a new name missing from the
  *   list. After adding a name on purpose: `UPDATE_NAMES=1 npx vitest run --project unit organization`.
  *   Removing a line from the list is a breaking change and needs a major changeset.
+ *   2. Every story says what its piece is for: at least one `use/` tag, and every tag valid in the catalogue
+ *   (stories/catalog.ts, checked with the tag model itself, `pearkit/tags`).
  *
  * Where a piece is filed is not checked here: the category is the folder it lives in, and Storybook takes the
  * section from that folder (`.storybook/main.ts`), so there is nothing that can drift.
@@ -12,6 +14,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+
+import { catalogRegistry } from '@/stories/catalog';
 
 const root = path.resolve(__dirname, '..');
 const LIST = path.join(root, 'scripts/public-names.txt');
@@ -54,7 +58,13 @@ function namesOf(file: string, seen = new Set<string>()): string[] {
 }
 
 function exported(): string[] {
-  const doors = { pearkit: 'src/index.ts', 'pearkit/electron': 'src/electron/index.ts' };
+  const doors = {
+    pearkit: 'src/index.ts',
+    'pearkit/electron': 'src/electron/index.ts',
+    'pearkit/tags': 'src/tags/index.ts',
+    'pearkit/filter': 'src/filter/index.ts',
+    'pearkit/updates': 'src/updates/index.ts',
+  };
   const names: string[] = [];
   for (const [door, file] of Object.entries(doors)) {
     for (const n of new Set(namesOf(path.join(root, file)))) names.push(`${door}  ${n}`);
@@ -75,5 +85,44 @@ describe('names apps import', () => {
   });
   it('lists every new name (UPDATE_NAMES=1 adds them)', () => {
     expect(now.filter((n) => !listed.includes(n))).toEqual([]);
+  });
+});
+
+function storyFiles(dir: string, out: string[] = []): string[] {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) storyFiles(p, out);
+    else if (e.name.endsWith('.stories.tsx')) out.push(p);
+  }
+  return out;
+}
+
+/** The tags on a story file's meta: the first `tags: [...]` after `const meta` or `export default {`. */
+function metaTags(file: string): string[] | null {
+  const src = fs.readFileSync(file, 'utf8');
+  const start = src.search(/^(const meta|export default \{)/m);
+  const m = start < 0 ? null : /^\s*tags:\s*\[([^\]]*)\]/m.exec(src.slice(start));
+  return m ? [...m[1]!.matchAll(/'([^']+)'/g)].map((x) => x[1]!) : null;
+}
+
+describe('every story says what its piece is for', () => {
+  const files = [...storyFiles(path.join(root, 'src')), ...storyFiles(path.join(root, 'stories'))];
+  it('finds the stories', () => {
+    expect(files.length).toBeGreaterThan(50);
+  });
+  it('has at least one use/ tag', () => {
+    const bare = files.filter((f) => !(metaTags(f) ?? []).some((t) => t.startsWith('use/')));
+    expect(bare.map((f) => path.relative(root, f))).toEqual([]);
+  });
+  it('uses only tags the catalogue knows (stories/catalog.ts)', () => {
+    const wrong: string[] = [];
+    for (const f of files) {
+      for (const t of metaTags(f) ?? []) {
+        if (!t.includes('/')) continue; // Storybook's own tags: autodocs, !dev, …
+        const v = catalogRegistry.validate(t);
+        if (!v.ok) wrong.push(`${path.relative(root, f)}: ${t} (${v.reason})`);
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 });

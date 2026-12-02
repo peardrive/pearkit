@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { QRScanner } from './QRScanner';
 
 const meta: Meta<typeof QRScanner> = {
-  title: 'Components/QRScanner',
+  title: 'QRScanner',
+  tags: ['use/files/sharing'],
   component: QRScanner,
   parameters: {
     docs: {

@@ -15,6 +15,7 @@ function Held(props: Partial<CommentBoxProps> & { start?: string }) {
 
 const meta: Meta<typeof CommentBox> = {
   title: 'CommentBox',
+  tags: ['use/conversation/comments'],
   component: CommentBox,
   parameters: {
     docs: {

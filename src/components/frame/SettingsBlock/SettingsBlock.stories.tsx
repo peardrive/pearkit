@@ -10,7 +10,8 @@ import { Toggle } from '@/components/buttons/Toggle/Toggle';
 import { Column } from '@/stories/helpers';
 
 const meta: Meta<typeof SettingsBlock> = {
-  title: 'Components/SettingsBlock',
+  title: 'SettingsBlock',
+  tags: ['use/settings', 'project/peardrive'],
   component: SettingsBlock,
   parameters: {
     docs: {

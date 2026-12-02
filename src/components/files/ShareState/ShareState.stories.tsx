@@ -14,6 +14,7 @@ import { describeShareState, type ShareStateInput, type ShareStateTone } from '.
  */
 const meta = {
   title: 'ShareState',
+  tags: ['use/files/transfer', 'use/feedback/status', 'project/peardrop'],
   parameters: { layout: 'padded' },
 } satisfies Meta;
 

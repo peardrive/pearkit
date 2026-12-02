@@ -6,6 +6,7 @@ import { Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof LevelMeter> = {
   title: 'LevelMeter',
+  tags: ['use/media/recording'],
   component: LevelMeter,
   parameters: {
     docs: {

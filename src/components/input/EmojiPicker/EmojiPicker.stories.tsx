@@ -8,7 +8,8 @@ import { Text } from '@/components/foundations/Text/Text';
 import { Column, Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof EmojiPicker> = {
-  title: 'Components/EmojiPicker',
+  title: 'EmojiPicker',
+  tags: ['use/forms/choice', 'use/conversation/reactions'],
   component: EmojiPicker,
   parameters: {
     docs: {

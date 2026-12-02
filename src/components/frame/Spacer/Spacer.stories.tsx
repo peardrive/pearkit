@@ -6,6 +6,7 @@ import { IconButton } from '@/components/buttons/IconButton/IconButton';
 
 const meta: Meta<typeof Spacer> = {
   title: 'Spacer',
+  tags: ['use/layout'],
   component: Spacer,
   parameters: {
     docs: {

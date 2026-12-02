@@ -15,6 +15,7 @@ const PAGES: FolderTab[] = [
 
 const meta: Meta<typeof FolderTabs> = {
   title: 'FolderTabs',
+  tags: ['use/navigation/tabs', 'project/rkeychat'],
   component: FolderTabs,
   parameters: {
     docs: {

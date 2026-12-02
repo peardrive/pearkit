@@ -9,6 +9,7 @@ import { demoPeaks } from '@/stories/fixtures/media';
 
 const meta: Meta<typeof Transport> = {
   title: 'Transport',
+  tags: ['use/media/playback', 'use/media/editing'],
   component: Transport,
   parameters: {
     docs: {

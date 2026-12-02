@@ -14,8 +14,8 @@ export interface IconPath {
 }
 
 export interface IconDefinition {
-  /** Where the glyph comes from: `vuesax` (Figma), `pearkit` (drawn for the kit) or `phosphor` (solid, "fill" weight). */
-  set: 'vuesax' | 'pearkit' | 'phosphor';
+  /** Where the glyph comes from: `vuesax` (Figma), `pearkit` (drawn for the kit) or `phosphor` (solid, "fill" weight), `player` or `files` (the media player's and the file views' filled sets). */
+  set: 'vuesax' | 'pearkit' | 'phosphor' | 'player' | 'files';
   /** The side of the square the glyph is drawn in. 24 when left out. */
   box?: number;
   paths: IconPath[];
@@ -1393,9 +1393,349 @@ export const iconRegistry = {
         "fill": true
       }
     ]
+  },
+  "player-audio-track": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM198,101.56a8,8,0,1,0-12,10.58,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88Zm50,26.44a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-back": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-captions": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M216,40H40A16,16,0,0,0,24,56V184a16,16,0,0,0,16,16h60.43l13.68,23.94a16,16,0,0,0,27.78,0L155.57,200H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM160,144H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-caret-down": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,48,88H208a8,8,0,0,1,5.66,13.66Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-check": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-close": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-image": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM156,88a12,12,0,1,1-12,12A12,12,0,0,1,156,88Zm60,112H40V160.69l46.34-46.35a8,8,0,0,1,11.32,0h0L165,181.66a8,8,0,0,0,11.32-11.32l-17.66-17.65L173,138.34a8,8,0,0,1,11.31,0L216,170.07V200Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-loop": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M24,128A72.08,72.08,0,0,1,96,56h96V40a8,8,0,0,1,13.66-5.66l24,24a8,8,0,0,1,0,11.32l-24,24A8,8,0,0,1,192,88V72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H64V168a8,8,0,0,0-13.66-5.66l-24,24a8,8,0,0,0,0,11.32l24,24A8,8,0,0,0,64,216V200h96a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-minus": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-music": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-options": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M32,80a8,8,0,0,1,8-8H77.17a28,28,0,0,1,53.66,0H216a8,8,0,0,1,0,16H130.83a28,28,0,0,1-53.66,0H40A8,8,0,0,1,32,80Zm184,88H194.83a28,28,0,0,0-53.66,0H40a8,8,0,0,0,0,16H141.17a28,28,0,0,0,53.66,0H216a8,8,0,0,0,0-16Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-pause": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-play": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-plus": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-share": {
+    "set": "player",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96h64v48a8,8,0,0,0,16,0V96h64A16,16,0,0,1,216,112ZM136,43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66L120,43.31V96h16Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-skip-back": {
+    "set": "player",
+    "box": 48,
+    "paths": [
+      {
+        "d": "M14.15 11.39A16 16 0 1 0 26.23 8.16",
+        "stroke": true,
+        "strokeWidth": 3,
+        "strokeLinecap": "round"
+      },
+      {
+        "d": "M25.72 13.14L27.29 3.26L19.86 8.55Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-skip-forward": {
+    "set": "player",
+    "box": 48,
+    "paths": [
+      {
+        "d": "M33.85 11.39A16 16 0 1 1 21.77 8.16",
+        "stroke": true,
+        "strokeWidth": 3,
+        "strokeLinecap": "round"
+      },
+      {
+        "d": "M22.28 13.14L20.71 3.26L28.14 8.55Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-speed": {
+    "set": "player",
+    "paths": [
+      {
+        "d": "M3.94 16.55A6.5 5.1 -12 1 1 16.66 13.85A6.5 5.1 -12 1 1 3.94 16.55ZM2.5 16.5A5 5 0 1 1 12.5 16.5A5 5 0 1 1 2.5 16.5ZM13.94 9.04A3.5 2.9 16 1 1 20.66 10.96A3.5 2.9 16 1 1 13.94 9.04ZM12.16 10.71A3 3.6 32 1 1 17.24 13.89A3 3.6 32 1 1 12.16 10.71ZM12.62 5.57A1.4 4.3 -24 1 1 15.18 4.43A1.4 4.3 -24 1 1 12.62 5.57ZM15.2 4.6A1.3 4.1 0 1 1 17.8 4.6A1.3 4.1 0 1 1 15.2 4.6ZM1.05 15.6A1.75 1.75 0 1 1 4.55 15.6A1.75 1.75 0 1 1 1.05 15.6ZM13.96 18.73A1.25 3 -6 1 1 16.44 18.47A1.25 3 -6 1 1 13.96 18.73ZM5.9 20.55A3.7 1.05 0 1 1 13.3 20.55A3.7 1.05 0 1 1 5.9 20.55ZM17.88 9.4A0.62 0.62 0 1 0 19.12 9.4A0.62 0.62 0 1 0 17.88 9.4Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-turn-auto": {
+    "set": "player",
+    "paths": [
+      {
+        "d": "M17.65 6.91A7.6 7.6 0 1 1 10.68 4.52",
+        "stroke": true,
+        "strokeWidth": 2.4,
+        "strokeLinecap": "round"
+      },
+      {
+        "d": "M10.11 1.27L15.6 3.65L11.25 7.77Z",
+        "fill": true
+      }
+    ]
+  },
+  "player-turn-landscape": {
+    "set": "player",
+    "paths": [
+      {
+        "d": "M4.8 6H19.2A2.8 2.8 0 0 1 22 8.8V15.2A2.8 2.8 0 0 1 19.2 18H4.8A2.8 2.8 0 0 1 2 15.2V8.8A2.8 2.8 0 0 1 4.8 6ZM10.2 8.9L15.4 12L10.2 15.1Z",
+        "fill": true,
+        "evenodd": true
+      }
+    ]
+  },
+  "player-turn-portrait": {
+    "set": "player",
+    "paths": [
+      {
+        "d": "M8.8 2H15.2A2.8 2.8 0 0 1 18 4.8V19.2A2.8 2.8 0 0 1 15.2 22H8.8A2.8 2.8 0 0 1 6 19.2V4.8A2.8 2.8 0 0 1 8.8 2ZM10.2 8.9L15.4 12L10.2 15.1Z",
+        "fill": true,
+        "evenodd": true
+      }
+    ]
+  },
+  "file-caret": {
+    "set": "files",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,48,88H208a8,8,0,0,1,5.66,13.66Z",
+        "fill": true
+      }
+    ]
+  },
+  "file-kind-audio": {
+    "set": "files",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z",
+        "fill": true
+      }
+    ]
+  },
+  "file-kind-document": {
+    "set": "files",
+    "paths": [
+      {
+        "d": "M7.6 2.5H13.5L19 8V18.9A2.6 2.6 0 0 1 16.4 21.5H7.6A2.6 2.6 0 0 1 5 18.9V5.1A2.6 2.6 0 0 1 7.6 2.5ZM8.85 10.2H15.15A0.85 0.85 0 0 1 16 11.05V11.05A0.85 0.85 0 0 1 15.15 11.9H8.85A0.85 0.85 0 0 1 8 11.05V11.05A0.85 0.85 0 0 1 8.85 10.2ZM8.85 13.4H15.15A0.85 0.85 0 0 1 16 14.25V14.25A0.85 0.85 0 0 1 15.15 15.1H8.85A0.85 0.85 0 0 1 8 14.25V14.25A0.85 0.85 0 0 1 8.85 13.4ZM8.85 16.6H12.15A0.85 0.85 0 0 1 13 17.45V17.45A0.85 0.85 0 0 1 12.15 18.3H8.85A0.85 0.85 0 0 1 8 17.45V17.45A0.85 0.85 0 0 1 8.85 16.6Z",
+        "fill": true,
+        "evenodd": true
+      }
+    ]
+  },
+  "file-kind-file": {
+    "set": "files",
+    "paths": [
+      {
+        "d": "M7.6 2.5H13.5L19 8V18.9A2.6 2.6 0 0 1 16.4 21.5H7.6A2.6 2.6 0 0 1 5 18.9V5.1A2.6 2.6 0 0 1 7.6 2.5Z",
+        "fill": true
+      }
+    ]
+  },
+  "file-kind-folder": {
+    "set": "files",
+    "paths": [
+      {
+        "d": "M4.6 4.5H9.2L11.4 7H19.4A2.1 2.1 0 0 1 21.5 9.1V17.4A2.1 2.1 0 0 1 19.4 19.5H4.6A2.1 2.1 0 0 1 2.5 17.4V6.6A2.1 2.1 0 0 1 4.6 4.5Z",
+        "fill": true
+      }
+    ]
+  },
+  "file-kind-image": {
+    "set": "files",
+    "paths": [
+      {
+        "d": "M5.1 4.5H18.9A2.6 2.6 0 0 1 21.5 7.1V16.9A2.6 2.6 0 0 1 18.9 19.5H5.1A2.6 2.6 0 0 1 2.5 16.9V7.1A2.6 2.6 0 0 1 5.1 4.5ZM6.4 9.4A1.8 1.8 0 1 1 10 9.4A1.8 1.8 0 1 1 6.4 9.4ZM5.2 16.8L10 11.6L12.9 14.6L15.2 12.4L18.8 16.8Z",
+        "fill": true,
+        "evenodd": true
+      }
+    ]
+  },
+  "file-kind-video": {
+    "set": "files",
+    "paths": [
+      {
+        "d": "M5.3 5H18.7A2.8 2.8 0 0 1 21.5 7.8V16.2A2.8 2.8 0 0 1 18.7 19H5.3A2.8 2.8 0 0 1 2.5 16.2V7.8A2.8 2.8 0 0 1 5.3 5ZM10.2 8.9L15.4 12L10.2 15.1Z",
+        "fill": true,
+        "evenodd": true
+      }
+    ]
+  },
+  "file-more": {
+    "set": "files",
+    "paths": [
+      {
+        "d": "M10.1 5A1.9 1.9 0 1 1 13.9 5A1.9 1.9 0 1 1 10.1 5ZM10.1 12A1.9 1.9 0 1 1 13.9 12A1.9 1.9 0 1 1 10.1 12ZM10.1 19A1.9 1.9 0 1 1 13.9 19A1.9 1.9 0 1 1 10.1 19Z",
+        "fill": true
+      }
+    ]
+  },
+  "file-tick": {
+    "set": "files",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z",
+        "fill": true
+      }
+    ]
+  },
+  "file-view-expanded": {
+    "set": "files",
+    "paths": [
+      {
+        "d": "M4.2 2.5H19.8A1.7 1.7 0 0 1 21.5 4.2V5.8A1.7 1.7 0 0 1 19.8 7.5H4.2A1.7 1.7 0 0 1 2.5 5.8V4.2A1.7 1.7 0 0 1 4.2 2.5ZM4.2 9.5H19.8A1.7 1.7 0 0 1 21.5 11.2V12.8A1.7 1.7 0 0 1 19.8 14.5H4.2A1.7 1.7 0 0 1 2.5 12.8V11.2A1.7 1.7 0 0 1 4.2 9.5ZM4.2 16.5H19.8A1.7 1.7 0 0 1 21.5 18.2V19.8A1.7 1.7 0 0 1 19.8 21.5H4.2A1.7 1.7 0 0 1 2.5 19.8V18.2A1.7 1.7 0 0 1 4.2 16.5Z",
+        "fill": true
+      }
+    ]
+  },
+  "file-view-grid": {
+    "set": "files",
+    "paths": [
+      {
+        "d": "M4.6 2.5H8.9A2.1 2.1 0 0 1 11 4.6V8.9A2.1 2.1 0 0 1 8.9 11H4.6A2.1 2.1 0 0 1 2.5 8.9V4.6A2.1 2.1 0 0 1 4.6 2.5ZM15.1 2.5H19.4A2.1 2.1 0 0 1 21.5 4.6V8.9A2.1 2.1 0 0 1 19.4 11H15.1A2.1 2.1 0 0 1 13 8.9V4.6A2.1 2.1 0 0 1 15.1 2.5ZM4.6 13H8.9A2.1 2.1 0 0 1 11 15.1V19.4A2.1 2.1 0 0 1 8.9 21.5H4.6A2.1 2.1 0 0 1 2.5 19.4V15.1A2.1 2.1 0 0 1 4.6 13ZM15.1 13H19.4A2.1 2.1 0 0 1 21.5 15.1V19.4A2.1 2.1 0 0 1 19.4 21.5H15.1A2.1 2.1 0 0 1 13 19.4V15.1A2.1 2.1 0 0 1 15.1 13Z",
+        "fill": true
+      }
+    ]
+  },
+  "file-view-list": {
+    "set": "files",
+    "paths": [
+      {
+        "d": "M3.6 4.6H20.4A1.1 1.1 0 0 1 21.5 5.7V5.7A1.1 1.1 0 0 1 20.4 6.8H3.6A1.1 1.1 0 0 1 2.5 5.7V5.7A1.1 1.1 0 0 1 3.6 4.6ZM3.6 8.8H20.4A1.1 1.1 0 0 1 21.5 9.9V9.9A1.1 1.1 0 0 1 20.4 11H3.6A1.1 1.1 0 0 1 2.5 9.9V9.9A1.1 1.1 0 0 1 3.6 8.8ZM3.6 13H20.4A1.1 1.1 0 0 1 21.5 14.1V14.1A1.1 1.1 0 0 1 20.4 15.2H3.6A1.1 1.1 0 0 1 2.5 14.1V14.1A1.1 1.1 0 0 1 3.6 13ZM3.6 17.2H20.4A1.1 1.1 0 0 1 21.5 18.3V18.3A1.1 1.1 0 0 1 20.4 19.4H3.6A1.1 1.1 0 0 1 2.5 18.3V18.3A1.1 1.1 0 0 1 3.6 17.2Z",
+        "fill": true
+      }
+    ]
   }
 } as const satisfies Record<string, IconDefinition>;
 
 export type IconName = keyof typeof iconRegistry;
 
-export const iconNames = ["arrow-down","arrow-up","clock","copy","export","filter","folder-open","folder","grid-1","import","info-circle","more","pause","people","scan-barcode","search-normal","setting-2-bold","sidebar-left","sort","star-bold","star","stop-circle","add","alert-circle","bell-fill","bell","bolt","chevron-down","chevron-left","chevron-right","close","document-fill","document","edit","folder-fill","globe","group","heart-bold","heart","home","image","link","menu","message-fill","message","microphone-slash","microphone","moon","more-fill","music","paperclip","play","refresh","reply","robot","screen","settings","share","sun","tick","video","wifi-slash","bell-solid","chat-solid","download-solid","files-solid","folder-solid","gear-solid","house-solid","sliders-solid"] as IconName[];
+export const iconNames = ["arrow-down","arrow-up","clock","copy","export","filter","folder-open","folder","grid-1","import","info-circle","more","pause","people","scan-barcode","search-normal","setting-2-bold","sidebar-left","sort","star-bold","star","stop-circle","add","alert-circle","bell-fill","bell","bolt","chevron-down","chevron-left","chevron-right","close","document-fill","document","edit","folder-fill","globe","group","heart-bold","heart","home","image","link","menu","message-fill","message","microphone-slash","microphone","moon","more-fill","music","paperclip","play","refresh","reply","robot","screen","settings","share","sun","tick","video","wifi-slash","bell-solid","chat-solid","download-solid","files-solid","folder-solid","gear-solid","house-solid","sliders-solid","player-audio-track","player-back","player-captions","player-caret-down","player-check","player-close","player-image","player-loop","player-minus","player-music","player-options","player-pause","player-play","player-plus","player-share","player-skip-back","player-skip-forward","player-speed","player-turn-auto","player-turn-landscape","player-turn-portrait","file-caret","file-kind-audio","file-kind-document","file-kind-file","file-kind-folder","file-kind-image","file-kind-video","file-more","file-tick","file-view-expanded","file-view-grid","file-view-list"] as IconName[];

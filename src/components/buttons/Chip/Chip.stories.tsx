@@ -6,6 +6,7 @@ import { Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof Chip> = {
   title: 'Chip',
+  tags: ['use/forms/choice', 'use/actions'],
   component: Chip,
   parameters: {
     docs: {

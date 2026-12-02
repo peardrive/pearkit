@@ -20,6 +20,7 @@ import { SidebarSurface } from '@/stories/helpers';
 
 const meta: Meta<typeof Sidebar> = {
   title: 'Sidebar',
+  tags: ['use/navigation/sidebar', 'use/window'],
   component: Sidebar,
   subcomponents: { SidebarHeader, SidebarSection, SidebarItem, SidebarContent, SidebarFooter, SidebarToggle } as never,
   parameters: {

@@ -93,7 +93,8 @@ function Bot({ editable }: { editable?: boolean }) {
 }
 
 const meta: Meta<typeof ProfileCard> = {
-  title: 'Components/ProfileCard',
+  title: 'ProfileCard',
+  tags: ['use/people/profile'],
   component: ProfileCard,
   parameters: {
     docs: {

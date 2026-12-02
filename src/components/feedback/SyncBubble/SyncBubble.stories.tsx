@@ -6,7 +6,8 @@ import { Column, Showcase } from '@/stories/helpers';
 import { Text } from '@/components/foundations/Text/Text';
 
 const meta: Meta<typeof SyncBubble> = {
-  title: 'Patterns/SyncBubble',
+  title: 'SyncBubble',
+  tags: ['use/feedback/status', 'use/files/transfer'],
   component: SyncBubble,
   parameters: {
     docs: {

@@ -38,7 +38,8 @@ function Live({ inset }: { inset?: number | string }) {
 }
 
 const meta: Meta<typeof Dock> = {
-  title: 'Components/Dock',
+  title: 'Dock',
+  tags: ['use/navigation/tabs', 'project/peardrive'],
   component: Dock,
   parameters: {
     docs: {

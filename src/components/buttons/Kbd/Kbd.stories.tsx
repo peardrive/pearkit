@@ -4,6 +4,7 @@ import { Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof Kbd> = {
   title: 'Kbd',
+  tags: ['use/actions'],
   component: Kbd,
   parameters: {
     docs: { description: { component: 'Keyboard shortcut hint, used inside `SearchField` (⌘F) and tooltips.' } },

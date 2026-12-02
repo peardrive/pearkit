@@ -7,6 +7,7 @@ import { WindowControls } from '@/components/frame/WindowControls/WindowControls
 
 const meta: Meta<typeof AppWindow> = {
   title: 'AppWindow & Pane',
+  tags: ['use/window'],
   component: AppWindow,
   subcomponents: { Pane, PaneBody } as never,
   parameters: {

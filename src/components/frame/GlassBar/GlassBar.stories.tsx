@@ -105,7 +105,8 @@ function ChatWithBar({ position = 'top' as 'top' | 'bottom' }) {
 }
 
 const meta: Meta<typeof GlassBar> = {
-  title: 'Components/GlassBar',
+  title: 'GlassBar',
+  tags: ['use/navigation', 'project/peardrive'],
   component: GlassBar,
   parameters: {
     docs: {

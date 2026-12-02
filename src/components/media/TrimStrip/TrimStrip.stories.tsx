@@ -12,6 +12,7 @@ const frames = demoFrames(12);
 
 const meta: Meta<typeof TrimStrip> = {
   title: 'TrimStrip',
+  tags: ['use/media/editing', 'project/pearcast'],
   component: TrimStrip,
   parameters: {
     docs: {
