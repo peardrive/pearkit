@@ -45,6 +45,8 @@ export interface TreeListProps {
   canDrop?: (drop: TreeDrop) => boolean;
   /** Asked for a row's menu: a hold, a right-click, or the three dots. `at` is in window coordinates. */
   onMenu?: (row: TreeRow, at: { x: number; y: number }) => void;
+  /** The row now on screen (the page that is open): lit the way a sidebar's chosen row is, with no checkboxes. */
+  current?: string | null;
   /** Select mode: the picked keys. Every row shows a checkbox and a tap picks it. */
   selected?: string[] | null;
   /** Also called by cmd/ctrl-click and shift-click, which start select mode with a mouse. */
@@ -79,6 +81,7 @@ export function TreeList(props: TreeListProps) {
     footer,
     refreshControl,
     selected,
+    current,
     className,
     style,
   } = props;
@@ -320,6 +323,8 @@ export function TreeList(props: TreeListProps) {
             const n = at.get(r.key),
               gone = n === undefined;
             const on = !!selected?.includes(r.key);
+            // In select mode the checkboxes say what is picked; the open page is lit only outside it.
+            const here = !selected && current === r.key;
             const start = {
               onTouchStart: () => {
                 g.key = r.key;
@@ -357,6 +362,7 @@ export function TreeList(props: TreeListProps) {
                 accessibilityRole="button"
                 accessibilityLabel={r.label}
                 aria-selected={on}
+                aria-current={here ? 'page' : undefined}
                 aria-expanded={r.container ? !!r.open : undefined}
                 accessibilityActions={[
                   { name: 'activate' },
@@ -371,6 +377,7 @@ export function TreeList(props: TreeListProps) {
                   web && 'cursor-pointer select-none',
                   into === r.key && 'rounded-lg bg-primary/20',
                   (on || (held && g.key === r.key)) && 'bg-overlay/[0.08]',
+                  here && 'rounded-lg bg-selected',
                 )}
                 style={{
                   height: gone ? 0 : rowHeight,
@@ -394,7 +401,7 @@ export function TreeList(props: TreeListProps) {
                 </View>
                 <View className="mx-2">{icon(r)}</View>
                 <View className="flex-1">
-                  <Text variant="body" weight={r.container ? 'semibold' : 'regular'} truncate>
+                  <Text variant="body" weight={r.container || here ? 'semibold' : 'regular'} truncate>
                     {r.label}
                   </Text>
                   {r.detail ? (

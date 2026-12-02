@@ -23,6 +23,7 @@ function Demo({ select = false, many = 0, ...rest }: Partial<TreeListProps> & { 
   const [open, setOpen] = useState(['Projects']);
   const [picked, setPicked] = useState<string[] | null>(select ? [] : null);
   const [said, say] = useState('');
+  const [current, setCurrent] = useState<string | null>(rest.current ?? null);
   const walk = (parent: string, depth: number): TreeRow[] =>
     nodes
       .filter((n) => n.parent === parent)
@@ -44,7 +45,11 @@ function Demo({ select = false, many = 0, ...rest }: Partial<TreeListProps> & { 
         rows={walk('root', 0)}
         selected={picked}
         onSelect={setPicked}
-        onOpen={(r) => say(`open ${r.key}`)}
+        current={current}
+        onOpen={(r) => {
+          say(`open ${r.key}`);
+          setCurrent(r.key);
+        }}
         onMenu={(r) => say(`menu ${r.key}`)}
         onToggle={(r) => setOpen((o) => (o.includes(r.key) ? o.filter((k) => k !== r.key) : [...o, r.key]))}
         onDrop={(d) => {
@@ -82,6 +87,8 @@ const meta: Meta<typeof TreeList> = {
 export default meta;
 type S = StoryObj<typeof Demo>;
 export const Playground: S = { render: (a) => <Demo {...a} /> };
+/** The row whose page is open is lit, as a sidebar's chosen row is; opening another moves the light. */
+export const CurrentRow: S = { name: 'The open row', render: () => <Demo current="Draft" /> };
 export const Selecting: S = { render: () => <Demo select /> };
 export const LongList: S = { name: 'A long list', render: () => <Demo many={60} /> };
 
