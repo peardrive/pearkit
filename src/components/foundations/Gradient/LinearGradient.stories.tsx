@@ -5,6 +5,7 @@ import { Text } from '@/components/foundations/Text/Text';
 
 const meta: Meta<typeof LinearGradient> = {
   title: 'Gradient',
+  tags: ['use/look'],
   component: LinearGradient,
   parameters: {
     docs: {

@@ -5,6 +5,7 @@ import { Text } from '@/components/foundations/Text/Text';
 
 const meta: Meta<typeof ProgressBar> = {
   title: 'ProgressBar',
+  tags: ['use/feedback/progress'],
   component: ProgressBar,
   parameters: {
     docs: {

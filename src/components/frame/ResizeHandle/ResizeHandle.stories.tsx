@@ -7,6 +7,7 @@ import { clamp } from '@/utils/format';
 
 const meta: Meta<typeof ResizeHandle> = {
   title: 'ResizeHandle',
+  tags: ['use/window', 'use/layout'],
   component: ResizeHandle,
   parameters: {
     docs: {

@@ -17,6 +17,7 @@ import { Text } from '@/components/foundations/Text/Text';
 
 const meta: Meta<typeof UpdateNotice> = {
   title: 'UpdateNotice',
+  tags: ['use/settings/updates', 'use/feedback/notice'],
   component: UpdateNotice,
   parameters: {
     layout: 'fullscreen',

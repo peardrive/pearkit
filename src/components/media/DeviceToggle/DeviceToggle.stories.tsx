@@ -6,6 +6,7 @@ import { Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof DeviceToggle> = {
   title: 'DeviceToggle',
+  tags: ['use/media/recording'],
   component: DeviceToggle,
   parameters: {
     docs: {

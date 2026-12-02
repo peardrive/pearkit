@@ -1,16 +1,37 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Icon, SearchField, Text, iconNames, iconRegistry, type IconName } from '@/index';
+import { Chip, Icon, SearchField, Text, iconNames, iconRegistry, type IconName } from '@/index';
+import { applyFilter, type Filter, type FilterAdapter } from '@/filter';
+import { ICON_USES } from '@/stories/catalog';
+
+const SETS = [
+  { set: 'vuesax', label: 'From Figma (Vuesax)' },
+  { set: 'pearkit', label: 'pearkit additions' },
+  { set: 'phosphor', label: 'Solid (Phosphor fill)' },
+  { set: 'player', label: "The media player's (player-…)" },
+  { set: 'files', label: "The file views' (file-…)" },
+] as const;
+
+/** How the shared filter reads an icon: its name, and its `use/` tags. */
+const ICON_ADAPTER: FilterAdapter<IconName> = {
+  key: (n) => n,
+  get: (n, field) => (field === 'tags' ? ICON_USES[n].map((u) => `use/${u}`) : undefined),
+  text: (n) => `${n} ${ICON_USES[n].join(' ')}`,
+};
+
+/** The top level of every use an icon has, for the chips. */
+const ICON_AREAS = [...new Set(Object.values(ICON_USES).flatMap((uses) => uses.map((u) => u.split('/')[0]!)))].sort();
 
 const meta: Meta<typeof Icon> = {
   title: 'Foundations/Icons',
+  tags: ['use/look'],
   component: Icon,
   parameters: {
     docs: {
       description: {
         component:
-          'Icons are drawn with react-native-svg, so they render everywhere and take any theme `tone` or `color`. The **vuesax** glyphs were exported verbatim from the PearDrop Figma file; **pearkit** glyphs were drawn on the same 24px / 1.5px grid. Add your own SVGs to `icons/` and run `npm run icons`.',
+          "Icons are drawn with react-native-svg, so they render everywhere and take any theme `tone` or `color`. The **vuesax** glyphs were exported verbatim from the PearDrop Figma file; **pearkit** glyphs were drawn on the same 24px / 1.5px grid; the **solid** ones (`-solid`) are Phosphor's fill weight, for an icon that stands alone (dock, folder tabs); `player-…` and `file-…` are the media player's and the file views' filled sets. Every icon lives here, in one set. The chips show the icons for one use (`stories/catalog.ts`): the same icons, never a copy. Add your own SVGs to `icons/`, run `npm run icons`, and give the new icon its uses in `stories/catalog.ts`.",
       },
     },
   },
@@ -39,22 +60,32 @@ export default meta;
 
 export const Playground: StoryObj<typeof Icon> = {};
 
+/** Every icon, from the one set. The chips filter by what an icon is for (`stories/catalog.ts`), with the shared filter. */
 export const Gallery: StoryObj<typeof Icon> = {
   render: () => {
     const [q, setQ] = useState('');
-    const list = iconNames.filter((n) => n.includes(q.toLowerCase()));
+    const [use, setUse] = useState<string | null>(null);
+    const filter: Filter = { text: q, where: use ? { tags: { $under: `use/${use}` } } : undefined };
+    const list = applyFilter(iconNames, filter, ICON_ADAPTER);
     return (
       <View className="gap-5">
         <View style={{ width: 280 }}>
           <SearchField placeholder={`Search ${iconNames.length} icons`} value={q} onChangeText={setQ} />
         </View>
-        {(['vuesax', 'pearkit'] as const).map((set) => (
-          <View key={set} className="gap-3">
-            <Text variant="overline">{set === 'vuesax' ? 'From Figma (Vuesax)' : 'pearkit additions'}</Text>
-            <View className="flex-row flex-wrap gap-2">
-              {list
-                .filter((n) => iconRegistry[n as IconName].set === set)
-                .map((n) => (
+        <View className="flex-row flex-wrap gap-2">
+          <Chip label="All" selected={use === null} onPress={() => setUse(null)} />
+          {ICON_AREAS.map((area) => (
+            <Chip key={area} label={area} selected={use === area} onPress={() => setUse(use === area ? null : area)} />
+          ))}
+        </View>
+        {SETS.map(({ set, label }) => {
+          const here = list.filter((n) => iconRegistry[n].set === set);
+          if (!here.length) return null;
+          return (
+            <View key={set} className="gap-3">
+              <Text variant="overline">{label}</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {here.map((n) => (
                   <View
                     key={n}
                     className="h-[86px] w-[104px] items-center justify-center gap-2 rounded-lg border border-overlay/[0.06] bg-overlay/[0.03]"
@@ -65,9 +96,10 @@ export const Gallery: StoryObj<typeof Icon> = {
                     </Text>
                   </View>
                 ))}
+              </View>
             </View>
-          </View>
-        ))}
+          );
+        })}
       </View>
     );
   },

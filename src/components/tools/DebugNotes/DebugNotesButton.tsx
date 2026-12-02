@@ -3,6 +3,8 @@ import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react
 import { cn } from '@/utils/cn';
 import { Icon } from '@/icons/Icon';
 import { Text } from '@/components/foundations/Text/Text';
+import { StatusDot } from '@/components/feedback/Status/StatusDot';
+import { networkStateMeta, type NetworkState } from '@/components/tools/NetworkStatus/NetworkStatusCard';
 import type { DebugNotes, StoppedNote } from '@/debug';
 
 /* ───────────────────────── useDebugNotes ───────────────────────── */
@@ -116,6 +118,14 @@ export interface DebugNotesButtonProps {
   onIdleClick?: () => void | Promise<void>;
   /** The note was stopped and saved. */
   onStopped?: (saved: StoppedNote | null) => void;
+  /**
+   * Whether the device that reads the notes (the Mac pulling a phone's notes) is connected right now: a small dot
+   * at the button's corner, green and glowing when it is, grey when not, amber and breathing while connecting.
+   * Omit it when nothing is known.
+   */
+  connection?: NetworkState;
+  /** Words for the dot (screen readers, tooltips). Default: "Connected" / "Connecting…" / "Offline". */
+  connectionLabel?: string;
   size?: 'sm' | 'md';
   className?: string;
   style?: StyleProp<ViewStyle>;
@@ -128,7 +138,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 
 /**
  * The debug-notes button: a mic when idle; while a note records, red, with a
- * five-bar level following the voice and the clock — nothing else (Guy, memo
+ * five-bar level following the voice and the clock — nothing else (Sam, memo
  * 2026-10-22: "it should never actually show recording … the red and the
  * counting is enough"). Grey instead of red when the note runs without a
  * microphone. Press to start, press again to stop and save. The look is
@@ -141,6 +151,8 @@ export function DebugNotesButton({
   label = 'Debug notes',
   onIdleClick,
   onStopped,
+  connection,
+  connectionLabel,
   size = 'sm',
   className,
   style,
@@ -191,24 +203,19 @@ export function DebugNotesButton({
       ? 'h-8 pl-2.5 pr-3'
       : 'h-7 pl-2 pr-2.5';
   const barMax = compact ? 8 : 15;
+  const link = connection ? (connectionLabel ?? networkStateMeta[connection].label) : null;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={
-        s.stopping
-          ? 'Saving the debug note'
-          : s.active
-            ? `Stop the debug note (${clock(s.seconds)}, ${s.steps} steps)`
-            : 'Start a debug note'
-      }
+      accessibilityLabel={`${s.stopping ? 'Saving the debug note' : s.active ? `Stop the debug note (${clock(s.seconds)}, ${s.steps} steps)` : 'Start a debug note'}${link ? ` · ${link}` : ''}`}
       accessibilityHint={hint}
       accessibilityState={{ selected: s.active, busy: s.stopping }}
       onPress={press}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
       className={cn(
-        'flex-row items-center gap-1.5 self-start rounded-full border',
+        'relative flex-row items-center gap-1.5 self-start rounded-full border',
         box,
         Platform.OS === 'web' && 'cursor-pointer select-none app-region-no-drag',
         !s.active && 'border-overlay/[0.08] bg-overlay/[0.06] hover:bg-overlay/10 active:bg-overlay/[0.14]',
@@ -251,6 +258,21 @@ export function DebugNotesButton({
           {label}
         </Text>
       )}
+      {connection ? (
+        <View
+          className="absolute -bottom-px -right-px rounded-full border border-pane bg-pane p-px"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          {...({ dataSet: { connection } } as object)}
+        >
+          <StatusDot
+            tone={networkStateMeta[connection].tone}
+            size={6}
+            glow={connection === 'connected'}
+            pulse={connection === 'connecting'}
+          />
+        </View>
+      ) : null}
     </Pressable>
   );
 }

@@ -39,6 +39,7 @@ export const textTone: Record<ColorToken, string> = {
   'qr-foreground': 'text-qr-foreground',
   playhead: 'text-playhead',
   rec: 'text-rec',
+  selection: 'text-selection',
 };
 
 /** Semantic status tones shared by StatusPill, StatusDot, CountBadge, SidebarItem… */

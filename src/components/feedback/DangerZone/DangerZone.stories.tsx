@@ -5,6 +5,7 @@ import { DangerZone } from './DangerZone';
 
 const meta: Meta<typeof DangerZone> = {
   title: 'DangerZone',
+  tags: ['use/feedback/confirm', 'use/settings', 'project/peardrop'],
   component: DangerZone,
   parameters: {
     docs: { description: { component: 'A destructive action with its consequence spelled out next to it.' } },

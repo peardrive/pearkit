@@ -4,6 +4,7 @@ import { PearDropDesktop } from './PearDropDesktop';
 
 const meta: Meta<typeof PearDropDesktop> = {
   title: 'Layouts/PearDrop Desktop',
+  tags: ['use/files/sharing', 'use/window', 'project/peardrop'],
   component: PearDropDesktop,
   parameters: {
     layout: 'fullscreen',

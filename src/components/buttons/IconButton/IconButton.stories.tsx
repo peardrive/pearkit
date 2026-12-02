@@ -6,6 +6,7 @@ import { Column, Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof IconButton> = {
   title: 'IconButton',
+  tags: ['use/actions'],
   component: IconButton,
   parameters: {
     docs: {

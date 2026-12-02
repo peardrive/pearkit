@@ -118,6 +118,7 @@ function Demo({ mode: startMode, columns, compact, menu, width, height, onOpen, 
 
 const meta: Meta<typeof Demo> = {
   title: 'FileViews',
+  tags: ['use/files/browsing', 'project/peardrop'],
   component: Demo,
   parameters: {
     layout: 'centered',
@@ -224,6 +225,56 @@ function SwitcherDemo({ compact = false }: { compact?: boolean }) {
     </View>
   );
 }
+
+// Where every shared file is always shared, "Active" says nothing: a file is on this device (a small tick, no
+// word) or it is not (its status says so).
+const HERE_OR_NOT: FileViewItem[] = [
+  {
+    id: 'h1',
+    name: 'Harbour at dusk.mp4',
+    kind: 'video',
+    thumbnail: videoDusk,
+    detail: '1.2 GB · Ana · 14:02',
+    here: true,
+  },
+  { id: 'h2', name: 'app-spaces-standard.md', kind: 'document', detail: '14 KB · Sam · 13:40', here: true },
+  moving({ id: 'h3', name: 'Ridge photo.jpg', kind: 'image', detail: '4.1 MB · Ana · 13:12' }, down(48)),
+  {
+    id: 'h4',
+    name: 'transfer-speeds.csv',
+    kind: 'document',
+    detail: '88 KB · Ana · 12:51',
+    status: 'Not downloaded',
+    tone: 'plain',
+  },
+  {
+    id: 'h5',
+    name: 'old-build.zip',
+    kind: 'file',
+    detail: '212 MB · Sam · Monday',
+    status: 'Not downloaded',
+    tone: 'plain',
+    dim: true,
+  },
+];
+
+function OnThisDeviceDemo() {
+  return (
+    <View style={{ flexDirection: 'row', gap: 24, flexWrap: 'wrap' }}>
+      {(['list', 'expanded', 'grid'] as const).map((mode) => (
+        <View
+          key={mode}
+          style={{ width: 360, height: 420, backgroundColor: '#111', borderRadius: 16, overflow: 'hidden' }}
+        >
+          <FileViews items={HERE_OR_NOT} mode={mode} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** `here`: a small tick for a file that is on this device, in place of a word. */
+export const OnThisDevice: Story = { parameters: { layout: 'padded' }, render: () => <OnThisDeviceDemo /> };
 
 const PIE_STEPS = [0, 12, 37, 62, 88] as const;
 

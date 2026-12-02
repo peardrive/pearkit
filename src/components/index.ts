@@ -1,5 +1,6 @@
 // Primitives
 export * from './foundations/Text/Text';
+export * from './foundations/MarkdownText/MarkdownText';
 export * from './buttons/Button/Button';
 export * from './buttons/IconButton/IconButton';
 export * from './feedback/Tooltip/Tooltip';
@@ -19,8 +20,10 @@ export * from './people/Avatar/Avatar';
 export * from './people/PeerChip/PeerChip';
 export * from './buttons/Chip/Chip';
 export * from './files/QRCode/QRCode';
+export * from './files/QRScanner/QRScanner';
 export * from './input/LinkField/LinkField';
 export * from './files/KeyValueList/KeyValueList';
+export * from './tools/AccessList/AccessList';
 export * from './feedback/EmptyState/EmptyState';
 export * from './media/MediaNotice/MediaNotice';
 export * from './foundations/Gradient/LinearGradient';
@@ -38,6 +41,9 @@ export * from './frame/Toolbar/Toolbar';
 export * from './frame/PaneHeader/PaneHeader';
 export * from './frame/Layout/AppWindow';
 export * from './frame/FolderTabs/FolderTabs';
+export * from './frame/GlassBar/GlassBar';
+export * from './frame/Dock/Dock';
+export * from './frame/OrgTabs/OrgTabs';
 
 // PearDrop patterns
 export * from './tools/NetworkStatus/NetworkStatusCard';
@@ -76,6 +82,28 @@ export * from './input/TextField/TextField';
 export * from './feedback/Dialog/Dialog';
 export { enterPressesMain, type EnterKey } from './feedback/Dialog/enterKey';
 
+export * from './buttons/Toggle/Toggle';
+export * from './buttons/SegmentedControl/SegmentedControl';
+export * from './buttons/Menu/Menu';
+export * from './input/EmojiPicker/EmojiPicker';
+export * from './feedback/Toast/Toast';
+export * from './input/DropZone/DropZone';
+
+// Chat: the message list and the composer every app shares
+export * from './conversation/Chat/Chat';
+
+// Feed, settings and profiles
+export * from './conversation/ActivityFeed/ActivityFeed';
+export * from './frame/SettingsBlock/SettingsBlock';
+export * from './people/ProfileCard/ProfileCard';
+export * from './frame/HomeBlock/HomeBlock';
+
+// First-run setup: one step at a time, a few ways to do each, a standing notice for a step skipped
+export * from './tools/Setup/setupLogic';
+export * from './tools/Setup/SetupStep';
+export * from './tools/Setup/ChoiceCard';
+export * from './tools/Setup/CalloutBlock';
+
 export * from './conversation/Social/SocialBar';
 export * from './conversation/Social/CommentThread';
 export * from './conversation/Social/CommentBox';
@@ -86,12 +114,17 @@ export * from './files/Order/useOrderedSelection';
 
 // Media
 export * from './media/MediaPlayer';
+export * from './media/MediaViewer';
 
 // Files
 export * from './files/FileViews';
+export * from './files/TreeList';
 
 // Share states: the universal words, colours and progress bar
 export * from './files/ShareState';
 // In-app tools
 export * from './tools/UpdateNotice/UpdateNotice';
+export * from './tools/UpdatesPanel/UpdatesPanel';
 export * from './tools/DebugNotes/DebugNotesButton';
+// Where one item stands with the other device (a note and the Mac that pulls it)
+export * from './feedback/SyncBubble/SyncBubble';
