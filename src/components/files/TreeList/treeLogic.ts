@@ -15,8 +15,10 @@ export interface TreeRow {
   locked?: boolean;
   /** A quiet second line. */
   detail?: string;
-  /** Shown at the right end (a count). */
+  /** Shown at the right end (a count). The list's `renderTrailing` wins over it. */
   trailing?: string;
+  /** Something inside is being worked on: the row breathes (a slow, faint pulse), still under reduced motion. */
+  busy?: boolean;
 }
 export interface TreeHit {
   key: string;

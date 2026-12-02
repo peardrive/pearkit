@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { expect, waitFor } from 'storybook/test';
+import { CountBadge } from '@/components/feedback/Badge/CountBadge';
 import { Text } from '@/components/foundations/Text/Text';
 import { TreeList, type TreeListProps } from './TreeList';
 import type { TreeRow } from './treeLogic';
@@ -15,7 +16,12 @@ const START: Node[] = [
   { key: 'Running', parent: 'root' },
   { key: 'Chapter 1', parent: 'root' },
 ];
-function Demo({ select = false, many = 0, ...rest }: Partial<TreeListProps> & { select?: boolean; many?: number }) {
+function Demo({
+  select = false,
+  many = 0,
+  busy = [],
+  ...rest
+}: Partial<TreeListProps> & { select?: boolean; many?: number; busy?: string[] }) {
   const [nodes, setNodes] = useState<Node[]>([
     ...START,
     ...Array.from({ length: many }, (_, i) => ({ key: `Note ${i + 1}`, parent: 'root' })),
@@ -34,6 +40,7 @@ function Demo({ select = false, many = 0, ...rest }: Partial<TreeListProps> & { 
           label: n.key,
           depth,
           open: isOpen,
+          busy: busy.includes(n.key),
           trailing: n.container ? String(nodes.filter((x) => x.parent === n.key).length) : undefined,
         };
         return n.container && isOpen ? [row, ...walk(n.key, depth + 1)] : [row];
@@ -89,6 +96,24 @@ type S = StoryObj<typeof Demo>;
 export const Playground: S = { render: (a) => <Demo {...a} /> };
 /** The row whose page is open is lit, as a sidebar's chosen row is; opening another moves the light. */
 export const CurrentRow: S = { name: 'The open row', render: () => <Demo current="Draft" /> };
+/** Work going on inside a folder: the folder breathes, and the app draws its own count at the right end. */
+export const Busy: S = {
+  name: 'Something is happening inside',
+  render: () => (
+    <Demo
+      busy={['Projects', 'Running']}
+      renderTrailing={(r) =>
+        r.key === 'Projects' ? (
+          <CountBadge value={2} tone="primary" />
+        ) : r.trailing ? (
+          <Text variant="caption" tone="muted">
+            {r.trailing}
+          </Text>
+        ) : null
+      }
+    />
+  ),
+};
 export const Selecting: S = { render: () => <Demo select /> };
 export const LongList: S = { name: 'A long list', render: () => <Demo many={60} /> };
 

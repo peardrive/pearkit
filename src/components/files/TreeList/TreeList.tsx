@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
+  Animated,
   PanResponder,
   Platform,
   Pressable,
@@ -28,6 +30,8 @@ import {
 } from './treeLogic';
 
 const HOLD_MS = 350;
+/** One breath of a busy row: in and out, slow enough to be felt rather than watched. */
+const BREATH_MS = 1600;
 const SLOP = 6;
 const SWIPE = 56;
 const web = Platform.OS === 'web';
@@ -52,6 +56,8 @@ export interface TreeListProps {
   /** Also called by cmd/ctrl-click and shift-click, which start select mode with a mouse. */
   onSelect?: (keys: string[]) => void;
   renderIcon?: (row: TreeRow, color: string) => React.ReactNode;
+  /** Drawn at the right end in place of the row's `trailing` text (a CountBadge, say). Wins over `trailing`. */
+  renderTrailing?: (row: TreeRow) => React.ReactNode;
   /** Row height in px. Default 40. */
   rowHeight?: number;
   /** Indent per level in px. Default 18. */
@@ -386,6 +392,7 @@ export function TreeList(props: TreeListProps) {
                   transform: [{ translateY: !gone && gapAt >= 0 && n >= gapAt ? rowHeight : 0 }],
                 }}
               >
+                {r.busy ? <Breath /> : null}
                 {selected ? (
                   <View
                     className={cn(
@@ -410,7 +417,9 @@ export function TreeList(props: TreeListProps) {
                     </Text>
                   ) : null}
                 </View>
-                {r.trailing ? (
+                {props.renderTrailing ? (
+                  props.renderTrailing(r)
+                ) : r.trailing ? (
                   <Text variant="caption" tone="muted">
                     {r.trailing}
                   </Text>
@@ -455,5 +464,55 @@ export function TreeList(props: TreeListProps) {
         </View>
       ) : null}
     </View>
+  );
+}
+
+/**
+ * The busy row's breath: a faint primary tint behind the row that swells and fades. Under reduced motion it
+ * holds still at half strength, so the row is still marked.
+ */
+function Breath() {
+  const { colors } = useTheme();
+  const level = useRef(new Animated.Value(0.5)).current;
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    let on = true;
+    AccessibilityInfo.isReduceMotionEnabled?.()
+      .then((v) => on && setStill(!!v))
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', (v) => setStill(!!v));
+    return () => {
+      on = false;
+      sub?.remove?.();
+    };
+  }, []);
+  useEffect(() => {
+    if (still) {
+      level.setValue(0.5);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(level, { toValue: 1, duration: BREATH_MS / 2, useNativeDriver: !web }),
+        Animated.timing(level, { toValue: 0, duration: BREATH_MS / 2, useNativeDriver: !web }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [still, level]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: 2,
+        bottom: 2,
+        left: 4,
+        right: 4,
+        borderRadius: 8,
+        backgroundColor: colors.primary,
+        opacity: level.interpolate({ inputRange: [0, 1], outputRange: [0.04, 0.14] }),
+      }}
+    />
   );
 }
