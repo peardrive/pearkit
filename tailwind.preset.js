@@ -48,6 +48,7 @@ const tokens = [
   'qr-foreground',
   'playhead',
   'rec',
+  'selection',
 ];
 
 const colors = Object.fromEntries(tokens.map((t) => [t, `rgb(var(--pk-${t}) / <alpha-value>)`]));

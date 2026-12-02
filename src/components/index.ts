@@ -20,6 +20,7 @@ export * from './people/Avatar/Avatar';
 export * from './people/PeerChip/PeerChip';
 export * from './buttons/Chip/Chip';
 export * from './files/QRCode/QRCode';
+export * from './files/QRScanner/QRScanner';
 export * from './input/LinkField/LinkField';
 export * from './files/KeyValueList/KeyValueList';
 export * from './tools/AccessList/AccessList';
