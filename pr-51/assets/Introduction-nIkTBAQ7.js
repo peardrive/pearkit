@@ -1,0 +1,25 @@
+import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{O as t}from"./iframe-DV6-TpcE.js";import{i as n,r}from"./react-BfaX7MxJ.js";import{o as i,s as a}from"./blocks-B3tez4mc.js";function o(e){let t={a:`a`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,strong:`strong`,ul:`ul`,...n(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(i,{title:`Introduction`}),`
+`,(0,c.jsx)(t.h1,{id:`pearkit`,children:`pearkit`}),`
+`,(0,c.jsxs)(t.p,{children:[(0,c.jsx)(t.strong,{children:`One set of React components for React Native and Electron.`}),` pearkit is styled with Tailwind through NativeWind and themed at runtime. It is the UI layer of the PearDrive apps, and the components here were broken down from the PearDrop desktop design.`]}),`
+`,(0,c.jsx)(t.h2,{id:`how-it-is-built`,children:`How it is built`}),`
+`,(0,c.jsxs)(t.p,{children:[`Every component is made from React Native primitives: `,(0,c.jsx)(t.code,{children:`View`}),`, `,(0,c.jsx)(t.code,{children:`Text`}),`, `,(0,c.jsx)(t.code,{children:`Pressable`}),`, `,(0,c.jsx)(t.code,{children:`TextInput`}),` and `,(0,c.jsx)(t.code,{children:`react-native-svg`}),`. On iOS and Android those render as native views. In Electron they render to the DOM through `,(0,c.jsx)(t.code,{children:`react-native-web`}),`. There is no second implementation hiding behind the scenes.`]}),`
+`,(0,c.jsxs)(t.p,{children:[`Styling goes through `,(0,c.jsx)(t.code,{children:`className`}),`. The same Tailwind classes compile to CSS on the web and to native styles on a phone, which is why a component can look and behave the same in both places. Every component accepts `,(0,c.jsx)(t.code,{children:`className`}),` and `,(0,c.jsx)(t.code,{children:`style`}),` on its root, and your classes win because the result is merged with `,(0,c.jsx)(t.code,{children:`tailwind-merge`}),`.`]}),`
+`,(0,c.jsxs)(t.p,{children:[`The theme is the third layer. `,(0,c.jsx)(t.code,{children:`ThemeProvider`}),` turns a theme object into CSS variables, and the Tailwind preset maps colour classes to those variables. A class such as `,(0,c.jsx)(t.code,{children:`bg-primary`}),` follows the active theme, including opacity modifiers, so switching themes does not require a rebuild. Themes can be changed, nested or derived while the app is running.`]}),`
+`,(0,c.jsx)(t.h2,{id:`what-is-in-the-documentation`,children:`What is in the documentation`}),`
+`,(0,c.jsx)(t.p,{children:`The sidebar is organised the same way as the library. Foundations covers the colours, type, icons and themes. The component categories cover the pieces you build a screen with: buttons, inputs, feedback, files, media, conversation and the frame of the window. The Tools and Layouts sections show complete features and whole screens assembled from those pieces.`}),`
+`,(0,c.jsx)(t.p,{children:`Each category opens with an overview. The overview explains what belongs in the category and how to think about the boundary; it does not repeat the list of components, because the stories in the same section already do that. If you want to see a piece in action, open its story. If you want to understand why it exists, read the overview.`}),`
+`,(0,c.jsxs)(t.p,{children:[`The `,(0,c.jsx)(t.strong,{children:`Theme`}),` switcher in the toolbar rerenders a story in Pear Dark, Pear Light or a custom theme. The docs pages themselves stay in the dark documentation theme, but the stories inside them follow the switcher.`]}),`
+`,(0,c.jsx)(t.h2,{id:`starting-a-new-app`,children:`Starting a new app`}),`
+`,(0,c.jsx)(t.p,{children:`The official setup lives in two boilerplates, one for each platform. They are the recommended starting point after installing pearkit, and they already contain the wiring that the platform guides describe.`}),`
+`,(0,c.jsxs)(t.ul,{children:[`
+`,(0,c.jsx)(t.li,{children:(0,c.jsx)(t.a,{href:`https://github.com/peardrive/electron-app-boilerplate`,rel:`nofollow`,children:`Electron app boilerplate`})}),`
+`,(0,c.jsx)(t.li,{children:(0,c.jsx)(t.a,{href:`https://github.com/peardrive/react-native-app-boilerplate`,rel:`nofollow`,children:`React Native app boilerplate`})}),`
+`]}),`
+`,(0,c.jsx)(t.p,{children:`If the app already exists, the getting started guide walks through the same setup by hand.`}),`
+`,(0,c.jsx)(t.h2,{id:`next`,children:`Next`}),`
+`,(0,c.jsxs)(t.ul,{children:[`
+`,(0,c.jsx)(t.li,{children:(0,c.jsx)(t.a,{href:`?path=/docs/docs-getting-started--docs`,children:`Getting started`})}),`
+`,(0,c.jsx)(t.li,{children:(0,c.jsx)(t.a,{href:`?path=/docs/docs-theming--docs`,children:`Theming`})}),`
+`,(0,c.jsxs)(t.li,{children:[(0,c.jsx)(t.a,{href:`?path=/docs/docs-electron--docs`,children:`Electron`}),` · `,(0,c.jsx)(t.a,{href:`?path=/docs/docs-react-native--docs`,children:`React Native`})]}),`
+`,(0,c.jsxs)(t.li,{children:[(0,c.jsx)(t.a,{href:`?path=/docs/docs-contributing--docs`,children:`Contributing`}),` · `,(0,c.jsx)(t.a,{href:`?path=/docs/docs-releasing--docs`,children:`Releasing`})]}),`
+`]})]})}function s(e={}){let{wrapper:t}={...n(),...e.components};return t?(0,c.jsx)(t,{...e,children:(0,c.jsx)(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=t(),r(),a()})))()}l();export{s as default};
