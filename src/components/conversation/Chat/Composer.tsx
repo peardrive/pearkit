@@ -19,12 +19,12 @@ export interface ComposerProps {
   /** Who is being answered: shown above the field, with a mark to stop answering. */
   replyTo?: { name: string; text: string } | null;
   onCancelReply?: () => void;
-  /** Shows a paperclip before the field that calls this. */
+  /** Shows a paperclip inside the field, at its right end, that calls this (to pick a file). */
   onAttach?: () => void;
   /** How many lines the field grows to before it scrolls. Default 6. */
   maxLines?: number;
   disabled?: boolean;
-  /** Anything else before the field (after the paperclip). */
+  /** Anything else before the field. */
   leading?: ReactNode;
   /** Anything else after the field, before Send. */
   trailing?: ReactNode;
@@ -38,8 +38,8 @@ export interface ComposerProps {
 }
 
 /**
- * Where a message is written: a pill-shaped field that grows with its text, Send at its right, a paperclip at
- * its left, and a banner while answering somebody. On a keyboard, Enter sends and Shift+Enter starts a new line;
+ * Where a message is written: a pill-shaped field that grows with its text, a paperclip inside it at its right
+ * end, Send beside it, and a banner while answering somebody. On a keyboard, Enter sends and Shift+Enter starts a new line;
  * a phone's Return key is a new line, and the button sends.
  */
 export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, ComposerProps>(function Composer(
@@ -99,16 +99,6 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
         </View>
       ) : null}
       <View className="flex-row items-end gap-1.5" style={{ padding: compact ? 8 : 10 }}>
-        {onAttach ? (
-          <IconButton
-            icon="paperclip"
-            size={buttonSize}
-            variant="subtle"
-            accessibilityLabel="Attach"
-            onPress={onAttach}
-            disabled={disabled}
-          />
-        ) : null}
         {leading}
         <View
           className={cn(
@@ -175,6 +165,19 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
               inputStyle,
             ]}
           />
+          {onAttach ? (
+            // Inside the field, so it reads as part of writing a message; it sits on the last line as the text grows.
+            <IconButton
+              icon="paperclip"
+              size="sm"
+              variant="ghost"
+              accessibilityLabel="Attach a file"
+              onPress={onAttach}
+              disabled={disabled}
+              className="-mr-[9px] ml-1"
+              style={{ marginVertical: (LINE - 30) / 2 }}
+            />
+          ) : null}
         </View>
         {trailing}
         <IconButton
