@@ -10,7 +10,7 @@ const meta: Meta<typeof Icon> = {
     docs: {
       description: {
         component:
-          'Icons are drawn with react-native-svg, so they render everywhere and take any theme `tone` or `color`. The **vuesax** glyphs were exported verbatim from the PearDrop Figma file; **pearkit** glyphs were drawn on the same 24px / 1.5px grid. Add your own SVGs to `icons/` and run `npm run icons`.',
+          "Icons are drawn with react-native-svg, so they render everywhere and take any theme `tone` or `color`. The **vuesax** glyphs were exported verbatim from the PearDrop Figma file; **pearkit** glyphs were drawn on the same 24px / 1.5px grid; the **solid** ones (`-solid`) are Phosphor's fill weight, the family of the media player's icons, for an icon that stands alone (dock, folder tabs). Add your own SVGs to `icons/` and run `npm run icons`.",
       },
     },
   },
@@ -48,9 +48,15 @@ export const Gallery: StoryObj<typeof Icon> = {
         <View style={{ width: 280 }}>
           <SearchField placeholder={`Search ${iconNames.length} icons`} value={q} onChangeText={setQ} />
         </View>
-        {(['vuesax', 'pearkit'] as const).map((set) => (
+        {(['vuesax', 'pearkit', 'phosphor'] as const).map((set) => (
           <View key={set} className="gap-3">
-            <Text variant="overline">{set === 'vuesax' ? 'From Figma (Vuesax)' : 'pearkit additions'}</Text>
+            <Text variant="overline">
+              {set === 'vuesax'
+                ? 'From Figma (Vuesax)'
+                : set === 'pearkit'
+                  ? 'pearkit additions'
+                  : "Solid (Phosphor fill, the media player's family)"}
+            </Text>
             <View className="flex-row flex-wrap gap-2">
               {list
                 .filter((n) => iconRegistry[n as IconName].set === set)

@@ -14,15 +14,24 @@ The three views are `FileListRow`, `FileExpandedRow` and `FileGridCell`. The lis
 
 ## The rules it holds
 
-**One file record, three views.** Every view draws from the same `FileViewItem`, which carries the id, name, kind, status, tone, download progress, detail, thumbnail, dim and selected state, plus whatever else the app keeps in `extra`. Switching views never changes what is known about a file.
-
-**The status is one state, never a chain.** `transferStatus()` speaks the same words as the rest of pearkit: “Sharing 12%” or “Downloading 12%” while it moves, then “Active”. It never produces something like “Saved · Sharing · 12%”. `transferTone()` and `transferBar()` supply the colour and the bar that go with that state.
-
-**The pie is for downloads only.** `downloadPie()` gives a file a download value between zero and one while it is arriving, and nothing otherwise. An upload shows its progress in the status line instead.
-
-**Four across, in three sizes.** `gridMetrics(width)` fits four square tiles to any width, and the two lines of text under a tile grow with it through `gridText`. `GRID_SIZES` are the three choices a person has: large with three across, medium with four, and small with five.
-
-**The view icons share one gap.** Each icon reads as separate things: four thin lines, three solid blocks and four solid squares. They are drawn by `scripts/draw-own-icons.mjs`.
+- **One file record, three views.** Every view draws from `FileViewItem` (`id`, `name`, `kind`,
+  `status`, `tone`, `download`, `detail`, `thumbnail`, `dim`, `selected`, `here`, and the app's own
+  record in `extra`). Switching views never changes what is known about a file.
+- **Here is a tick, not a word.** `here: true` draws a small tick in the text's colour where the
+  state is said (the end of a list line, before the detail of an expanded row, under a grid
+  tile), and a screen reader hears "on this device". Off by default. It is for an app where a
+  shared file is always shared, so "Active" tells nothing: a file is here, or its `status` says
+  it is not ("Not downloaded").
+- **The status is one state, never a chain.** `transferStatus()` speaks the universal words of
+  `ShareState`: "Sharing 12%" or "Downloading 12%" while it moves, then "Active". Nothing like
+  "Saved · Sharing · 12%". `transferTone()` and `transferBar()` give the colour and the bar.
+- **The pie is for downloads only.** `downloadPie()` gives a file its `download` (0 to 1) while it
+  is arriving and nothing otherwise. An upload shows how far it is in its status line.
+- **Four across, in three sizes.** `gridMetrics(width)` fits four square tiles to any width; the
+  two lines of text under a tile grow with it (`gridText`). `GRID_SIZES` are the three a person
+  chooses between: Large (3 across), Medium (4), Small (5).
+- **The view icons share one gap**, so each reads as separate things: four thin lines, three
+  solid blocks, four solid squares. They are drawn by `scripts/draw-own-icons.mjs`.
 
 ## Using it
 

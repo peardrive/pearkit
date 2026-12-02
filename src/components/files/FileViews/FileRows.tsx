@@ -13,6 +13,7 @@ import {
   GRID_TEXT_SPILL,
   LIST_ROW_HEIGHT,
   LIST_THUMB,
+  fileViewSpoken,
   fitTextSize,
   gridText,
   type FileViewKind,
@@ -67,6 +68,9 @@ export const DARK_FILE_VIEW_COLORS: FileViewColors = {
 /** The app's own picture for a file (a video frame, its own icon). Return null to get the standard one. */
 export type RenderFileThumb<Extra = unknown> = (item: FileViewItem<Extra>, size: number) => ReactNode;
 
+/** The side of the small tick that says a file is on this device (`item.here`). */
+const HERE_TICK = 13;
+
 const KIND_ICON: Record<FileViewKind, FileViewIconName> = {
   image: 'kind-image',
   video: 'kind-video',
@@ -87,9 +91,7 @@ function barColors(colors: FileViewColors): ShareBarColors {
   return colors.bar ?? shareBarColorsFrom({ busy: colors.busy, good: colors.good });
 }
 
-function spoken(item: FileViewItem): string {
-  return item.status ? `${item.name}, ${item.status}` : item.name;
-}
+const spoken = fileViewSpoken;
 
 // ---------------------------------------------------------------------------------------------
 // The picture
@@ -208,6 +210,7 @@ export function FileListRow<Extra = unknown>({
           {item.status}
         </Text>
       ) : null}
+      {item.here ? <FileViewIcon name="tick" size={HERE_TICK} color={colors.text} /> : null}
     </Pressable>
   );
 }
@@ -247,18 +250,25 @@ export function FileGridCell<Extra = unknown>({
       >
         {item.name}
       </Text>
-      <Text
-        style={[
-          styles.gridStatus,
-          { color: toneColor(item.tone, colors), fontSize: stateSize, lineHeight: text.statusLine },
-        ]}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={GRID_STATUS_SHRINK}
-        maxFontSizeMultiplier={1.15}
-      >
-        {state}
-      </Text>
+      {item.here && !(item.shortStatus ?? item.status) ? (
+        // on this device and nothing else to say: the tick alone, on the line the state would take
+        <View style={[styles.gridHere, { height: text.statusLine }]}>
+          <FileViewIcon name="tick" size={Math.round(text.status)} color={colors.text} />
+        </View>
+      ) : (
+        <Text
+          style={[
+            styles.gridStatus,
+            { color: toneColor(item.tone, colors), fontSize: stateSize, lineHeight: text.statusLine },
+          ]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={GRID_STATUS_SHRINK}
+          maxFontSizeMultiplier={1.15}
+        >
+          {state}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -279,6 +289,15 @@ export function FileExpandedRow<Extra = unknown>({
   renderThumb,
 }: FileRowProps<Extra> & { divider?: boolean; onMore?: () => void }) {
   const under = item.status ?? item.detail ?? '';
+  const underLine = under ? (
+    <Text
+      style={[styles.expandedUnder, item.here && styles.expandedUnderBeside, { color: colors.muted }]}
+      numberOfLines={1}
+    >
+      {item.status ? <Text style={{ color: toneColor(item.tone, colors) }}>{item.status}</Text> : null}
+      {item.status && item.detail ? ` · ${item.detail}` : item.status ? null : under}
+    </Text>
+  ) : null;
   return (
     <View
       style={[
@@ -303,12 +322,15 @@ export function FileExpandedRow<Extra = unknown>({
           <Text style={[styles.expandedName, { color: colors.text }]} numberOfLines={1} ellipsizeMode="middle">
             {item.name}
           </Text>
-          {under ? (
-            <Text style={[styles.expandedUnder, { color: colors.muted }]} numberOfLines={1}>
-              {item.status ? <Text style={{ color: toneColor(item.tone, colors) }}>{item.status}</Text> : null}
-              {item.status && item.detail ? ` · ${item.detail}` : item.status ? null : under}
-            </Text>
-          ) : null}
+          {item.here ? (
+            // on this device: the tick, then whatever else there is to say
+            <View style={styles.expandedHere}>
+              <FileViewIcon name="tick" size={HERE_TICK} color={colors.text} />
+              {underLine}
+            </View>
+          ) : (
+            underLine
+          )}
           {item.bar ? (
             <ShareProgressBar
               value={item.bar.value}
@@ -376,6 +398,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
+  gridHere: { alignItems: 'center', justifyContent: 'center' },
   gridStatus: {
     marginHorizontal: -GRID_TEXT_SPILL,
     fontWeight: '500',
@@ -399,6 +422,8 @@ const styles = StyleSheet.create({
   expandedText: { flex: 1, gap: 3 },
   expandedName: { fontSize: 16, fontWeight: '600' },
   expandedUnder: { fontSize: 13, fontWeight: '500' },
+  expandedHere: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  expandedUnderBeside: { flexShrink: 1 },
   expandedBar: { marginTop: 3 },
   more: {
     width: 32,

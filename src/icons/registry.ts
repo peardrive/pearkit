@@ -9,11 +9,15 @@ export interface IconPath {
   strokeLinecap?: 'round' | 'butt' | 'square';
   strokeLinejoin?: 'round' | 'miter' | 'bevel';
   strokeMiterlimit?: number;
+  /** The path has holes drawn the other way round (fill-rule evenodd). */
+  evenodd?: boolean;
 }
 
 export interface IconDefinition {
-  /** Where the glyph comes from: `vuesax` (Figma) or `pearkit` (drawn for the kit). */
-  set: 'vuesax' | 'pearkit';
+  /** Where the glyph comes from: `vuesax` (Figma), `pearkit` (drawn for the kit) or `phosphor` (solid, "fill" weight). */
+  set: 'vuesax' | 'pearkit' | 'phosphor';
+  /** The side of the square the glyph is drawn in. 24 when left out. */
+  box?: number;
   paths: IconPath[];
 }
 
@@ -624,6 +628,62 @@ export const iconRegistry = {
       }
     ]
   },
+  "bell-fill": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M12 2.5A1.4 1.4 0 0 1 13.4 3.9V4.45A6.3 6.3 0 0 1 18.2 10.6V14.1L19.9 16.5C20.5 17.3 19.9 18.4 18.9 18.4H5.1C4.1 18.4 3.5 17.3 4.1 16.5L5.8 14.1V10.6A6.3 6.3 0 0 1 10.6 4.45V3.9A1.4 1.4 0 0 1 12 2.5ZM9.2 19.6H14.8A2.8 2.8 0 0 1 9.2 19.6Z",
+        "fill": true
+      }
+    ]
+  },
+  "bell": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M12 6.44V9.77",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeMiterlimit": 10
+      },
+      {
+        "d": "M12.02 2C8.34 2 5.36 4.98 5.36 8.66V10.76C5.36 11.44 5.08 12.46 4.73 13.04L3.46 15.16C2.68 16.47 3.22 17.93 4.66 18.41C9.44 20 14.61 20 19.39 18.41C20.74 17.96 21.32 16.38 20.59 15.16L19.32 13.04C18.97 12.46 18.69 11.43 18.69 10.76V8.66C18.68 5 15.68 2 12.02 2Z",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeMiterlimit": 10
+      },
+      {
+        "d": "M15.33 18.82C15.33 20.65 13.83 22.15 12 22.15C11.09 22.15 10.25 21.77 9.65 21.17C9.05 20.57 8.67 19.73 8.67 18.82",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeMiterlimit": 10
+      }
+    ]
+  },
+  "bolt": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M13.6 2.4C13.9 2 14.6 2.3 14.5 2.8L13.2 9.9H19.1C19.6 9.9 19.9 10.5 19.6 10.9L10.4 21.6C10.1 22 9.4 21.7 9.5 21.2L10.8 14.1H4.9C4.4 14.1 4.1 13.5 4.4 13.1Z",
+        "fill": true
+      }
+    ]
+  },
+  "chevron-down": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M19.92 8.95L13.4 15.47C12.63 16.24 11.37 16.24 10.6 15.47L4.08 8.95",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round",
+        "strokeMiterlimit": 10
+      }
+    ]
+  },
   "chevron-left": {
     "set": "pearkit",
     "paths": [
@@ -669,6 +729,16 @@ export const iconRegistry = {
       }
     ]
   },
+  "document-fill": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M7.6 2.5H13.5L19 8V18.9A2.6 2.6 0 0 1 16.4 21.5H7.6A2.6 2.6 0 0 1 5 18.9V5.1A2.6 2.6 0 0 1 7.6 2.5ZM13.5 2.5V6.4A1.6 1.6 0 0 0 15.1 8H19ZM8.8 11H15.2A0.8 0.8 0 0 1 16 11.8V11.8A0.8 0.8 0 0 1 15.2 12.6H8.8A0.8 0.8 0 0 1 8 11.8V11.8A0.8 0.8 0 0 1 8.8 11ZM8.8 14.2H15.2A0.8 0.8 0 0 1 16 15V15A0.8 0.8 0 0 1 15.2 15.8H8.8A0.8 0.8 0 0 1 8 15V15A0.8 0.8 0 0 1 8.8 14.2ZM8.8 17.4H12.2A0.8 0.8 0 0 1 13 18.2V18.2A0.8 0.8 0 0 1 12.2 19H8.8A0.8 0.8 0 0 1 8 18.2V18.2A0.8 0.8 0 0 1 8.8 17.4Z",
+        "fill": true,
+        "evenodd": true
+      }
+    ]
+  },
   "document": {
     "set": "pearkit",
     "paths": [
@@ -703,6 +773,59 @@ export const iconRegistry = {
       }
     ]
   },
+  "edit": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M13.26 3.6L5.05 12.29C4.74 12.62 4.44 13.27 4.38 13.72L4.01 16.96C3.88 18.13 4.72 18.93 5.88 18.73L9.1 18.18C9.55 18.1 10.18 17.77 10.49 17.43L18.7 8.74C20.12 7.24 20.76 5.53 18.55 3.44C16.35 1.37 14.68 2.1 13.26 3.6Z",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M11.89 5.05C12.32 7.81 14.56 9.92 17.34 10.2",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M3 22H21",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      }
+    ]
+  },
+  "folder-fill": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M4.6 4.5H9.2L11.4 7H19.4A2.1 2.1 0 0 1 21.5 9.1V17.4A2.1 2.1 0 0 1 19.4 19.5H4.6A2.1 2.1 0 0 1 2.5 17.4V6.6A2.1 2.1 0 0 1 4.6 4.5Z",
+        "fill": true
+      }
+    ]
+  },
+  "globe": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M8.11 11.35A3.9 9.5 0 0 1 15.89 11.35ZM6.91 11.35A5.1 9.5 0 0 1 12 2.5A9.5 9.5 0 0 0 2.52 11.35ZM17.09 11.35A5.1 9.5 0 0 0 12 2.5A9.5 9.5 0 0 1 21.48 11.35ZM8.11 12.65A3.9 9.5 0 0 0 15.89 12.65ZM6.91 12.65A5.1 9.5 0 0 0 12 21.5A9.5 9.5 0 0 1 2.52 12.65ZM17.09 12.65A5.1 9.5 0 0 1 12 21.5A9.5 9.5 0 0 0 21.48 12.65Z",
+        "fill": true
+      }
+    ]
+  },
+  "group": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M10.1 2.6H13.9A2.4 2.4 0 0 1 16.3 5V8.8A2.4 2.4 0 0 1 13.9 11.2H10.1A2.4 2.4 0 0 1 7.7 8.8V5A2.4 2.4 0 0 1 10.1 2.6ZM5 12.8H8.8A2.4 2.4 0 0 1 11.2 15.2V19A2.4 2.4 0 0 1 8.8 21.4H5A2.4 2.4 0 0 1 2.6 19V15.2A2.4 2.4 0 0 1 5 12.8ZM15.2 12.8H19A2.4 2.4 0 0 1 21.4 15.2V19A2.4 2.4 0 0 1 19 21.4H15.2A2.4 2.4 0 0 1 12.8 19V15.2A2.4 2.4 0 0 1 15.2 12.8Z",
+        "fill": true
+      }
+    ]
+  },
   "heart-bold": {
     "set": "pearkit",
     "paths": [
@@ -725,6 +848,16 @@ export const iconRegistry = {
         "strokeWidth": 1.5,
         "strokeLinecap": "round",
         "strokeLinejoin": "round"
+      }
+    ]
+  },
+  "home": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M12 2.6L2.9 10.1C2.3 10.6 2.6 11.5 3.4 11.5H4.8V18.9A2.6 2.6 0 0 0 7.4 21.5H16.6A2.6 2.6 0 0 0 19.2 18.9V11.5H20.6C21.4 11.5 21.7 10.6 21.1 10.1ZM10.1 21.5V16.1A1.9 1.9 0 0 1 13.9 16.1V21.5Z",
+        "fill": true,
+        "evenodd": true
       }
     ]
   },
@@ -793,6 +926,15 @@ export const iconRegistry = {
         "stroke": true,
         "strokeWidth": 1.5,
         "strokeLinecap": "round"
+      }
+    ]
+  },
+  "message-fill": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M12 3.5C6.8 3.5 2.5 6.9 2.5 11.2C2.5 12.9 3.2 14.5 4.3 15.8L3.4 19.6C3.3 20.1 3.8 20.6 4.3 20.4L8.4 19C9.5 19.4 10.7 19.6 12 19.6C17.2 19.6 21.5 16.2 21.5 11.6C21.5 7 17.2 3.5 12 3.5Z",
+        "fill": true
       }
     ]
   },
@@ -872,6 +1014,15 @@ export const iconRegistry = {
       }
     ]
   },
+  "more-fill": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M10 5A2 2 0 1 1 14 5A2 2 0 1 1 10 5ZM10 12A2 2 0 1 1 14 12A2 2 0 1 1 10 12ZM10 19A2 2 0 1 1 14 19A2 2 0 1 1 10 19Z",
+        "fill": true
+      }
+    ]
+  },
   "music": {
     "set": "pearkit",
     "paths": [
@@ -905,6 +1056,18 @@ export const iconRegistry = {
       }
     ]
   },
+  "paperclip": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M12.33 12.15L9.86 14.62C8.49 15.99 8.49 18.2 9.86 19.57C11.23 20.94 13.44 20.94 14.81 19.57L18.7 15.68C21.43 12.95 21.43 8.52 18.7 5.79C15.97 3.06 11.54 3.06 8.81 5.79L4.57 10.03C2.23 12.37 2.23 16.17 4.57 18.51",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      }
+    ]
+  },
   "play": {
     "set": "pearkit",
     "paths": [
@@ -923,6 +1086,79 @@ export const iconRegistry = {
     "paths": [
       {
         "d": "M22 12C22 17.52 17.52 22 12 22C6.48 22 3.11 16.44 3.11 16.44M3.11 16.44H7.63M3.11 16.44V21.44M2 12C2 6.48 6.44 2 12 2C18.67 2 22 7.56 22 7.56M22 7.56V2.56M22 7.56H17.56",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      }
+    ]
+  },
+  "reply": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M9.5 6L3.5 11L9.5 16",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M3.5 11H14C17.6 11 20.5 13.9 20.5 17.5V19",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      }
+    ]
+  },
+  "robot": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M12 3V6",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M8 6H16C18.2 6 20 7.8 20 10V15C20 17.2 18.2 19 16 19H8C5.8 19 4 17.2 4 15V10C4 7.8 5.8 6 8 6Z",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M2 11.5V14.5",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M22 11.5V14.5",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M9 11.5V13.5",
+        "stroke": true,
+        "strokeWidth": 2,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M15 11.5V13.5",
+        "stroke": true,
+        "strokeWidth": 2,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M10 22H14",
         "stroke": true,
         "strokeWidth": 1.5,
         "strokeLinecap": "round",
@@ -1077,9 +1313,89 @@ export const iconRegistry = {
         "strokeLinejoin": "round"
       }
     ]
+  },
+  "bell-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216Z",
+        "fill": true
+      }
+    ]
+  },
+  "chat-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Z",
+        "fill": true
+      }
+    ]
+  },
+  "download-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40A8,8,0,0,0,168,96H136V32a8,8,0,0,0-16,0V96H88a8,8,0,0,0-5.66,13.66Z",
+        "fill": true
+      }
+    ]
+  },
+  "files-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M213.66,66.34l-40-40A8,8,0,0,0,168,24H88A16,16,0,0,0,72,40V56H56A16,16,0,0,0,40,72V216a16,16,0,0,0,16,16H168a16,16,0,0,0,16-16V200h16a16,16,0,0,0,16-16V72A8,8,0,0,0,213.66,66.34ZM136,192H88a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Zm0-32H88a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Zm64,24H184V104a8,8,0,0,0-2.34-5.66l-40-40A8,8,0,0,0,136,56H88V40h76.69L200,75.31Z",
+        "fill": true
+      }
+    ]
+  },
+  "folder-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M216,72H131.31L104,44.69A15.88,15.88,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.41,15.41,0,0,0,39.39,216h177.5A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40Z",
+        "fill": true
+      }
+    ]
+  },
+  "gear-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M237.94,107.21a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z",
+        "fill": true
+      }
+    ]
+  },
+  "house-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z",
+        "fill": true
+      }
+    ]
+  },
+  "sliders-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M32,80a8,8,0,0,1,8-8H77.17a28,28,0,0,1,53.66,0H216a8,8,0,0,1,0,16H130.83a28,28,0,0,1-53.66,0H40A8,8,0,0,1,32,80Zm184,88H194.83a28,28,0,0,0-53.66,0H40a8,8,0,0,0,0,16H141.17a28,28,0,0,0,53.66,0H216a8,8,0,0,0,0-16Z",
+        "fill": true
+      }
+    ]
   }
 } as const satisfies Record<string, IconDefinition>;
 
 export type IconName = keyof typeof iconRegistry;
 
-export const iconNames = ["arrow-down","arrow-up","clock","copy","export","filter","folder-open","folder","grid-1","import","info-circle","more","pause","people","scan-barcode","search-normal","setting-2-bold","sidebar-left","sort","star-bold","star","stop-circle","add","alert-circle","chevron-left","chevron-right","close","document","heart-bold","heart","image","link","menu","message","microphone-slash","microphone","moon","music","play","refresh","screen","settings","share","sun","tick","video","wifi-slash"] as IconName[];
+export const iconNames = ["arrow-down","arrow-up","clock","copy","export","filter","folder-open","folder","grid-1","import","info-circle","more","pause","people","scan-barcode","search-normal","setting-2-bold","sidebar-left","sort","star-bold","star","stop-circle","add","alert-circle","bell-fill","bell","bolt","chevron-down","chevron-left","chevron-right","close","document-fill","document","edit","folder-fill","globe","group","heart-bold","heart","home","image","link","menu","message-fill","message","microphone-slash","microphone","moon","more-fill","music","paperclip","play","refresh","reply","robot","screen","settings","share","sun","tick","video","wifi-slash","bell-solid","chat-solid","download-solid","files-solid","folder-solid","gear-solid","house-solid","sliders-solid"] as IconName[];
