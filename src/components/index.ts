@@ -118,6 +118,7 @@ export * from './media/MediaViewer';
 
 // Files
 export * from './files/FileViews';
+export * from './files/TreeList';
 
 // Share states: the universal words, colours and progress bar
 export * from './files/ShareState';
