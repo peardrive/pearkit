@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import React, { useState } from 'react';
+import { expect, within } from 'storybook/test';
 import { View } from 'react-native';
 import { Chip, Icon, SearchField, Text, iconNames, iconRegistry, type IconName } from '@/index';
 import { applyFilter, type Filter, type FilterAdapter } from '@/filter';
@@ -102,5 +103,51 @@ export const Gallery: StoryObj<typeof Icon> = {
         })}
       </View>
     );
+  },
+};
+
+/**
+ * The gilded look (the owner, 2026-12-05), for the marks that should stand out: a gold gradient, a thin darker rim, a
+ * sheen over the top half and a short drop shadow. The favourites star is gilded gold when favourited and gilded
+ * grey when not, everywhere; no thin-outline star. A colour it cannot read draws the icon plain, never an error.
+ */
+export const Gilded: StoryObj<typeof Icon> = {
+  render: () => {
+    const row = (children: React.ReactNode) => <View className="flex-row items-end gap-5">{children}</View>;
+    return (
+      <View className="gap-6">
+        <Text variant="overline">The favourites star: on, off</Text>
+        {row(
+          [14, 20, 32, 48].map((s) => (
+            <View key={s} className="flex-row gap-2">
+              <Icon name="star-solid" size={s} gilded="gold" accessibilityLabel="Favourite" />
+              <Icon name="star-solid" size={s} gilded="grey" accessibilityLabel="Not a favourite" />
+            </View>
+          )),
+        )}
+        <Text variant="overline">The host crown: online, offline</Text>
+        {row(
+          [16, 22, 34, 48].map((s) => (
+            <View key={s} className="flex-row gap-2">
+              <Icon name="crown" size={s} gilded="gold" />
+              <Icon name="crown" size={s} gilded="grey" />
+            </View>
+          )),
+        )}
+        <Text variant="overline">Any colour, and one it cannot read (drawn plain)</Text>
+        {row(
+          <>
+            <Icon name="heart-solid" size={32} gilded="#e5484d" />
+            <Icon name="bell-solid" size={32} gilded="#3b82f6" />
+            <Icon name="star-solid" size={32} gilded="not-a-colour" color="#888888" accessibilityLabel="Plain star" />
+          </>,
+        )}
+      </View>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getAllByLabelText('Favourite')).toHaveLength(4);
+    await expect(c.getByLabelText('Plain star')).toBeTruthy();
   },
 };

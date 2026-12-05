@@ -94,7 +94,7 @@ function DemoItems() {
         {item('all', { icon: 'grid-1', label: 'All Shares', count: 12 })}
         {item('sharing', { icon: 'export', label: 'Sharing now', badge: { value: 2, tone: 'warning' } })}
         {item('received', { icon: 'import', label: 'Received', count: 5 })}
-        {item('favorites', { icon: 'star', label: 'Favorites', count: 2 })}
+        {item('favorites', { icon: 'star-solid', label: 'Favorites', count: 2 })}
       </SidebarSection>
       <SidebarSection title="Status">
         {item('active', { dot: 'success', label: 'Active', count: 3 })}

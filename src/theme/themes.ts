@@ -45,6 +45,7 @@ export const darkTheme: Theme = {
     info: '#60a5fa',
     accent: '#2dd4bf',
     favorite: '#f5c907',
+    gold: '#f0b93a',
 
     'window-close': '#ed6a5f',
     'window-minimize': '#f5bf4f',
@@ -95,6 +96,7 @@ export const lightTheme: Theme = {
     info: '#2563eb',
     accent: '#0d9488',
     favorite: '#eab308',
+    gold: '#f0b93a',
 
     'window-close': '#ed6a5f',
     'window-minimize': '#f5bf4f',

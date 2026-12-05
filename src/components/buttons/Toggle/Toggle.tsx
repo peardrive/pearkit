@@ -2,6 +2,10 @@ import React from 'react';
 import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import { Text } from '@/components/foundations/Text/Text';
+import { LinearGradient } from '@/components/foundations/Gradient/LinearGradient';
+
+/** The gold a `tone="gold"` switch is painted with when on: the host badge's gradient. */
+const GOLD_TRACK = ['#ffe08a', '#f0b93a', '#b9811c'];
 
 export type ToggleSize = 'sm' | 'md';
 
@@ -14,6 +18,8 @@ export interface ToggleProps {
   description?: string;
   disabled?: boolean;
   size?: ToggleSize;
+  /** The colour when on. `gold` is for a switch that makes someone the host (the host badge's gradient). */
+  tone?: 'primary' | 'gold';
   /** Required when there is no label, for screen readers. */
   accessibilityLabel?: string;
   className?: string;
@@ -33,12 +39,14 @@ export function Toggle({
   description,
   disabled,
   size = 'md',
+  tone = 'primary',
   accessibilityLabel,
   className,
   style,
 }: ToggleProps) {
   const s = sizes[size];
   const web = Platform.OS === 'web';
+  const gold = tone === 'gold' && value;
   return (
     <Pressable
       accessibilityRole="switch"
@@ -67,16 +75,22 @@ export function Toggle({
         </View>
       ) : null}
       <View
-        className={cn('justify-center rounded-full', s.track, value ? 'bg-primary' : 'bg-overlay/[0.14]')}
+        className={cn(
+          'justify-center rounded-full',
+          s.track,
+          gold ? 'overflow-hidden' : value ? 'bg-primary' : 'bg-overlay/[0.14]',
+        )}
         style={{ padding: s.pad }}
       >
+        {gold ? <LinearGradient colors={GOLD_TRACK} direction="to-bottom" radius={s.thumb / 2 + s.pad} /> : null}
         <View
-          className={cn('rounded-full', value ? 'bg-primary-foreground' : 'bg-foreground/80')}
+          className={cn('rounded-full', value && !gold ? 'bg-primary-foreground' : !value && 'bg-foreground/80')}
           style={
             {
               width: s.thumb,
               height: s.thumb,
               transform: [{ translateX: value ? s.travel : 0 }],
+              ...(gold ? { backgroundColor: '#ffffff' } : null),
               boxShadow: '0px 1px 2px 0px rgba(0,0,0,0.3)',
             } as ViewStyle
           }

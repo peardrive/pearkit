@@ -26,6 +26,7 @@ pearkit  AskStatus
 pearkit  Attachments
 pearkit  AttachmentsProps
 pearkit  Avatar
+pearkit  AvatarMark
 pearkit  AvatarProps
 pearkit  BUILD_RE
 pearkit  Block
@@ -183,6 +184,8 @@ pearkit  GalleryCell
 pearkit  GalleryLayout
 pearkit  GenBuddyReviewItem
 pearkit  GenMode
+pearkit  GildedLook
+pearkit  GildedPaint
 pearkit  GlassBar
 pearkit  GlassBarButton
 pearkit  GlassBarButtonProps
@@ -197,6 +200,12 @@ pearkit  HomeBlockProps
 pearkit  HomeBlockSize
 pearkit  HomeGrid
 pearkit  HomeGridProps
+pearkit  HostBadge
+pearkit  HostBadgeProps
+pearkit  HostMark
+pearkit  HostMarkLayout
+pearkit  HostMarkProps
+pearkit  HostMarkState
 pearkit  INSTALLER_EXTS
 pearkit  INSTALLER_NAME_RE
 pearkit  Icon
@@ -634,6 +643,7 @@ pearkit  fromPearDrivePhoto
 pearkit  fromPearmeta
 pearkit  fromXmp
 pearkit  galleryLayout
+pearkit  gildedPaint
 pearkit  gridCellHeight
 pearkit  gridColumns
 pearkit  gridMetrics
@@ -645,6 +655,7 @@ pearkit  hasTag
 pearkit  hasTagUnder
 pearkit  hexToBytes
 pearkit  hexToChannels
+pearkit  hostMarkLayout
 pearkit  hostPlatform
 pearkit  iconFor
 pearkit  iconNames

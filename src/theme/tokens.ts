@@ -41,6 +41,7 @@ export const colorTokenNames = [
   'info',
   'accent', // folders
   'favorite',
+  'gold', // the gilded marks: the favourites star, the host's crown and badge (the desktop's --pd-fav)
   // Window chrome
   'window-close',
   'window-minimize',

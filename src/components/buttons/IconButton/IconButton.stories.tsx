@@ -1,3 +1,4 @@
+import { Icon } from '@/icons/Icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { IconButton } from './IconButton';
@@ -37,7 +38,7 @@ export const Gallery: Story = {
         <IconButton size="sm" icon="more" tooltip="More" />
       </Showcase>
       <Showcase title="Toolbar (md · 32px)">
-        <IconButton icon="star-bold" tone="favorite" tooltip="Favorite" />
+        <IconButton icon={<Icon name="star-solid" size={17} gilded="gold" />} tooltip="Favorite" />
         <IconButton icon="copy" active tooltip={{ label: 'Copy link', shortcut: '⌘C' }} />
         <IconButton icon="scan-barcode" tooltip="Show QR" />
         <IconButton icon="folder-open" tooltip="Show in Finder" />

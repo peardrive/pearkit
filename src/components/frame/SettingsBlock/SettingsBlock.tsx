@@ -1,5 +1,14 @@
-import React, { type ReactNode } from 'react';
-import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  Platform,
+  Pressable,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { cn } from '@/utils/cn';
 import { renderIcon, type IconSource } from '@/icons/Icon';
 import { Card } from '@/components/frame/Card/Card';
@@ -61,8 +70,83 @@ export interface SettingsRowProps {
   disabled?: boolean;
   /** Bottom hairline. Default true; the block's last row turns it off. */
   divider?: boolean;
+  /**
+   * A small sign just left of the control, on the same line: the host's crown beside "Host this Space", lit when
+   * the switch is on.
+   */
+  mark?: ReactNode;
+  /**
+   * Show the row only while this is true: a row that belongs to a parent switch ("Announce as host" under "Host
+   * this Space"). It opens (height and fade, about 280 ms) when the parent turns on and folds away when it turns
+   * off; under reduced motion it appears and goes at once. Left out, the row is always there.
+   */
+  revealWhen?: boolean;
   className?: string;
   style?: StyleProp<ViewStyle>;
+}
+
+/** How long a revealed row takes to open or fold. */
+const SETTINGS_REVEAL_MS = 280;
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    let on = true;
+    AccessibilityInfo.isReduceMotionEnabled?.()
+      .then((v) => on && setReduced(!!v))
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', (v) => setReduced(!!v));
+    return () => {
+      on = false;
+      sub?.remove?.();
+    };
+  }, []);
+  return reduced;
+}
+
+/** Opens and folds its child with the parent switch: the height and the opacity together. */
+function Reveal({ shown, children }: { shown: boolean; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const [height, setHeight] = useState(0);
+  const open = useRef(new Animated.Value(shown ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduced) {
+      open.setValue(shown ? 1 : 0);
+      return;
+    }
+    const run = Animated.timing(open, {
+      toValue: shown ? 1 : 0,
+      duration: SETTINGS_REVEAL_MS,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false, // height cannot go through the native driver
+    });
+    run.start();
+    return () => run.stop();
+  }, [shown, reduced, open]);
+  return (
+    <Animated.View
+      testID="settings-reveal"
+      pointerEvents={shown ? 'auto' : 'none'}
+      aria-hidden={!shown}
+      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
+      accessibilityElementsHidden={!shown}
+      style={{
+        overflow: 'hidden',
+        opacity: open,
+        // Until the row has been measured it takes its own height when shown, so the first frame is right.
+        height: height ? open.interpolate({ inputRange: [0, 1], outputRange: [0, height] }) : shown ? undefined : 0,
+      }}
+    >
+      <View
+        onLayout={(e) => {
+          const h = Math.round(e.nativeEvent.layout.height);
+          if (h && h !== height) setHeight(h);
+        }}
+      >
+        {children}
+      </View>
+    </Animated.View>
+  );
 }
 
 /** One line of a settings block: label (and hint) at the left, the control at the right. */
@@ -75,9 +159,20 @@ export function SettingsRow({
   destructive,
   disabled,
   divider = true,
+  mark,
+  revealWhen,
   className,
   style,
 }: SettingsRowProps) {
+  if (revealWhen !== undefined) {
+    return (
+      <Reveal shown={revealWhen}>
+        <SettingsRow
+          {...{ label, hint, icon, control, onPress, destructive, disabled, divider, mark, className, style }}
+        />
+      </Reveal>
+    );
+  }
   const web = Platform.OS === 'web';
   const Comp = onPress ? Pressable : View;
   return (
@@ -109,6 +204,7 @@ export function SettingsRow({
           </Text>
         ) : null}
       </View>
+      {mark != null ? <View className="shrink-0 flex-row items-center">{mark}</View> : null}
       {control != null ? (
         <View className="shrink-0 flex-row items-center">
           {typeof control === 'string' ? (

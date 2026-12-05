@@ -43,7 +43,7 @@ export const Variants: Story = {
         <Chip label="videos" icon="video" selected onPress={() => {}} />
         <Chip label="pictures" icon="image" selected tone="accent" onPress={() => {}} />
         <Chip label="music" icon="music" selected tone="info" onPress={() => {}} />
-        <Chip label="favorites" icon="star" onPress={() => {}} />
+        <Chip label="favorites" icon="star-solid" onPress={() => {}} />
       </Showcase>
       <Showcase title="Removable (active filters)">
         <Chip label="over 10 min" onRemove={() => {}} />

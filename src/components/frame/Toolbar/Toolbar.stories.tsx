@@ -1,3 +1,4 @@
+import { Icon } from '@/icons/Icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -34,8 +35,7 @@ export const DetailToolbar: StoryObj<typeof Toolbar> = {
     return (
       <Toolbar>
         <ToolbarButton
-          icon={fav ? 'star-bold' : 'star'}
-          tone={fav ? 'favorite' : undefined}
+          icon={<Icon name="star-solid" size={16} gilded={fav ? 'gold' : 'grey'} />}
           label={fav ? 'Unfavorite' : 'Favorite'}
           onPress={() => setFav(!fav)}
         />

@@ -104,6 +104,11 @@ carries its own icon shapes. After adding an SVG, run `npm run icons`, and give 
 `ICON_USES` in `stories/catalog.ts` (the type check refuses an icon without one). The Icons page filters the one
 set by use: the media icons are a view of the same icons, never a copy.
 
+**Gilded marks.** The few marks that should stand out are drawn with `<Icon gilded="gold">` (a gold gradient, a thin
+rim, a sheen, a short shadow), `gilded="grey"` for off or offline. The favourites star is always `star-solid`,
+gilded gold when favourited and gilded grey when not; never a thin-outline star. The host is shown with the crown:
+`<Avatar mark="host">` (or `host-offline`) on a picture, `HostBadge` on detailed pages and a person's list of Spaces.
+
 ## Branches: one road into the library
 
 1. **A piece exists when it is in `develop`.** Work on a branch is a draft.

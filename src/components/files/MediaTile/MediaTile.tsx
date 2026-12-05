@@ -159,7 +159,7 @@ export function MediaTile({
 
       {favorite ? (
         <View className="absolute left-1.5 top-1.5">
-          <Icon name="star-bold" size={14} tone="favorite" />
+          <Icon name="star-solid" size={14} gilded="gold" />
         </View>
       ) : null}
 

@@ -2,7 +2,7 @@ import type { IconName } from './registry';
 
 /**
  * The solid form of each icon of the kit: what `Icon` draws instead when it is asked for the solid look (the `solid`
- * prop, or `IconLook` around an app). Guy, 2026-12-05: "I want the icon to be an embossed, solid/filled style, with a
+ * prop, or `IconLook` around an app). The owner, 2026-12-05: "I want the icon to be an embossed, solid/filled style, with a
  * tiny drop shadow for depth. All of our icons should use this ... No thin lines ... with the exception of the heart
  * for when it hasn't been selected". So `heart` has no solid form: an empty heart stays an outline, `heart-bold` (a
  * like given) turns solid. The player's and the file views' sets are already filled and are left as they are.
@@ -69,6 +69,7 @@ export const solidIcon: Partial<Record<IconName, IconName>> = {
   video: 'video-solid',
   'wifi-slash': 'wifi-off-solid',
   'heart-bold': 'heart-solid',
+  crown: 'crown-solid',
 };
 
 /** The name to draw: the solid form when there is one and the solid look is asked for. */

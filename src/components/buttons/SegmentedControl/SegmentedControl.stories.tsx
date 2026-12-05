@@ -71,7 +71,7 @@ export const Variants: Story = {
           options={[
             { value: 'all', label: 'All', icon: 'grid-1' },
             { value: 'mine', label: 'Mine', icon: 'people' },
-            { value: 'starred', label: 'Starred', icon: 'star' },
+            { value: 'starred', label: 'Starred', icon: 'star-solid' },
           ]}
           value="all"
         />

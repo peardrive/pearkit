@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { SettingsBlock, SettingsRow } from './SettingsBlock';
 import { Button } from '@/components/buttons/Button/Button';
 import { SegmentedControl } from '@/components/buttons/SegmentedControl/SegmentedControl';
 import { Text } from '@/components/foundations/Text/Text';
 import { Toggle } from '@/components/buttons/Toggle/Toggle';
+import { HostMark } from '@/components/people/HostMark/HostMark';
 import { Column } from '@/stories/helpers';
 
 const meta: Meta<typeof SettingsBlock> = {
@@ -107,4 +108,46 @@ export const Variants: Story = {
       </SettingsBlock>
     </Column>
   ),
+};
+
+function Hosting() {
+  const [host, setHost] = useState(false);
+  const [announce, setAnnounce] = useState(true);
+  return (
+    <SettingsBlock title="Hosting" icon="crown" description="keep this Space open for the others">
+      <SettingsRow
+        label="Host this Space"
+        hint="This device keeps it reachable while it is on"
+        mark={<HostMark state={host ? 'online' : 'off'} size={20} />}
+        control={<Toggle tone="gold" value={host} onValueChange={setHost} accessibilityLabel="Host this Space" />}
+      />
+      <SettingsRow
+        label="Announce as host"
+        hint="Others see the crown on your picture"
+        revealWhen={host}
+        control={<Toggle value={announce} onValueChange={setAnnounce} accessibilityLabel="Announce as host" />}
+        divider={false}
+      />
+    </SettingsBlock>
+  );
+}
+
+/** A row that only appears when its parent switch is on: it opens (about 280 ms) and folds away again. */
+export const RevealedRow: Story = {
+  name: 'A row that appears with its parent',
+  render: () => (
+    <Column width={460}>
+      <Hosting />
+    </Column>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const child = () => c.getByText('Announce as host');
+    const openHeight = () => child().closest('[data-testid="settings-reveal"]')!.getBoundingClientRect().height;
+    await expect(openHeight()).toBe(0);
+    await userEvent.click(c.getByRole('switch', { name: 'Host this Space' }));
+    await waitFor(() => expect(openHeight()).toBeGreaterThan(30), { timeout: 2000 });
+    await userEvent.click(c.getByRole('switch', { name: 'Host this Space' }));
+    await waitFor(() => expect(openHeight()).toBe(0), { timeout: 2000 });
+  },
 };

@@ -40,6 +40,7 @@ const tokens = [
   'info',
   'accent',
   'favorite',
+  'gold',
   'window-close',
   'window-minimize',
   'window-maximize',

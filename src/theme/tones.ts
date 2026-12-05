@@ -31,6 +31,7 @@ export const textTone: Record<ColorToken, string> = {
   info: 'text-info',
   accent: 'text-accent',
   favorite: 'text-favorite',
+  gold: 'text-gold',
   'window-close': 'text-window-close',
   'window-minimize': 'text-window-minimize',
   'window-maximize': 'text-window-maximize',

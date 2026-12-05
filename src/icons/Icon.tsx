@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useId, type ReactNode } from 'react';
 import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { embossGradient } from '@/theme/emboss';
+import { gildedPaint, gildedRimWidth, gildedShadow, type GildedLook } from '@/theme/gilded';
 import type { ColorToken } from '@/theme/tokens';
 import { iconRegistry, type IconName } from './registry';
 import { iconFor } from './solid';
@@ -25,6 +26,13 @@ export interface IconProps {
   emboss?: boolean;
   /** Draw the icon's solid form (`solidIcon`) where it has one. Left out, `IconLook` decides. */
   solid?: boolean;
+  /**
+   * The gilded look, for marks that should stand out (the favourites star, the host's crown): a gold (or grey)
+   * gradient, a thin darker rim, a sheen over the top half and a short drop shadow. `gold` when it is on or online,
+   * `grey` when it is off or offline; any other colour is gilded from itself. Draws the solid form, and wins over
+   * `emboss`. A colour it cannot read draws the icon plain: it never throws.
+   */
+  gilded?: GildedLook;
   className?: string;
   style?: StyleProp<ViewStyle>;
   /** Make the icon visible to screen readers. Decorative (hidden) by default. */
@@ -53,7 +61,7 @@ const IconLookContext = createContext<IconLookValue>({});
 
 /**
  * The look of every icon of an app, set once around it: `<IconLook solid emboss>`. The phone app uses it so every
- * icon of the kit, in every piece, is the solid, embossed one (Guy, 2026-12-05), without each piece asking.
+ * icon of the kit, in every piece, is the solid, embossed one (the owner, 2026-12-05), without each piece asking.
  */
 export function IconLook({ children, ...look }: IconLookValue & { children?: ReactNode }) {
   return <IconLookContext.Provider value={look}>{children}</IconLookContext.Provider>;
@@ -71,6 +79,7 @@ export function Icon({
   strokeWidth,
   emboss: embossAsked,
   solid,
+  gilded,
   className,
   style,
   accessibilityLabel,
@@ -78,7 +87,7 @@ export function Icon({
   const theme = useTheme();
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const look = useContext(IconLookContext);
-  const def = iconRegistry[iconFor(name, solid ?? look.solid)];
+  const def = iconRegistry[iconFor(name, solid ?? (gilded ? true : look.solid))];
   if (!def) {
     if (__DEV__) console.warn(`[pearkit] Unknown icon "${String(name)}"`);
     return null;
@@ -86,31 +95,43 @@ export function Icon({
   // The square the glyph is drawn in: 24 for the kit's own, 256 for the solid ones from Phosphor.
   const box = (def as { box?: number }).box ?? 24;
   const filled = (def.paths as readonly PathDef[]).every((sp) => sp.fill && !sp.stroke);
-  const emboss = embossAsked ?? (!!look.emboss && filled);
+  const gild = gilded ? gildedPaint(gilded) : null;
+  const emboss = !gild && (embossAsked ?? (!!look.emboss && filled));
   const c = color ?? theme.colors[tone];
-  const paint = emboss ? `url(#pk-emboss-${id})` : c;
+  const paint = gild ? `url(#pk-gild-${id})` : emboss ? `url(#pk-emboss-${id})` : c;
   const gradient = emboss ? embossGradient(c) : null;
-  const paths = (fillWith: string, strokeWith: string) =>
+  // The rim: a fill-only glyph gets a thin darker outline of its own shape. Stroked glyphs keep their stroke.
+  const rim = gild ? { color: gild.rim, opacity: gild.rimOpacity, width: gildedRimWidth(box) } : null;
+  const paths = (fillWith: string, strokeWith: string, withRim = false) =>
     (def.paths as readonly PathDef[]).map((sp, i) => (
       <Path
         key={i}
         d={sp.d}
         fill={sp.fill ? fillWith : 'none'}
         fillRule={sp.evenodd ? 'evenodd' : undefined}
-        stroke={sp.stroke ? strokeWith : undefined}
-        strokeWidth={sp.stroke ? strokeWidth ?? sp.strokeWidth : undefined}
+        stroke={sp.stroke ? strokeWith : withRim && rim ? rim.color : undefined}
+        strokeOpacity={!sp.stroke && withRim && rim ? rim.opacity : undefined}
+        strokeWidth={sp.stroke ? (strokeWidth ?? sp.strokeWidth) : withRim && rim ? rim.width : undefined}
         strokeLinecap={sp.strokeLinecap}
-        strokeLinejoin={sp.strokeLinejoin}
+        strokeLinejoin={sp.strokeLinejoin ?? (withRim ? 'round' : undefined)}
         strokeMiterlimit={sp.strokeMiterlimit}
       />
     ));
+  // The drop shadow: blurred on the web (a CSS filter follows the glyph's shape); elsewhere a soft copy of the
+  // glyph set just below it, since a native view cannot blur.
+  const shadow = gild ? gildedShadow(size) : null;
+  const web = Platform.OS === 'web';
   // The emboss lifts the glyph by 0.6 of a grid unit: a shadow copy sits that far below it and a highlight copy
   // that far above, each showing along one edge only. Enough to be felt at 20 px, not enough to be seen.
   const lift = (0.6 * box) / 24;
   return (
     <View
       className={className}
-      style={[{ width: size, height: size }, style]}
+      style={[
+        { width: size, height: size },
+        shadow && web ? ({ filter: shadow.css } as unknown as ViewStyle) : null,
+        style,
+      ]}
       accessible={!!accessibilityLabel}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={accessibilityLabel ? 'image' : undefined}
@@ -118,6 +139,24 @@ export function Icon({
       pointerEvents="none"
     >
       <Svg width={size} height={size} viewBox={`0 0 ${box} ${box}`} fill="none">
+        {gild ? (
+          <Defs>
+            <LinearGradient id={`pk-gild-${id}`} x1="0" y1="0" x2="0" y2="1">
+              {gild.stops.map((st) => (
+                <Stop key={st.offset} offset={String(st.offset)} stopColor={st.color} />
+              ))}
+            </LinearGradient>
+            <LinearGradient id={`pk-sheen-${id}`} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#ffffff" stopOpacity={0.85} />
+              <Stop offset="0.5" stopColor="#ffffff" stopOpacity={0} />
+            </LinearGradient>
+          </Defs>
+        ) : null}
+        {shadow && !web ? (
+          <G opacity={0.3} transform={`translate(0 ${(shadow.dy * box) / size})`}>
+            {paths('#000000', '#000000')}
+          </G>
+        ) : null}
         {gradient ? (
           <Defs>
             <LinearGradient id={`pk-emboss-${id}`} x1="0" y1="0" x2="0" y2="1">
@@ -136,7 +175,8 @@ export function Icon({
             {paths('#ffffff', '#ffffff')}
           </G>
         ) : null}
-        {paths(paint, paint)}
+        {paths(paint, paint, !!gild)}
+        {gild ? <G opacity={0.55}>{paths(`url(#pk-sheen-${id})`, `url(#pk-sheen-${id})`)}</G> : null}
       </Svg>
     </View>
   );
