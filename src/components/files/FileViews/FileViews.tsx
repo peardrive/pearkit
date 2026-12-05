@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { FlatList, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle, type GestureResponderEvent } from 'react-native';
+import {
+  FlatList,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type StyleProp,
+  type ViewStyle,
+  type GestureResponderEvent,
+} from 'react-native';
 
 import {
   DARK_FILE_VIEW_COLORS,

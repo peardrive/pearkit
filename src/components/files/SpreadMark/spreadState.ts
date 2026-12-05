@@ -1,6 +1,6 @@
 /**
  * Where a file has got to on the network, as one mark: is it still going out, has another device got all of it, how
- * many have. Guy, 2026-12-05: "When I'm posting I want to know that my Linux machine received the file and is sharing
+ * many have. The owner, 2026-12-05: "When I'm posting I want to know that my Linux machine received the file and is sharing
  * it back out ... a little circle pie ... it should show the upload and then switch to the check when it's been sent to
  * someone in full and there's another provider ... a little number to the right of it showing how many if it's more
  * than one".

@@ -9,7 +9,7 @@ export type IconButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 /**
  * `glass` is the raised button of the glass bars and headers: a glassy dark grey pad (a light one on a light theme)
  * that stands out from the page, lit from above with a short shadow under it. `solid` gets the same lift in the
- * primary colour. Guy, 2026-12-05: "make all the buttons higher contrast with the background (make the black ones a
+ * primary colour. The owner, 2026-12-05: "make all the buttons higher contrast with the background (make the black ones a
  * glassy dark grey) bolden and fill the icons".
  */
 export type IconButtonVariant = 'ghost' | 'subtle' | 'solid' | 'glass';

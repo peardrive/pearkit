@@ -18,7 +18,11 @@ function parseColor(color: string): { r: number; g: number; b: number; a: number
   }
   if (!/^#?[0-9a-f]{3,8}$/i.test(c)) return null;
   let h = c.replace('#', '');
-  if (h.length === 3 || h.length === 4) h = h.split('').map((x) => x + x).join('');
+  if (h.length === 3 || h.length === 4)
+    h = h
+      .split('')
+      .map((x) => x + x)
+      .join('');
   if (h.length !== 6 && h.length !== 8) return null;
   const n = parseInt(h.slice(0, 6), 16);
   const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1;

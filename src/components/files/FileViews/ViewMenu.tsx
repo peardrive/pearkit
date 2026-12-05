@@ -55,7 +55,7 @@ export type ViewMenuProps = {
   /** The button's own shape, to match the buttons beside it. */
   style?: StyleProp<ViewStyle>;
   /**
-   * The list as a column of icons with no names: the icon is enough once the button has been pressed once (Guy,
+   * The list as a column of icons with no names: the icon is enough once the button has been pressed once (the owner,
    * 2026-12-05: "I don't even think we need the text, just a vertical set of icons"). The names stay for screen
    * readers.
    */

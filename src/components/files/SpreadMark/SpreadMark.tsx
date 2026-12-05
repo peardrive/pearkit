@@ -46,8 +46,8 @@ export function SpreadMark({
     view.kind === 'sending'
       ? `Sending, ${Math.round(view.fraction * 100)}%`
       : view.kind === 'held'
-      ? `On ${view.count} other device${view.count === 1 ? '' : 's'}`
-      : 'Not on another device yet';
+        ? `On ${view.count} other device${view.count === 1 ? '' : 's'}`
+        : 'Not on another device yet';
   const body =
     view.kind === 'held' ? (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
