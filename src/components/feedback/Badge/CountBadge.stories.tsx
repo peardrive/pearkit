@@ -4,6 +4,7 @@ import { Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof CountBadge> = {
   title: 'CountBadge',
+  tags: ['use/feedback/status'],
   component: CountBadge,
   parameters: {
     docs: {

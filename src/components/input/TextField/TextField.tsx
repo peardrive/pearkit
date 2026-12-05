@@ -29,8 +29,8 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style' | 'placehol
   trailing?: React.ReactNode;
   /** Adds a show / hide toggle and masks the value. */
   password?: boolean;
-  /** `md` 36px (forms) or `sm` 32px (toolbars). */
-  size?: 'sm' | 'md';
+  /** `lg` 44px (a phone's touch size: a comment box, a search on a phone), `md` 36px (forms) or `sm` 32px (toolbars). */
+  size?: 'sm' | 'md' | 'lg';
   /** Monospace value — for keys, links and hashes. */
   mono?: boolean;
   disabled?: boolean;
@@ -90,7 +90,13 @@ export const TextField = React.forwardRef<React.ComponentRef<typeof TextInput>, 
       <View
         className={cn(
           'flex-row gap-2 rounded-field border bg-overlay/5 px-3',
-          multiline ? 'min-h-[76px] items-start py-2' : size === 'md' ? 'h-9 items-center' : 'h-8 items-center',
+          multiline
+            ? 'min-h-[76px] items-start py-2'
+            : size === 'lg'
+              ? 'h-11 items-center rounded-xl px-3.5'
+              : size === 'md'
+                ? 'h-9 items-center'
+                : 'h-8 items-center',
           error ? 'border-danger/70' : focused ? 'border-primary/60' : 'border-overlay/[0.08]',
           disabled && 'opacity-50',
         )}
@@ -111,7 +117,11 @@ export const TextField = React.forwardRef<React.ComponentRef<typeof TextInput>, 
             setFocused(false);
             onBlur?.(e);
           }}
-          className={cn('min-w-0 flex-1 p-0 text-body text-foreground', multiline ? 'min-h-[58px]' : 'h-full')}
+          className={cn(
+            'min-w-0 flex-1 p-0 text-foreground',
+            size === 'lg' ? 'text-body-lg' : 'text-body',
+            multiline ? 'min-h-[58px]' : 'h-full',
+          )}
           textAlignVertical={multiline ? 'top' : undefined}
           style={[
             {

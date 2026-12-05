@@ -5,5 +5,13 @@
     "rootDir": "./src"
   },
   "include": ["src", "nativewind-env.d.ts"],
-  "exclude": ["**/*.stories.tsx", "**/*.stories.ts", "**/*.mdx"]
+  "exclude": [
+    "**/*.stories.tsx",
+    "**/*.stories.ts",
+    "**/*.mdx",
+    "**/__tests__/**",
+    "**/__fixtures__/**",
+    "**/*.test.ts",
+    "**/*.test.tsx"
+  ]
 }

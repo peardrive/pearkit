@@ -9,6 +9,7 @@ import { demoPeaks } from '@/stories/fixtures/media';
 
 const meta: Meta<typeof Transport> = {
   title: 'Transport',
+  tags: ['use/media/playback', 'use/media/editing'],
   component: Transport,
   parameters: {
     docs: {
@@ -20,7 +21,8 @@ const meta: Meta<typeof Transport> = {
   },
   argTypes: {
     duration: { control: { type: 'number', min: 1, step: 1 } },
-    size: { control: 'inline-radio', options: ['sm', 'md'] },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    look: { control: 'inline-radio', options: ['clip', 'pins'] },
     times: { control: 'boolean' },
     fractionDigits: { control: { type: 'range', min: 0, max: 3, step: 1 } },
     disabled: { control: 'boolean' },
@@ -102,16 +104,24 @@ export const Playground: Story = {
 export const Variants: Story = {
   render: () => (
     <View className="gap-6">
-      <Player duration={92} time={14} label="play and scrub · sm" />
+      <Player duration={92} time={14} label="play and scrub · sm: thin, raised, centred on the play button" />
       <Player duration={92} time={14} size="md" label="md" />
       <Player
         duration={92}
         time={14}
         trims
         range={{ in: 8, out: 40 }}
-        label="trims too: the range, the in – out · length times, the whole-clip button"
+        label="trims too: the clip frame, the in – out · length times, the whole-clip button"
       />
-      <Player duration={92} time={14} size="md" label="a waveform inside the bar">
+      <Player
+        duration={92}
+        time={14}
+        trims
+        range={{ in: 8, out: 40 }}
+        look="pins"
+        label="look=pins · the older in/out pins"
+      />
+      <Player duration={92} time={14} size="lg" label="a waveform inside the bar">
         <Waveform
           source={demoPeaks(92)}
           window={{ from: 0, to: 92 }}

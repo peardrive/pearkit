@@ -17,6 +17,7 @@ import { Text } from '@/components/foundations/Text/Text';
 
 const meta: Meta<typeof UpdateNotice> = {
   title: 'UpdateNotice',
+  tags: ['use/settings/updates', 'use/feedback/notice'],
   component: UpdateNotice,
   parameters: {
     layout: 'fullscreen',
@@ -49,7 +50,7 @@ function InSidebar({ children, collapsed }: { children: React.ReactNode; collaps
         <SidebarContent>
           <SidebarSection title="Library">
             <SidebarItem icon="grid-1" label="All" selected />
-            <SidebarItem icon="star" label="Favorites" />
+            <SidebarItem icon="star-solid" label="Favorites" />
           </SidebarSection>
         </SidebarContent>
         <SidebarFooter>

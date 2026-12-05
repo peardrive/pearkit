@@ -7,6 +7,7 @@ import { Showcase, Column } from '@/stories/helpers';
 
 const meta: Meta<typeof WindowControls> = {
   title: 'WindowControls',
+  tags: ['use/window'],
   component: WindowControls,
   parameters: {
     docs: {

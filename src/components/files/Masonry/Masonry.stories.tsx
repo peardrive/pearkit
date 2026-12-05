@@ -24,6 +24,7 @@ function renderTile(item: DemoMediaItem) {
 
 const meta: Meta<typeof Masonry<DemoMediaItem>> = {
   title: 'Masonry',
+  tags: ['use/files/browsing', 'use/media/viewing'],
   component: Masonry,
   parameters: {
     docs: {

@@ -31,6 +31,36 @@
         "default": "./lib/commonjs/electron/index.js"
       }
     },
+    "./filter": {
+      "import": {
+        "types": "./lib/typescript/module/filter/index.d.ts",
+        "default": "./lib/module/filter/index.js"
+      },
+      "require": {
+        "types": "./lib/typescript/commonjs/filter/index.d.ts",
+        "default": "./lib/commonjs/filter/index.js"
+      }
+    },
+    "./tags": {
+      "import": {
+        "types": "./lib/typescript/module/tags/index.d.ts",
+        "default": "./lib/module/tags/index.js"
+      },
+      "require": {
+        "types": "./lib/typescript/commonjs/tags/index.d.ts",
+        "default": "./lib/commonjs/tags/index.js"
+      }
+    },
+    "./updates": {
+      "import": {
+        "types": "./lib/typescript/module/updates/index.d.ts",
+        "default": "./lib/module/updates/index.js"
+      },
+      "require": {
+        "types": "./lib/typescript/commonjs/updates/index.d.ts",
+        "default": "./lib/commonjs/updates/index.js"
+      }
+    },
     "./tailwind-preset": "./tailwind.preset.js",
     "./vite": "./vite.js",
     "./global.css": "./global.css",
@@ -66,13 +96,17 @@
     "react-native": ">=0.76",
     "react-native-svg": ">=15",
     "react-native-web": ">=0.19",
-    "tailwindcss": "^3.4.0"
+    "tailwindcss": "^3.4.0",
+    "expo-camera": ">=16"
   },
   "peerDependenciesMeta": {
     "react-native-web": {
       "optional": true
     },
     "@vitejs/plugin-react": {
+      "optional": true
+    },
+    "expo-camera": {
       "optional": true
     }
   },
@@ -116,7 +150,7 @@
   "react-native-builder-bob": {
     "source": "src",
     "output": "lib",
-    "exclude": "**/{__tests__,__fixtures__,__mocks__,stories}/**",
+    "exclude": "{**/{__tests__,__fixtures__,__mocks__,stories}/**,**/*.test.ts}",
     "targets": [
       [
         "commonjs",

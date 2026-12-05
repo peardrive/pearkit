@@ -9,6 +9,7 @@ import { images, shareMeta, shares } from '@/stories/fixtures/shares';
 
 const meta: Meta<typeof ShareRow> = {
   title: 'ShareRow',
+  tags: ['use/files/sharing', 'project/peardrop'],
   component: ShareRow,
   parameters: {
     docs: {

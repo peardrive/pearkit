@@ -4,7 +4,7 @@
  * screen, where the pointer was and the element's box. Plus scroll-bar grabs,
  * scrolling, right-clicks, double-clicks, fields entered and shortcut keys.
  *
- * Guy, memo 2026-10-22T16-03: "Any time there is a click from the mouse, that
+ * The owner, memo 2026-10-22T16-03: "Any time there is a click from the mouse, that
  * click should show up. That click should be identified and its space, the
  * location or the layer that it is clicking on should be logged."
  *

@@ -9,19 +9,22 @@ import { demoPeaks } from '@/stories/fixtures/media';
 
 const meta: Meta<typeof Scrubber> = {
   title: 'Scrubber',
+  tags: ['use/media/playback', 'use/media/editing'],
   component: Scrubber,
   parameters: {
     docs: {
       description: {
         component:
-          'The time bar: a track with the playhead (a line with a little house on top), scrubbed by pressing or dragging; given a `range`, the chosen part with an in and an out pin at its ends — the pin is a line with a ball under the strip, and the ball is what you grab. Every scrub bar and every in/out in an app is this one component (or its painters on a canvas).',
+          'The time bar: a raised track with the playhead (a line with a little house on top), scrubbed by pressing or dragging; given a `range`, the chosen part framed the way a timeline frames a selected clip — the selection colour, a bar inside each end — and either end drags to trim. `look="pins"` is the older in/out pin (a ball under the strip). Every scrub bar and every in/out in an app is this one component, and a canvas timeline paints the same frame with `paintClipFrame`.',
       },
     },
   },
   argTypes: {
     duration: { control: { type: 'number', min: 1, step: 1 } },
     time: { control: { type: 'range', min: 0, max: 92, step: 0.1 } },
-    size: { control: 'inline-radio', options: ['sm', 'md'] },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    look: { control: 'inline-radio', options: ['clip', 'pins'] },
+    emboss: { control: 'boolean' },
     dimOutside: { control: 'boolean' },
     frame: { control: 'boolean' },
     disabled: { control: 'boolean' },
@@ -30,6 +33,7 @@ const meta: Meta<typeof Scrubber> = {
     duration: 92,
     time: 31,
     size: 'sm',
+    look: 'clip',
     range: { in: 12, out: 64 },
     dimOutside: false,
     frame: false,
@@ -88,17 +92,29 @@ export const Playground: Story = {
 export const Variants: Story = {
   render: () => (
     <View className="gap-6">
-      <Live duration={92} time={31} range={undefined} label="scrub only · sm" />
+      <Live duration={92} time={31} range={undefined} label="scrub only · sm (the player's bar, raised)" />
       <Live duration={92} time={31} range={undefined} size="md" label="scrub only · md" />
-      <Live duration={92} time={31} range={{ in: 12, out: 64 }} label="with a range · the lit span" />
+      <Live
+        duration={92}
+        time={31}
+        range={{ in: 12, out: 64 }}
+        label="with a range · the clip frame, its ends are the trim handles"
+      />
+      <Live
+        duration={92}
+        time={31}
+        range={{ in: 12, out: 64 }}
+        size="lg"
+        dimOutside
+        label="lg, dim outside · the trim strip's look"
+      />
       <Live
         duration={92}
         time={31}
         range={{ in: 12, out: 64 }}
         size="md"
-        dimOutside
-        frame
-        label="dim outside + frame · the trim strip's look"
+        look="pins"
+        label="look=pins · the older in/out pins"
       />
       <Live
         duration={92}
@@ -106,7 +122,6 @@ export const Variants: Story = {
         range={{ in: 12, out: 64 }}
         height={28}
         dimOutside
-        frame
         label="over a waveform (children)"
       >
         <Waveform
@@ -131,5 +146,5 @@ export const Keyboard: Story = {
       },
     },
   },
-  render: () => <Live duration={30} time={9} range={{ in: 3, out: 24 }} size="md" />,
+  render: () => <Live duration={30} time={9} range={{ in: 3, out: 24 }} size="lg" />,
 };

@@ -7,6 +7,7 @@ import { demoFrames } from '@/stories/fixtures/media';
 
 const meta: Meta<typeof Filmstrip> = {
   title: 'Filmstrip',
+  tags: ['use/media/editing'],
   component: Filmstrip,
   parameters: {
     docs: {

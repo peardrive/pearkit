@@ -6,6 +6,7 @@ import { StatusPill } from '@/components/feedback/Status/StatusPill';
 
 const meta: Meta<typeof KeyValueList> = {
   title: 'KeyValueList',
+  tags: ['use/files/browsing', 'use/layout'],
   component: KeyValueList,
   parameters: {
     docs: {

@@ -4,6 +4,7 @@ import { Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof Avatar> = {
   title: 'Avatar',
+  tags: ['use/people', 'use/conversation'],
   component: Avatar,
   parameters: {
     docs: {
