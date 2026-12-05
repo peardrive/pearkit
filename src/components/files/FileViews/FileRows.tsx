@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 
 import { ShareProgressBar } from '@/components/files/ShareState/ShareProgressBar';
 import { shareBarColorsFrom, type ShareBarColors } from '@/components/files/ShareState/shareState';
@@ -167,7 +167,7 @@ export type FileRowProps<Extra = unknown> = {
   colors?: FileViewColors;
   onPress?: () => void;
   /** A long press: the app's menu for this file. */
-  onLongPress?: () => void;
+  onLongPress?: (e?: GestureResponderEvent) => void;
   renderThumb?: RenderFileThumb<Extra>;
 };
 
@@ -287,7 +287,7 @@ export function FileExpandedRow<Extra = unknown>({
   onLongPress,
   onMore,
   renderThumb,
-}: FileRowProps<Extra> & { divider?: boolean; onMore?: () => void }) {
+}: FileRowProps<Extra> & { divider?: boolean; onMore?: (e?: GestureResponderEvent) => void }) {
   const under = item.status ?? item.detail ?? '';
   const underLine = under ? (
     <Text
