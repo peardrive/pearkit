@@ -128,3 +128,4 @@ export * from './tools/UpdatesPanel/UpdatesPanel';
 export * from './tools/DebugNotes/DebugNotesButton';
 // Where one item stands with the other device (a note and the Mac that pulls it)
 export * from './feedback/SyncBubble/SyncBubble';
+export * from './files/SpreadMark';

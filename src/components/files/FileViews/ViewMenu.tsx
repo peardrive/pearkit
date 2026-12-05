@@ -54,11 +54,18 @@ export type ViewMenuProps = {
   line?: string;
   /** The button's own shape, to match the buttons beside it. */
   style?: StyleProp<ViewStyle>;
+  /**
+   * The list as a column of icons with no names: the icon is enough once the button has been pressed once (Guy,
+   * 2026-12-05: "I don't even think we need the text, just a vertical set of icons"). The names stay for screen
+   * readers.
+   */
+  iconsOnly?: boolean;
 };
 
 const LIST_WIDTH = 168;
 const LINE_HEIGHT = 42;
 const LIST_PADDING = 5;
+const ICON_CELL = 46;
 
 export function ViewMenu({
   value,
@@ -74,7 +81,9 @@ export function ViewMenu({
   base,
   line = 'rgba(255,255,255,0.18)',
   style,
+  iconsOnly,
 }: ViewMenuProps) {
+  const listWidth = iconsOnly ? ICON_CELL + LIST_PADDING * 2 : LIST_WIDTH;
   const choices = fileViewChoices(modes);
   const current = choices.find((choice) => choice.value === value) ?? choices[0];
   const button = useRef<ComponentRef<typeof View>>(null);
@@ -106,7 +115,11 @@ export function ViewMenu({
           <Pressable
             key={choice.value}
             // The edge colour doubles as the pressed colour, so it shows on a light list as well as a dark one.
-            style={({ pressed }) => [styles.line, pressed && { backgroundColor: line }]}
+            style={({ pressed }) => [
+              iconsOnly ? styles.cell : styles.line,
+              iconsOnly && chosen && { backgroundColor: line },
+              pressed && { backgroundColor: line },
+            ]}
             onPress={() => {
               close();
               if (!chosen) onChange(choice.value);
@@ -115,18 +128,20 @@ export function ViewMenu({
             accessibilityLabel={choice.label}
             accessibilityState={{ selected: chosen }}
           >
-            <FileViewIcon name={choice.icon} size={18} color={chosen ? accent : quiet} />
-            <Text style={[styles.name, { color: chosen ? accent : color }]} numberOfLines={1}>
-              {choice.name}
-            </Text>
-            {chosen ? <FileViewIcon name="tick" size={15} color={accent} /> : null}
+            <FileViewIcon name={choice.icon} size={iconsOnly ? 22 : 18} color={chosen ? accent : quiet} />
+            {iconsOnly ? null : (
+              <Text style={[styles.name, { color: chosen ? accent : color }]} numberOfLines={1}>
+                {choice.name}
+              </Text>
+            )}
+            {chosen && !iconsOnly ? <FileViewIcon name="tick" size={15} color={accent} /> : null}
           </Pressable>
         );
       })}
     </View>
   );
 
-  const place = anchor ? viewMenuPlace(anchor, screen.width, LIST_WIDTH) : null;
+  const place = anchor ? viewMenuPlace(anchor, screen.width, listWidth) : null;
 
   return (
     <View style={styles.wrap}>
@@ -151,10 +166,10 @@ export function ViewMenu({
             accessibilityRole="button"
             accessibilityLabel="Close view list"
           />
-          {place ? <View style={[styles.placed, place]}>{list}</View> : null}
+          {place ? <View style={[styles.placed, { width: listWidth }, place]}>{list}</View> : null}
         </Cover>
       ) : open ? (
-        <View style={[styles.inPlace, { top: size + 6 }]}>{list}</View>
+        <View style={[styles.inPlace, { top: size + 6, width: listWidth }]}>{list}</View>
       ) : null}
     </View>
   );
@@ -187,4 +202,13 @@ const styles = StyleSheet.create({
   wash: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   line: { height: LINE_HEIGHT, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 11 },
   name: { flex: 1, fontSize: 15, fontWeight: '600' },
+  cell: {
+    width: ICON_CELL,
+    height: ICON_CELL,
+    marginHorizontal: LIST_PADDING,
+    marginVertical: 1,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

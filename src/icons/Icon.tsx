@@ -1,10 +1,11 @@
-import React, { useId } from 'react';
+import React, { createContext, useContext, useId, type ReactNode } from 'react';
 import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { embossGradient } from '@/theme/emboss';
 import type { ColorToken } from '@/theme/tokens';
 import { iconRegistry, type IconName } from './registry';
+import { iconFor } from './solid';
 
 export interface IconProps {
   name: IconName;
@@ -22,6 +23,8 @@ export interface IconProps {
    * the filled icons (`home`, `bell-fill`, `folder-fill`…); an outline icon only gets the gradient.
    */
   emboss?: boolean;
+  /** Draw the icon's solid form (`solidIcon`) where it has one. Left out, `IconLook` decides. */
+  solid?: boolean;
   className?: string;
   style?: StyleProp<ViewStyle>;
   /** Make the icon visible to screen readers. Decorative (hidden) by default. */
@@ -39,6 +42,23 @@ type PathDef = {
   strokeMiterlimit?: number;
 };
 
+/** How every icon inside it is drawn unless an icon says otherwise. */
+export interface IconLookValue {
+  /** The solid form of every icon that has one (`solidIcon`). */
+  solid?: boolean;
+  /** Emboss every filled glyph: lit from above, a tiny shadow under it. Outline glyphs stay flat. */
+  emboss?: boolean;
+}
+const IconLookContext = createContext<IconLookValue>({});
+
+/**
+ * The look of every icon of an app, set once around it: `<IconLook solid emboss>`. The phone app uses it so every
+ * icon of the kit, in every piece, is the solid, embossed one (Guy, 2026-12-05), without each piece asking.
+ */
+export function IconLook({ children, ...look }: IconLookValue & { children?: ReactNode }) {
+  return <IconLookContext.Provider value={look}>{children}</IconLookContext.Provider>;
+}
+
 /**
  * Renders a glyph from the pearkit icon set with `react-native-svg`
  * (works on iOS, Android, web and Electron).
@@ -49,20 +69,24 @@ export function Icon({
   tone = 'icon',
   color,
   strokeWidth,
-  emboss,
+  emboss: embossAsked,
+  solid,
   className,
   style,
   accessibilityLabel,
 }: IconProps) {
   const theme = useTheme();
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const def = iconRegistry[name];
+  const look = useContext(IconLookContext);
+  const def = iconRegistry[iconFor(name, solid ?? look.solid)];
   if (!def) {
     if (__DEV__) console.warn(`[pearkit] Unknown icon "${String(name)}"`);
     return null;
   }
   // The square the glyph is drawn in: 24 for the kit's own, 256 for the solid ones from Phosphor.
   const box = (def as { box?: number }).box ?? 24;
+  const filled = (def.paths as readonly PathDef[]).every((sp) => sp.fill && !sp.stroke);
+  const emboss = embossAsked ?? (!!look.emboss && filled);
   const c = color ?? theme.colors[tone];
   const paint = emboss ? `url(#pk-emboss-${id})` : c;
   const gradient = emboss ? embossGradient(c) : null;
@@ -74,7 +98,7 @@ export function Icon({
         fill={sp.fill ? fillWith : 'none'}
         fillRule={sp.evenodd ? 'evenodd' : undefined}
         stroke={sp.stroke ? strokeWith : undefined}
-        strokeWidth={sp.stroke ? (strokeWidth ?? sp.strokeWidth) : undefined}
+        strokeWidth={sp.stroke ? strokeWidth ?? sp.strokeWidth : undefined}
         strokeLinecap={sp.strokeLinecap}
         strokeLinejoin={sp.strokeLinejoin}
         strokeMiterlimit={sp.strokeMiterlimit}

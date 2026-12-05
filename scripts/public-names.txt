@@ -205,6 +205,8 @@ pearkit  IconButtonProps
 pearkit  IconButtonSize
 pearkit  IconButtonVariant
 pearkit  IconDefinition
+pearkit  IconLook
+pearkit  IconLookValue
 pearkit  IconName
 pearkit  IconPath
 pearkit  IconProps
@@ -420,6 +422,12 @@ pearkit  SocialCounts
 pearkit  Spacer
 pearkit  SpacerProps
 pearkit  SplitAttachments
+pearkit  Spread
+pearkit  SpreadDevice
+pearkit  SpreadMark
+pearkit  SpreadMarkProps
+pearkit  SpreadSending
+pearkit  SpreadView
 pearkit  StatusDot
 pearkit  StatusDotProps
 pearkit  StatusMeta
@@ -583,6 +591,7 @@ pearkit  createWebRecorder
 pearkit  darkTheme
 pearkit  dayLabel
 pearkit  describeShareState
+pearkit  describeSpread
 pearkit  dispNorm
 pearkit  dockSpace
 pearkit  domPath
@@ -637,6 +646,7 @@ pearkit  hasTagUnder
 pearkit  hexToBytes
 pearkit  hexToChannels
 pearkit  hostPlatform
+pearkit  iconFor
 pearkit  iconNames
 pearkit  iconRegistry
 pearkit  inOrder
@@ -734,6 +744,7 @@ pearkit  signRelease
 pearkit  signingBytes
 pearkit  slotOf
 pearkit  slugify
+pearkit  solidIcon
 pearkit  splitAttachments
 pearkit  statusBg
 pearkit  statusLabel
