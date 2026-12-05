@@ -6,16 +6,39 @@
  */
 import type { ViewStyle } from 'react-native';
 import type { Theme } from './tokens';
-import { hexToChannels, withAlpha } from './createTheme';
+import { withAlpha } from './createTheme';
 
-/** `#a6ce39` lightened (amount > 0, towards white) or darkened (amount < 0, towards black) by a fraction. */
-export function shade(hex: string, amount: number): string {
-  const [r, g, b] = hexToChannels(hex).split(' ').map(Number) as [number, number, number];
+/** Any colour an app may pass (`#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`) as channels and alpha, or null. */
+function parseColor(color: string): { r: number; g: number; b: number; a: number } | null {
+  const c = color.trim();
+  const fn = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)$/i.exec(c);
+  if (fn) {
+    const a = fn[4] === undefined ? 1 : fn[4].endsWith('%') ? parseFloat(fn[4]) / 100 : parseFloat(fn[4]);
+    return { r: +fn[1]!, g: +fn[2]!, b: +fn[3]!, a };
+  }
+  if (!/^#?[0-9a-f]{3,8}$/i.test(c)) return null;
+  let h = c.replace('#', '');
+  if (h.length === 3 || h.length === 4) h = h.split('').map((x) => x + x).join('');
+  if (h.length !== 6 && h.length !== 8) return null;
+  const n = parseInt(h.slice(0, 6), 16);
+  const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1;
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a };
+}
+
+/**
+ * A colour lightened (amount > 0, towards white) or darkened (amount < 0, towards black) by a fraction. Hex in,
+ * hex out; a see-through colour keeps its alpha (as rgba). A colour it cannot read comes back unchanged: shading
+ * is decoration and never breaks a screen.
+ */
+export function shade(color: string, amount: number): string {
+  const p = parseColor(color);
+  if (!p) return color;
   const to = amount >= 0 ? 255 : 0;
   const k = Math.min(1, Math.abs(amount));
   const mix = (c: number) => Math.round(c + (to - c) * k);
+  if (p.a < 1) return `rgba(${mix(p.r)},${mix(p.g)},${mix(p.b)},${+p.a.toFixed(3)})`;
   const h = (n: number) => n.toString(16).padStart(2, '0');
-  return `#${h(mix(r))}${h(mix(g))}${h(mix(b))}`;
+  return `#${h(mix(p.r))}${h(mix(p.g))}${h(mix(p.b))}`;
 }
 
 /** The two ends of the subtle gradient a filled, embossed glyph is painted with: a touch lighter at the top. */
