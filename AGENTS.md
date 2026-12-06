@@ -54,6 +54,24 @@ How to choose:
 - **Moving a piece to another category is free.** Move the folder. Its Storybook section follows, and no import
   changes: everything across folders is imported as `@/components/<category>/<Piece>/…`.
 
+### One folder per piece, or one per family
+
+A folder is named for what a person reaches for, and there are two honest shapes:
+
+- **A piece.** The folder is the piece's name, `<Name>/<Name>.tsx` is the piece, and its story is
+  `title: '<Name>'`. The other files beside it are its parts: imported by it and by nothing else, not exported
+  from `src/components/index.ts` on their own, and listed under the piece's `subcomponents` in its story. The
+  folder never carries a broader word than the piece: `feedback/CountBadge/CountBadge.tsx`, not
+  `feedback/Badge/CountBadge.tsx`.
+- **A family.** Several pieces that are made to be used together and none of which is the whole (`Chat`,
+  `Social`, `Setup`, `Order`, `Transfer`, `ShareState`). The folder names the family, and the family has a story
+  titled with the family name. A piece inside a family that a person also reaches for on its own keeps its own
+  story, titled `'<Family>/<Piece>'` (`Chat/AskCard`, `Social/CommentBox`); a piece that only appears inside the
+  family does not.
+
+Nothing else is shared: a folder is never a second category, and a new family is a sentence in the pull request
+saying why its pieces cannot stand alone.
+
 ## Names are the promise
 
 Apps break when a name changes, never when a piece moves. So:
@@ -120,10 +138,12 @@ gilded gold when favourited and gilded grey when not; never a thin-outline star.
 
 ## Adding a piece: the checklist
 
-1. `src/components/<category>/<Name>/<Name>.tsx`, plus `index.ts`, exported from `src/components/index.ts`. One
-   folder per piece inside the folder of its category; the category folder holds no files of its own.
-2. `src/components/<category>/<Name>/<Name>.stories.tsx` with `title: '<Name>'` (the category comes from the
-   folder), at least one `use/` tag, a `Playground` story and at least one story showing the real variants.
+1. `src/components/<category>/<Name>/<Name>.tsx` (or a family folder, above), plus `index.ts`, exported from
+   `src/components/index.ts`. One folder per piece or family inside the folder of its category; the category
+   folder holds no files of its own.
+2. `src/components/<category>/<Name>/<Name>.stories.tsx` with `title: '<Name>'` (or `'<Family>/<Piece>'`; the
+   category comes from the folder), at least one `use/` tag, a `Playground` story and at least one story showing
+   the real variants.
 3. React Native primitives only, styled with `className` and theme tokens, icons through `<Icon>`. Works in both
    built-in themes.
 4. Update the names list (command above) and add a changeset (`npm run changeset`).
