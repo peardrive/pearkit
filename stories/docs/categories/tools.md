@@ -1,6 +1,6 @@
 # Tools
 
-Tools are the ready-made features every app carries: a debug-notes recorder, an update notice and a network status card. They are different from the pieces in the other categories because they already know how to do a job, not just how to look.
+Tools are the ready-made features every app carries: a debug-notes recorder, an update notice, a network status card, a first-run setup, a list of what something may reach, and a scanner that joins a Space or a project by its code. They are different from the pieces in the other categories because they already know how to do a job, not just how to look.
 
 A button is a shape. An update notice is a job: it knows how to download an update, install it and restart the app. A network card is a job: it knows how to show a connection, its peers, its rates and how to pause. That opinion is the point. Use the tool as it is, and change it here when an app needs a variation, rather than forking it into the app.
 

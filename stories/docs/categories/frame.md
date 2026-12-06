@@ -1,6 +1,6 @@
 # Frame
 
-Frame is the window and how you move around it. It is the app shell: the panes, the sidebar, the toolbar, the pane header, the tabs and the small surfaces that hold everything else. The content inside those surfaces belongs to the other categories; the job of Frame is to make the window behave like a PearDrive window.
+Frame is the window and how you move around it. It is the app shell: the panes, the sidebar, the toolbar, the pane header, the tabs and the small surfaces that hold everything else — a card, a divider, a spacer, a section label, a details block (`KeyValueList`) of label-and-answer rows. The content inside those surfaces belongs to the other categories; the job of Frame is to make the window behave like a PearDrive window.
 
 The guiding idea is composition. A screen should be built from these pieces rather than from a private copy of a toolbar or a pane. When a screen needs a new piece of chrome, the piece belongs here, where every app gets it and the behaviour can be fixed once. That is also how the desktop and mobile layouts stay related instead of turning into two separate products.
 

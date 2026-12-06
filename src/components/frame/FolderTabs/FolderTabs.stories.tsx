@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { expect, userEvent, within } from 'storybook/test';
 import { FolderTabPage, FolderTabs, type FolderTab } from './FolderTabs';
 import { IconButton } from '@/components/buttons/IconButton/IconButton';
-import { KeyValueList } from '@/components/files/KeyValueList/KeyValueList';
+import { KeyValueList } from '@/components/frame/KeyValueList/KeyValueList';
 import { Text } from '@/components/foundations/Text/Text';
 
 const PAGES: FolderTab[] = [

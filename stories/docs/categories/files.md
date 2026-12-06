@@ -8,4 +8,4 @@ Progress is another place where honesty matters. A download with a percentage ca
 
 The views are deliberately separate from where the files come from. A view draws what it is given; an app supplies a reader for a folder, a drive or a space. That means a new kind of place is a new reader, not a change to every row and tile. It also means the same file can appear in a list and a grid without either view owning the data.
 
-If a new piece is about showing, listing, sending or receiving a file, it belongs here. If it is about playing the file, it belongs in Media. If it is about the window around it, it belongs in Frame.
+If a new piece is about showing, listing, sending or receiving a file, it belongs here. If it is about playing the file, it belongs in Media. If it is about the window around it, it belongs in Frame. And if it only happens to read a code that stands for a share — a scanner that joins a Space, a project or a login — it is not a file piece: that is Tools.

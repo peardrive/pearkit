@@ -4,7 +4,7 @@ PearDrive is peer-to-peer, so the thing that identifies someone is a key rather 
 
 The pieces here are small on purpose. An avatar turns a seed into a stable, recognisable mark, so the same person looks the same everywhere without an app having to store a picture. A peer key is long and unfriendly, so it is shown in a compact form with both ends visible and the full value available when it matters.
 
-The important rule is that identity is not status. A person can be online, offline, transferring or waiting, but those are states of a connection and belong with the feedback pieces. An avatar or a peer chip should not quietly grow a status dot and start telling a second story.
+The important rule is that identity is not status. A person can be online, offline, transferring or waiting, but those are states of a connection and belong with the feedback pieces. An avatar or a peer chip should not quietly grow a status dot and start telling a second story — a row of people who are around is `PresenceRow`, which puts the dot beside the face; a host's crown is a role (`HostMark`, `HostBadge`), not a connection.
 
 Seeds should be deterministic. If two screens show the same peer, they should not pick two different gradient colours because the list was sorted differently. Initials are a fallback for an empty name, not a requirement; an unnamed peer should still produce something stable.
 

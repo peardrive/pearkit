@@ -23,9 +23,8 @@ export { hostMarkLayout, type HostMarkLayout } from './people/HostMark/hostMarkL
 export * from './people/PeerChip/PeerChip';
 export * from './buttons/Chip/Chip';
 export * from './files/QRCode/QRCode';
-export * from './files/QRScanner/QRScanner';
 export * from './input/LinkField/LinkField';
-export * from './files/KeyValueList/KeyValueList';
+export * from './frame/KeyValueList/KeyValueList';
 export * from './tools/AccessList/AccessList';
 export * from './feedback/EmptyState/EmptyState';
 export * from './media/MediaNotice/MediaNotice';
@@ -99,6 +98,7 @@ export * from './conversation/Chat/Chat';
 export * from './conversation/ActivityFeed/ActivityFeed';
 export * from './frame/SettingsBlock/SettingsBlock';
 export * from './people/ProfileCard/ProfileCard';
+export * from './people/PresenceRow/PresenceRow';
 export * from './frame/HomeBlock/HomeBlock';
 
 // First-run setup: one step at a time, a few ways to do each, a standing notice for a step skipped
@@ -126,6 +126,7 @@ export * from './files/TreeList';
 // Share states: the universal words, colours and progress bar
 export * from './files/ShareState';
 // In-app tools
+export * from './tools/QRScanner/QRScanner';
 export * from './tools/UpdateNotice/UpdateNotice';
 export * from './tools/UpdatesPanel/UpdatesPanel';
 export * from './tools/DebugNotesButton/DebugNotesButton';
