@@ -6,6 +6,7 @@ import { Text } from '@/components/foundations/Text/Text';
 
 const meta: Meta<typeof Divider> = {
   title: 'Divider',
+  tags: ['use/layout'],
   component: Divider,
   parameters: {
     docs: {

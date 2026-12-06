@@ -6,6 +6,7 @@ import { Button } from '@/components/buttons/Button/Button';
 
 const meta: Meta<typeof Tooltip> = {
   title: 'Tooltip',
+  tags: ['use/feedback/notice'],
   component: Tooltip,
   parameters: {
     docs: {

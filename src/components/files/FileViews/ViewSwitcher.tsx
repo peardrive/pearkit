@@ -86,6 +86,7 @@ export function ViewSwitcher({
             accessibilityRole="tab"
             accessibilityLabel={choice.label}
             accessibilityState={{ selected: chosen }}
+            aria-selected={chosen}
             hitSlop={{ top: 6, bottom: 6 }}
           >
             <FileViewIcon name={choice.icon} size={icon} color={chosen ? onAccent : color} />

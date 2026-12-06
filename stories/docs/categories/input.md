@@ -4,7 +4,9 @@ Input is where a person types something or drops something in. That might be a n
 
 The first rule is that a field always has a label. A placeholder disappears as soon as someone types, so it cannot be the only explanation of what the field wants. A short hint underneath is a good place for the extra sentence that makes the label make sense. When something is wrong, the error belongs next to the field it belongs to, not in a summary at the bottom of a long form.
 
-Choose the field by the job, not by the shape. A search has a clear action and often a shortcut; a link is something you copy and share; everything else is ordinary text. If the person is choosing between options rather than entering a value, it is not an input and should live with the control that fits.
+Choose the field by the job, not by the shape. A search (`SearchField`) has a clear action and often a shortcut; a link (`LinkField`) is something you copy and share; everything else is ordinary text (`TextField`). If the person is choosing between options rather than entering a value, it is not an input and should live with the control that fits.
+
+Two pieces are not fields in the typing sense. `DropZone` is the place a file is dropped or chosen from, with its own hover and busy states. `EmojiPicker` is the small grid a chat or a comment reaches for; it returns the emoji, and the app decides what to do with it.
 
 State is a decision you make once. A form is either controlled or uncontrolled for its whole life; switching halfway through makes the value jump between two owners. Pick the model that fits the surrounding screen and keep it consistent.
 

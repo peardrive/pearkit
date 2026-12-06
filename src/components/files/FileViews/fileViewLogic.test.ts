@@ -5,6 +5,7 @@ import {
   GRID_SIZES,
   downloadPie,
   fileViewKindOf,
+  fileViewSpoken,
   fileSourceKey,
   fileViewChoices,
   fileViewFrom,
@@ -108,6 +109,21 @@ describe('the status line', () => {
     expect(transferBar({ direction: 'down', percent: 25, done: false })).toEqual({ look: 'moving', value: 0.25 });
     expect(transferBar({ direction: 'down', percent: 100, done: true })).toBeNull();
     expect(transferBar(null)).toBeNull();
+  });
+});
+
+describe('a file that is on this device', () => {
+  test('is said so to a screen reader, where the eye sees a tick', () => {
+    expect(fileViewSpoken({ name: 'notes.md', here: true })).toBe('notes.md, on this device');
+    expect(fileViewSpoken({ name: 'notes.md', here: true, status: 'Sharing 12%' })).toBe(
+      'notes.md, on this device, Sharing 12%',
+    );
+  });
+
+  test('without it nothing changes: the name, then the state when there is one', () => {
+    expect(fileViewSpoken({ name: 'notes.md' })).toBe('notes.md');
+    expect(fileViewSpoken({ name: 'notes.md', status: 'Not downloaded' })).toBe('notes.md, Not downloaded');
+    expect(fileViewSpoken({ name: 'notes.md', here: false, status: 'Active' })).toBe('notes.md, Active');
   });
 });
 

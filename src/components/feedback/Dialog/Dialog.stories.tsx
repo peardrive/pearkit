@@ -9,6 +9,7 @@ import { Text } from '@/components/foundations/Text/Text';
 
 const meta: Meta<typeof Dialog> = {
   title: 'Dialog',
+  tags: ['use/feedback/confirm'],
   component: Dialog,
   parameters: {
     layout: 'fullscreen',

@@ -6,7 +6,8 @@ import { Showcase, Column } from '@/stories/helpers';
 import { toggleLiked, type SocialCounts } from '@/utils/social';
 
 const meta: Meta<typeof SocialBar> = {
-  title: 'SocialBar',
+  title: 'Social/SocialBar',
+  tags: ['use/conversation/reactions', 'use/conversation/comments'],
   component: SocialBar,
   parameters: {
     docs: {

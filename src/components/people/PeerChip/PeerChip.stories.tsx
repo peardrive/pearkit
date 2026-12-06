@@ -5,6 +5,7 @@ import { Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof PeerChip> = {
   title: 'PeerChip',
+  tags: ['use/people/presence'],
   component: PeerChip,
   parameters: {
     docs: {

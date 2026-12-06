@@ -17,6 +17,7 @@ import { images } from '@/stories/fixtures/shares';
 
 const meta: Meta = {
   title: 'Foundations/Theming',
+  tags: ['use/look'],
   parameters: {
     layout: 'fullscreen',
     docs: {
