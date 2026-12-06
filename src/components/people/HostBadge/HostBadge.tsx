@@ -1,7 +1,7 @@
 import React from 'react';
 import { Platform, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Text } from '@/components/foundations/Text/Text';
-import { LinearGradient } from '@/components/foundations/Gradient/LinearGradient';
+import { LinearGradient } from '@/components/foundations/LinearGradient/LinearGradient';
 import { Icon } from '@/icons/Icon';
 
 /** The badge's gold, top to bottom, and its ink (the owner, 2026-12-05). */

@@ -8,7 +8,7 @@ import { Showcase } from '@/stories/helpers';
 const peers = ['a12b9f03c7d14f5g', '9e7c55e0b2a811ad', 'c03fd18e4a7cb82e'];
 
 const meta: Meta<typeof TransferCard> = {
-  title: 'TransferCard',
+  title: 'Transfer/TransferCard',
   tags: ['use/files/transfer', 'use/feedback/progress', 'project/peardrop'],
   component: TransferCard,
   subcomponents: { TransferRate } as never,

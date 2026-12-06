@@ -4,7 +4,7 @@ export * from './foundations/MarkdownText/MarkdownText';
 export * from './buttons/Button/Button';
 export * from './buttons/IconButton/IconButton';
 export * from './feedback/Tooltip/Tooltip';
-export * from './feedback/Badge/CountBadge';
+export * from './feedback/CountBadge/CountBadge';
 export * from './feedback/Status/status';
 export * from './feedback/Status/StatusDot';
 export * from './feedback/Status/StatusPill';
@@ -29,7 +29,7 @@ export * from './files/KeyValueList/KeyValueList';
 export * from './tools/AccessList/AccessList';
 export * from './feedback/EmptyState/EmptyState';
 export * from './media/MediaNotice/MediaNotice';
-export * from './foundations/Gradient/LinearGradient';
+export * from './foundations/LinearGradient/LinearGradient';
 export * from './frame/ResizeHandle/ResizeHandle';
 
 // Capture: what a recording app's dock is made of
@@ -42,19 +42,19 @@ export * from './frame/WindowControls/WindowControls';
 export * from './frame/Sidebar/Sidebar';
 export * from './frame/Toolbar/Toolbar';
 export * from './frame/PaneHeader/PaneHeader';
-export * from './frame/Layout/AppWindow';
+export * from './frame/AppWindow/AppWindow';
 export * from './frame/FolderTabs/FolderTabs';
 export * from './frame/GlassBar/GlassBar';
 export * from './frame/Dock/Dock';
 export * from './frame/OrgTabs/OrgTabs';
 
 // PearDrop patterns
-export * from './tools/NetworkStatus/NetworkStatusCard';
+export * from './tools/NetworkStatusCard/NetworkStatusCard';
 export * from './files/Transfer/TransferRate';
 export * from './files/Transfer/TransferCard';
 export * from './files/ShareRow/ShareRow';
 export * from './files/FileHeader/FileHeader';
-export * from './files/ShareLink/ShareLinkCard';
+export * from './files/ShareLinkCard/ShareLinkCard';
 export * from './feedback/DangerZone/DangerZone';
 
 // Media browse
@@ -128,7 +128,7 @@ export * from './files/ShareState';
 // In-app tools
 export * from './tools/UpdateNotice/UpdateNotice';
 export * from './tools/UpdatesPanel/UpdatesPanel';
-export * from './tools/DebugNotes/DebugNotesButton';
+export * from './tools/DebugNotesButton/DebugNotesButton';
 // Where one item stands with the other device (a note and the Mac that pulls it)
 export * from './feedback/SyncBubble/SyncBubble';
 export * from './files/SpreadMark';

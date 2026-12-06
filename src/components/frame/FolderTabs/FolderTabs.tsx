@@ -14,7 +14,7 @@ import { cn } from '@/utils/cn';
 import { renderIcon, type IconSource } from '@/icons/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
 import { withAlpha } from '@/theme/createTheme';
-import { CountBadge } from '@/components/feedback/Badge/CountBadge';
+import { CountBadge } from '@/components/feedback/CountBadge/CountBadge';
 import { Text } from '@/components/foundations/Text/Text';
 import { EDGE_DEPTH, edgeInsets, framePath, tabOpening } from './folderTabsLogic';
 

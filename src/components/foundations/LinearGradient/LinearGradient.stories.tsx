@@ -4,7 +4,7 @@ import { LinearGradient, RadialGlow } from './LinearGradient';
 import { Text } from '@/components/foundations/Text/Text';
 
 const meta: Meta<typeof LinearGradient> = {
-  title: 'Gradient',
+  title: 'LinearGradient',
   tags: ['use/look'],
   component: LinearGradient,
   parameters: {

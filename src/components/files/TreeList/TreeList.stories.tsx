@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { expect, waitFor } from 'storybook/test';
-import { CountBadge } from '@/components/feedback/Badge/CountBadge';
+import { CountBadge } from '@/components/feedback/CountBadge/CountBadge';
 import { Text } from '@/components/foundations/Text/Text';
 import { TreeList, type TreeListProps } from './TreeList';
 import type { TreeRow } from './treeLogic';

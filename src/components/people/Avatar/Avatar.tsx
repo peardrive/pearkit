@@ -3,7 +3,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { Theme } from '@/theme/tokens';
-import { LinearGradient } from '@/components/foundations/Gradient/LinearGradient';
+import { LinearGradient } from '@/components/foundations/LinearGradient/LinearGradient';
 import { Text } from '@/components/foundations/Text/Text';
 import { HostMark } from '@/components/people/HostMark/HostMark';
 

@@ -4,7 +4,7 @@ import { cn } from '@/utils/cn';
 import { renderIcon, type IconSource } from '@/icons/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
 import { embossPad } from '@/theme/emboss';
-import { CountBadge } from '@/components/feedback/Badge/CountBadge';
+import { CountBadge } from '@/components/feedback/CountBadge/CountBadge';
 import { Text } from '@/components/foundations/Text/Text';
 
 export interface GlassBarButtonProps {

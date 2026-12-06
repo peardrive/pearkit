@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import { useTheme } from '@/theme/ThemeProvider';
-import { RadialGlow } from '@/components/foundations/Gradient/LinearGradient';
+import { RadialGlow } from '@/components/foundations/LinearGradient/LinearGradient';
 
 /* ───────────────────────── AppWindow ───────────────────────── */
 

@@ -4,7 +4,7 @@ import { cn } from '@/utils/cn';
 import { Icon } from '@/icons/Icon';
 import { Text } from '@/components/foundations/Text/Text';
 import { StatusDot } from '@/components/feedback/Status/StatusDot';
-import { networkStateMeta, type NetworkState } from '@/components/tools/NetworkStatus/NetworkStatusCard';
+import { networkStateMeta, type NetworkState } from '@/components/tools/NetworkStatusCard/NetworkStatusCard';
 import type { DebugNotes, StoppedNote } from '@/debug';
 
 /* ───────────────────────── useDebugNotes ───────────────────────── */

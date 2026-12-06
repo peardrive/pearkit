@@ -14,7 +14,7 @@ import {
 } from './Sidebar';
 import { WindowControls } from '@/components/frame/WindowControls/WindowControls';
 import { Button } from '@/components/buttons/Button/Button';
-import { NetworkStatusCard } from '@/components/tools/NetworkStatus/NetworkStatusCard';
+import { NetworkStatusCard } from '@/components/tools/NetworkStatusCard/NetworkStatusCard';
 import { Text } from '@/components/foundations/Text/Text';
 import { SidebarSurface } from '@/stories/helpers';
 

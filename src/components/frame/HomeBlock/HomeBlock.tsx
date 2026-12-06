@@ -3,7 +3,7 @@ import { Platform, Pressable, useWindowDimensions, View, type StyleProp, type Vi
 import { cn } from '@/utils/cn';
 import { renderIcon, type IconSource } from '@/icons/Icon';
 import { Avatar } from '@/components/people/Avatar/Avatar';
-import { CountBadge } from '@/components/feedback/Badge/CountBadge';
+import { CountBadge } from '@/components/feedback/CountBadge/CountBadge';
 import { Button } from '@/components/buttons/Button/Button';
 import { Card } from '@/components/frame/Card/Card';
 import { AgentMark } from '@/components/conversation/Chat/AgentMark';

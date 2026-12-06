@@ -2,7 +2,7 @@ import React from 'react';
 import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import { Text } from '@/components/foundations/Text/Text';
-import { LinearGradient } from '@/components/foundations/Gradient/LinearGradient';
+import { LinearGradient } from '@/components/foundations/LinearGradient/LinearGradient';
 
 /** The gold a `tone="gold"` switch is painted with when on: the host badge's gradient. */
 const GOLD_TRACK = ['#ffe08a', '#f0b93a', '#b9811c'];
