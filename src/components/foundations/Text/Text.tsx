@@ -6,15 +6,15 @@ import { fontWeightValue, type ColorToken, type FontWeightName } from '@/theme/t
 import { textTone } from '@/theme/tones';
 
 export type TextVariant =
-  | 'display' // 21 / bold — detail hero title
-  | 'title' // 18 / bold — pane titles
-  | 'body-lg' // 13.5 / semibold — row & card titles
-  | 'body' // 13 / medium — nav items, buttons
-  | 'body-sm' // 12.5 / medium — small buttons, inputs
-  | 'label' // 12 / medium — meta, key/value rows
-  | 'caption' // 11.5 / medium — secondary lines
-  | 'micro' // 11 / medium — timestamps, pills
-  | 'overline'; // 10.5 / semibold / uppercase / tracked — section labels
+  | 'display' // 22 / bold — detail hero title
+  | 'title' // 19 / bold — pane titles
+  | 'body-lg' // 14.5 / semibold — row & card titles
+  | 'body' // 14 / medium — nav items, buttons
+  | 'body-sm' // 13.5 / medium — small buttons, inputs
+  | 'label' // 13 / medium — meta, key/value rows
+  | 'caption' // 12.5 / medium — secondary lines
+  | 'micro' // 12 / medium — timestamps, pills
+  | 'overline'; // 11 / semibold / uppercase / tracked — section labels
 
 const variantClass: Record<TextVariant, string> = {
   display: 'text-display',
