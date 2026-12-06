@@ -257,6 +257,18 @@ export function selfInstallable(
   return SELF_INSTALL_EXTS[r.os] === r.ext;
 }
 
+/**
+ * The platforms `pearkit/electron`'s swap is written for today. A Windows copy can still see and download a
+ * `.exe` (`versionsFor` lists it), but nothing puts it in place: `canInstall` is false there rather than a
+ * promise that fails on the last step.
+ */
+export const SWAPPABLE_OS: readonly ReleaseOS[] = ['mac', 'linux'];
+
+/** Can a copy on this platform put a build in place itself? */
+export function canSwap(platform: ReleasePlatform | null | undefined): boolean {
+  return !!platform && SWAPPABLE_OS.includes(platform.os);
+}
+
 /** One id per installer: its bytes. */
 export const releaseId = (r: Pick<ReleaseRecord, 'sha256'>): string => r.sha256;
 

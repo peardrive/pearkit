@@ -12,6 +12,7 @@
  * No React, no Node: the class is plain TypeScript and runs wherever the host does.
  */
 import {
+  canSwap,
   compareReleases,
   pendingFor,
   releaseId,
@@ -33,7 +34,8 @@ export interface UpdateSource {
   verify(record: ReleaseRecord): Promise<boolean> | boolean;
   /**
    * Fetch the installer a record names and return its local path. Must throw when the bytes do not hash to
-   * `record.sha256`; may report progress in bytes.
+   * `record.sha256`; may report progress in bytes. (`pearkit/electron`'s `installUpdate` checks the hash again
+   * before it unpacks anything, so pass it `sha256: record.sha256` and one slip in a host is not enough.)
    */
   fetch(record: ReleaseRecord, onProgress?: (done: number, total: number | null) => void): Promise<string>;
   /** The channel's name and publisher, for the Updates block's Advanced rows. */
@@ -254,6 +256,10 @@ export class UpdateChannel {
   private pick(id?: string | null): ReleaseRecord {
     const rel = id ? this.releases.get(String(id)) : (this.pending()[0] ?? null);
     if (!rel) throw new Error(id ? 'no such release' : 'no newer version for this computer');
+    if (!canSwap(this.platform))
+      throw new Error(
+        `this copy cannot put an update in place on ${this.platform?.os ?? 'this computer'}; the new version can still be downloaded`,
+      );
     if (!selfInstallable(rel, this.platform)) throw new Error(`${rel.file} is not an installer for this computer`);
     return rel;
   }
@@ -348,7 +354,7 @@ export class UpdateChannel {
       behind: pending.length,
       progress: this.job.state === 'downloading' ? (this.job.progress ?? null) : null,
       error: this.job.state === 'error' ? (this.job.error ?? 'failed') : this.lastError,
-      canInstall: !!this.installer && !!this.platform,
+      canInstall: !!this.installer && canSwap(this.platform),
       versions: versions.map(info),
       pending: pending.map(info),
       job: { ...this.job },

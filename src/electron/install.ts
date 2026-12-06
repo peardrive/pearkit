@@ -19,10 +19,15 @@
  *   Linux   the AppImage replaces the file named by $APPIMAGE (set by the AppImage runtime); the old one is kept
  *           beside it as `.previous` (no Spotlight there).
  *
+ * NOTHING IS UNPACKED BEFORE THE BYTES ARE THE ONES THAT WERE SIGNED (`verifyInstaller`): the file's SHA-256 must be
+ * the record's, or it is refused where it lies. On macOS the zip is then read before `ditto` touches it
+ * (`zipEntriesProblem`): one app, no absolute path, nothing that climbs out with `..`.
+ *
  * BEFORE THE SWAP THE NEW BUILD IS ASKED TO LOAD ITS OWN NATIVE MODULES (`preflight`): its binary runs as plain
  * Node for a moment and requires each module the engine cannot start without. A build that says a module cannot
  * load is not installed (the error carries `unfit`), the running app stays, and the channel remembers the version.
- * A check that could not run at all refuses nothing.
+ * A check that could not run at all refuses nothing. The build is asked in a small environment (`preflightEnv`),
+ * never the running app's: no tokens, no keys, no agent sockets.
  *
  * THE WAY BACK (`revertUpdate`): when the new build does not start, the host offers "Go back to the previous
  * version": the swap in reverse, the failed build set aside in `<keepDir>/failed.noindex/`, nothing signed.
@@ -33,6 +38,7 @@
  */
 /// <reference types="node" />
 import { execFile, execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -230,6 +236,92 @@ export const PREFLIGHT_MODULES = ['better-sqlite3', 'sodium-native', 'udx-native
 const PRE_OK = 'PEARKIT-PREFLIGHT-OK';
 const PRE_FAIL = 'PEARKIT-PREFLIGHT-FAIL';
 
+/**
+ * The environment a new build is asked in: what a program needs to start, and none of the app's secrets. The
+ * running app's environment holds tokens, keys and agent sockets; a build being tried for the first time has no
+ * business reading them (`NODE_OPTIONS`, `SSH_AUTH_SOCK`, `AWS_*` … are left behind).
+ */
+export const PREFLIGHT_ENV_KEYS = [
+  'PATH',
+  'HOME',
+  'USER',
+  'LOGNAME',
+  'TMPDIR',
+  'TMP',
+  'TEMP',
+  'LANG',
+  'LC_ALL',
+  'LC_CTYPE',
+] as const;
+
+/** The environment `preflight` runs with: the keys above, plus `ELECTRON_RUN_AS_NODE`. */
+export function preflightEnv(env: NodeJS.ProcessEnv = proc().env): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = { ELECTRON_RUN_AS_NODE: '1' };
+  for (const k of PREFLIGHT_ENV_KEYS) if (env[k] !== undefined) out[k] = env[k];
+  return out;
+}
+
+/** The file's bytes as lowercase hex SHA-256, read in chunks (an installer is 100–200 MB). */
+export function fileSha256(file: string): string {
+  const h = createHash('sha256');
+  const fd = fs.openSync(file, 'r');
+  try {
+    const buf = Buffer.allocUnsafe(1 << 20);
+    for (;;) {
+      const n = fs.readSync(fd, buf, 0, buf.length, null);
+      if (!n) break;
+      h.update(buf.subarray(0, n));
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
+  return h.digest('hex');
+}
+
+/**
+ * Refuse a download whose bytes are not the ones the release record signed. Checked here, in the library, before
+ * anything is unpacked or run: a host whose `fetch` forgot to hash cannot install the wrong bytes.
+ */
+export function verifyInstaller(file: string, sha256?: string | null): void {
+  if (!sha256) return; // nothing to compare against: the caller vouches for the file (an older app)
+  const want = String(sha256).trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(want))
+    throw new Error(`the release record's sha256 is not 64 hex characters: ${String(sha256)}`);
+  const got = fileSha256(file);
+  if (got !== want)
+    throw new Error(
+      `the downloaded file does not match the release (sha256 ${got}, the record says ${want}); it was not installed`,
+    );
+}
+
+const UNSAFE_ENTRY = /(^\/|^[a-zA-Z]:|(^|\/)\.\.(\/|$))/;
+/** Where the unpacked app is, and why the zip may not be unpacked at all. */
+export function zipEntriesProblem(entries: readonly string[]): string | null {
+  if (!entries.length) return 'the zip is empty';
+  let bundle: string | null = null;
+  for (const raw of entries) {
+    const entry = String(raw).replace(/\\/g, '/');
+    if (!entry.trim() || /[\u0000-\u001f]/.test(entry))
+      return `a zip entry has a control character: ${JSON.stringify(entry)}`;
+    if (UNSAFE_ENTRY.test(entry)) return `a zip entry points outside the folder: ${entry}`;
+    const top = entry.replace(/^\.\//, '').split('/')[0]!;
+    if (!top) continue; // the folder itself (`./`)
+    if (!top.endsWith('.app')) continue;
+    if (bundle && bundle !== top) return `the zip holds two apps: ${bundle} and ${top}`;
+    bundle = top;
+  }
+  return bundle ? null : 'the zip holds no .app';
+}
+
+/** The entries of a zip, in its own order (macOS's `unzip -Z1`). */
+export function zipEntries(file: string): string[] {
+  const out = execFileSync('/usr/bin/unzip', ['-Z1', file], { encoding: 'utf8', maxBuffer: 16 << 20 });
+  return String(out)
+    .split('\n')
+    .map((l) => l.replace(/\r$/, ''))
+    .filter(Boolean);
+}
+
 /** What the new build runs, as text. */
 export function preflightSource(mods: string[] = PREFLIGHT_MODULES): string {
   return `const p=require('path'),fs=require('fs');
@@ -293,7 +385,7 @@ export function preflight({
       }
     }
     // the running app's own AppImage variables must not reach the new one
-    const env: NodeJS.ProcessEnv = { ...proc().env, ELECTRON_RUN_AS_NODE: '1' };
+    const env = preflightEnv();
     for (const k of ['APPIMAGE', 'APPDIR', 'OWD', 'ARGV0']) delete env[k];
     execFile(bin, ['-e', preflightSource(modules)], { env, timeout, maxBuffer: 1 << 20 }, (err, stdout) => {
       const out = String(stdout || '');
@@ -315,6 +407,8 @@ export function preflight({
 export interface InstallUpdateOptions {
   /** The downloaded installer: a .zip holding the .app (macOS) or an .AppImage (Linux). */
   file: string;
+  /** The bytes the release record signed. When given, a file that does not hash to it is never unpacked. */
+  sha256?: string | null;
   version?: string;
   /** The bundle identifier to sign an UNSIGNED build with (macOS). */
   identifier?: string;
@@ -344,6 +438,7 @@ export class UnfitBuildError extends Error {
  */
 export async function installUpdate({
   file,
+  sha256,
   version,
   identifier,
   signId,
@@ -354,16 +449,22 @@ export async function installUpdate({
   const dest = installedAt();
   if (!dest) throw new Error(`this copy runs from source; the new build is at ${file}`);
   if (!fs.existsSync(file)) throw new Error(`the downloaded file is missing: ${file}`);
+  verifyInstaller(file, sha256); // before a byte is unpacked, let alone run
+  if (p.platform === 'darwin') {
+    if (!/\.zip$/i.test(file)) throw new Error('the macOS update must be a .zip');
+    const problem = zipEntriesProblem(zipEntries(file));
+    if (problem) throw new Error(`${path.basename(file)} was not installed: ${problem}`);
+  } else if (p.platform === 'linux') {
+    if (!/\.AppImage$/i.test(file)) throw new Error('the Linux update must be an .AppImage');
+  }
+  // every check is done: only now is a temporary folder made
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'pearkit-update-'));
   let fresh = file;
   if (p.platform === 'darwin') {
-    if (!/\.zip$/i.test(file)) throw new Error('the macOS update must be a .zip');
     execFileSync('/usr/bin/ditto', ['-xk', file, work], { stdio: 'ignore' });
     const bundle = fs.readdirSync(work).find((n) => n.endsWith('.app'));
     if (!bundle) throw new Error('no .app inside the zip');
     fresh = path.join(work, bundle);
-  } else if (p.platform === 'linux') {
-    if (!/\.AppImage$/i.test(file)) throw new Error('the Linux update must be an .AppImage');
   }
   const script = swapScript({
     fresh,
@@ -392,4 +493,16 @@ export async function installUpdate({
   });
   child.unref();
   return { dest, helper };
+}
+
+/**
+ * `UpdateChannel`'s `install` option, ready to hand over: the record's `sha256` goes to `installUpdate`, so the
+ * download is checked before anything is unpacked — the safe path is also the shortest one.
+ *
+ *   const channel = new UpdateChannel({ …, install: updateInstaller({ identifier: 'com.peardrive.peardrive' }) });
+ */
+export function updateInstaller(
+  options: Omit<InstallUpdateOptions, 'file' | 'sha256' | 'version'> = {},
+): (file: string, record: { sha256: string; version: string }) => Promise<{ dest: string; helper: string }> {
+  return (file, record) => installUpdate({ ...options, file, sha256: record.sha256, version: record.version });
 }

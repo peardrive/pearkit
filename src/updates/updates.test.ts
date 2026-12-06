@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createHash, generateKeyPairSync, sign as nodeSign, verify as nodeVerify } from 'node:crypto';
 import { UpdateChannel, noticeFor, type UpdateSource } from './channel';
 import {
+  canSwap,
   canonicalRecord,
   compareReleases,
   hostPlatform,
@@ -292,6 +293,38 @@ describe('the update channel', () => {
       source: source(await signedSet()),
     });
     expect((await phone.check()).canInstall).toBe(false);
+  });
+
+  it('a Windows copy sees the release but says it cannot put it in place', async () => {
+    const exe = await signRelease(
+      rec({
+        version: '0.3.3',
+        build: '2026-11-25.3',
+        sha256: bytesOf('w'),
+        os: 'win',
+        arch: 'x64',
+        ext: 'exe',
+        file: 'rkeychat-desktop-0.3.3-win-x64.exe',
+      }),
+      me.sign,
+      me.pubHex,
+    );
+    const ch = new UpdateChannel({
+      app: 'rkeychat-desktop',
+      running: { version: '0.3.1', build: '2026-11-25.1' },
+      platform: { os: 'win', arch: 'x64' },
+      source: source([exe]),
+    });
+    ch.installer = async () => {};
+    const s = await ch.check();
+    expect(s.status).toBe('available'); // there is a newer version for this computer
+    expect(s.versions.map((v) => v.version)).toEqual(['0.3.3']); // and it is listed
+    expect(s.canInstall).toBe(false); // but nothing here swaps it in yet
+    await expect(ch.download()).rejects.toThrow(/cannot put an update in place/);
+    expect(canSwap({ os: 'mac', arch: 'arm64' })).toBe(true);
+    expect(canSwap({ os: 'linux', arch: 'x64' })).toBe(true);
+    expect(canSwap({ os: 'win', arch: 'x64' })).toBe(false);
+    expect(canSwap(null)).toBe(false);
   });
 
   it('starting while the host is not ready; records absorbed as they arrive', async () => {
