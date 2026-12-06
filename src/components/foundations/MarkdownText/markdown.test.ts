@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { joinLines, parseInline, parseMarkdown, plainText } from './markdown';
+import { joinLines, parseInline, parseMarkdown, plainText, safeHref } from './markdown';
 
 describe('blocks', () => {
   test('a paragraph; a blank line starts another; one line break inside is kept', () => {
@@ -191,6 +191,39 @@ describe('inline', () => {
     expect(parseInline('[not a link] and [no](url with space)')).toEqual([
       { type: 'text', text: '[not a link] and [no](url with space)' },
     ]);
+  });
+
+  test('only the schemes a person expects become links', () => {
+    expect(safeHref('https://peardrive.com/x?y=1')).toBe('https://peardrive.com/x?y=1');
+    expect(safeHref('HTTP://PEARDRIVE.COM')).toBe('HTTP://PEARDRIVE.COM');
+    expect(safeHref('mailto:sam@peardrive.com')).toBe('mailto:sam@peardrive.com');
+    expect(safeHref('tel:+15551234')).toBe('tel:+15551234');
+    // no scheme: relative, root-relative, protocol-relative, a fragment — nothing that can run
+    expect(safeHref('/docs/editing')).toBe('/docs/editing');
+    expect(safeHref('//peardrive.com/x')).toBe('//peardrive.com/x');
+    expect(safeHref('#details')).toBe('#details');
+  });
+
+  test('a link that could run stays as words', () => {
+    for (const bad of [
+      'javascript:alert(1)',
+      'JaVaScRiPt:alert(1)',
+      ' javascript:alert(1)',
+      'java\nscript:alert(1)',
+      'java\tscript:alert(1)',
+      'data:text/html,<script>alert(1)</script>',
+      'file:///etc/passwd',
+      'intent://x#Intent;scheme=https;end',
+      'vbscript:msgbox(1)',
+      'blob:https://peardrive.com/x',
+    ]) {
+      expect(safeHref(bad)).toBeNull();
+      expect(parseInline(`[tap](${bad.replace(/\s/g, '')})`)).toEqual([
+        { type: 'text', text: `[tap](${bad.replace(/\s/g, '')})` },
+      ]);
+    }
+    expect(safeHref('')).toBeNull();
+    expect(safeHref(null)).toBeNull();
   });
 
   test('a backslash escapes a mark', () => {

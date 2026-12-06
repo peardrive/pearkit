@@ -41,6 +41,27 @@ const QUOTE = /^\s*>\s?(.*)$/;
 const LINK = /^\[([^\]]*)\]\(([^)\s]+)\)/;
 const PUNCT = /[\\`*_{}[\]()#+\-.!>~|]/;
 
+/**
+ * The schemes a link may open. A message is written by someone else — a peer, an agent, a file that was shared —
+ * so its links are treated as data: only the four a person expects open, and anything else (a `javascript:` URL
+ * built to run in the page, a `data:` document, a `file:` path, a platform `intent:`) stays as plain words.
+ */
+export const SAFE_LINK_SCHEMES = ['http:', 'https:', 'mailto:', 'tel:'] as const;
+
+/**
+ * The href a link may open, or null when it must not. A link with no scheme (relative, `//host`, `#anchor`) is
+ * kept: it cannot run. Control characters and surrounding space are refused outright, so `java\nscript:` and
+ * ` javascript:` never reach a browser or a phone, which strip those characters before reading the scheme.
+ */
+export function safeHref(href: string | null | undefined): string | null {
+  const raw = String(href ?? '').trim();
+  // eslint-disable-next-line no-control-regex
+  if (!raw || /[\u0000-\u001f\u007f]/.test(raw)) return null;
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(raw);
+  if (!scheme) return raw;
+  return (SAFE_LINK_SCHEMES as readonly string[]).includes(`${scheme[1]!.toLowerCase()}:`) ? raw : null;
+}
+
 export interface ParseMarkdownOptions {
   /**
    * Read a line end inside a paragraph, a list item or a quote as a space, the way a Markdown document is written
@@ -212,8 +233,9 @@ export function parseInline(text: string): Inline[] {
 
     if (c === '[') {
       const m = LINK.exec(text.slice(i));
-      if (m) {
-        push({ type: 'link', href: m[2]!, children: parseInline(m[1]!) });
+      const href = m ? safeHref(m[2]) : null;
+      if (m && href) {
+        push({ type: 'link', href, children: parseInline(m[1]!) });
         i += m[0].length;
         continue;
       }

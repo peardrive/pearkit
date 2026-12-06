@@ -5,7 +5,7 @@ import { copyToClipboard } from '@/utils/clipboard';
 import { Icon } from '@/icons/Icon';
 import type { ColorToken } from '@/theme/tokens';
 import { Text, type TextVariant } from '@/components/foundations/Text/Text';
-import { parseMarkdown, type Block, type Inline } from './markdown';
+import { parseMarkdown, safeHref, type Block, type Inline } from './markdown';
 
 export * from './markdown';
 
@@ -15,7 +15,7 @@ export interface MarkdownTextProps {
   text: string;
   /** The size of the running text. Headings, code and lists scale with it. Default `body`. */
   variant?: MarkdownVariant;
-  /** A link was pressed. Without it the link opens with `Linking.openURL`. */
+  /** A link was pressed. Without it the link opens with `Linking.openURL`. Only links `safeHref` accepts arrive. */
   onLinkPress?: (url: string) => void;
   /** The colour of the running text. Default `foreground`. */
   tone?: ColorToken;
@@ -68,8 +68,10 @@ export function MarkdownText({
   const blocks = useMemo(() => parseMarkdown(text, { softBreaks }), [text, softBreaks]);
   const s = scale[variant];
   const open = (href: string) => {
-    if (onLinkPress) onLinkPress(href);
-    else void Linking.openURL(href).catch(() => {});
+    const safe = safeHref(href);
+    if (!safe) return; // a link the parser kept but a host built by hand: never opened
+    if (onLinkPress) onLinkPress(safe);
+    else void Linking.openURL(safe).catch(() => {});
   };
   return (
     <View className={cn('gap-2', className)} style={style}>
