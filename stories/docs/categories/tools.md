@@ -1,8 +1,8 @@
 # Tools
 
-Tools are the ready-made features every app carries: a debug-notes recorder, an update notice, a network status card, a first-run setup, a list of what something may reach, and a scanner that joins a Space or a project by its code. They are different from the pieces in the other categories because they already know how to do a job, not just how to look.
+Tools are the ready-made features every app carries: a debug-notes recorder (`DebugNotesButton`), an update notice and its settings block (`UpdateNotice`, `UpdatesPanel`), a network status card (`NetworkStatusCard`), a first-run setup (`Setup`), a list of what something may reach (`AccessList`), and a scanner that joins a Space or a project by its code (`QRScanner`). They are different from the pieces in the other categories because they already know how to do a job, not just how to look.
 
-A button is a shape. An update notice is a job: it knows how to download an update, install it and restart the app. A network card is a job: it knows how to show a connection, its peers, its rates and how to pause. That opinion is the point. Use the tool as it is, and change it here when an app needs a variation, rather than forking it into the app.
+A button is a shape. An update notice is a job: it knows how to download an update, install it and restart the app. `UpdatesPanel` is the same news as a settings block — the latest version and its button, the versions behind it with yours marked, the channel and signature behind Advanced — and both are driven by the same update channel. A network card is a job: it knows how to show a connection, its peers, its rates and how to pause. That opinion is the point. Use the tool as it is, and change it here when an app needs a variation, rather than forking it into the app.
 
 The hooks are part of the tool. A debug-notes hook owns the recorder and the trace; a window-controls hook owns the state of the window. An app should not keep a second `recording` boolean or a second copy of the connection state, because the two copies will eventually disagree.
 
