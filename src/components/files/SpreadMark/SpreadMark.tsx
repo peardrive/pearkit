@@ -1,10 +1,24 @@
-import React from 'react';
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { vars } from 'nativewind';
+import {
+  Modal,
+  Pressable,
+  Text,
+  View,
+  useWindowDimensions,
+  type GestureResponderEvent,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Icon } from '@/icons/Icon';
 import { pieSlice } from '../FileViews/fileViewLogic';
-import { describeSpread, type Spread } from './spreadState';
+import { menuCenter, menuPlace, type MenuAnchor } from '@/components/buttons/Menu/menuLogic';
+import { useTheme } from '@/theme/ThemeProvider';
+import { themeToCssVariables } from '@/theme/createTheme';
+import { SpreadList } from './SpreadList';
+import { describeSpread, orderSpread, type Spread } from './spreadState';
 
 /**
  * The small mark of where a file has got to (see `spreadState`): a pie that fills while the file goes out, then a
@@ -24,6 +38,8 @@ export interface SpreadMarkProps {
   color?: string;
   /** Also show a faint empty ring while nothing is known, so the place does not jump. */
   holdPlace?: boolean;
+  /** A press opens `SpreadList` where the finger is (the default). Give `onPress` to do something else instead. */
+  list?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -35,9 +51,14 @@ export function SpreadMark({
   good = '#fff',
   color = '#fff',
   holdPlace,
+  list = true,
   style,
 }: SpreadMarkProps) {
   const view = describeSpread(spread);
+  const [at, setAt] = useState<MenuAnchor | null | undefined>(undefined);
+  const theme = useTheme();
+  const themeVars = useMemo(() => vars(themeToCssVariables(theme)), [theme]);
+  const screen = useWindowDimensions();
   if (view.kind === 'none' && !holdPlace) return null;
   const middle = size / 2;
   const line = Math.max(1.4, size * 0.1);
@@ -76,15 +97,23 @@ export function SpreadMark({
         ) : null}
       </Svg>
     );
-  if (!onPress)
+  const press = onPress
+    ? onPress
+    : list
+      ? (e?: GestureResponderEvent) => {
+          const ne = e?.nativeEvent;
+          setAt(ne && typeof ne.pageX === 'number' ? { x: ne.pageX, y: ne.pageY } : null);
+        }
+      : undefined;
+  if (!press)
     return (
       <View style={style} accessible accessibilityLabel={label}>
         {body}
       </View>
     );
-  return (
+  const mark = (
     <Pressable
-      onPress={onPress}
+      onPress={press as (e: GestureResponderEvent) => void}
       hitSlop={10}
       style={style}
       accessibilityRole="button"
@@ -92,5 +121,46 @@ export function SpreadMark({
     >
       {body}
     </Pressable>
+  );
+  return (
+    <>
+      {mark}
+      {at !== undefined ? (
+        // the list, where the finger is, in the same pop-up a Menu uses; a press anywhere outside closes it
+        <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={() => setAt(undefined)}>
+          <View style={[{ flex: 1 }, themeVars]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+              onPress={() => setAt(undefined)}
+            />
+            {(() => {
+              const width = Math.min(300, screen.width - 16);
+              const height = 40 + orderSpread(spread).length * 36;
+              const place = at
+                ? menuPlace(at, at.x > screen.width / 2 ? 'right' : 'left', width, height, screen)
+                : menuCenter(width, height, screen);
+              return (
+                <View
+                  className="absolute rounded-lg border border-overlay/10 bg-pane"
+                  style={
+                    {
+                      width,
+                      left: place.left,
+                      top: place.top,
+                      paddingBottom: 4,
+                      boxShadow: '0px 10px 30px 0px rgba(0,0,0,0.45)',
+                    } as ViewStyle
+                  }
+                >
+                  <SpreadList spread={spread} />
+                </View>
+              );
+            })()}
+          </View>
+        </Modal>
+      ) : null}
+    </>
   );
 }
