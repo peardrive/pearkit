@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeSpread } from './spreadState';
+import { describeSpread, orderSpread, spreadHeading } from './spreadState';
 
 const me = { key8: 'aaaaaaaa', name: 'iPhone', me: true };
 const linux = { key8: 'bbbbbbbb', name: 'Linux box' };
@@ -33,5 +33,41 @@ describe('describeSpread', () => {
       count: 1,
       sending: true,
     });
+  });
+});
+
+describe('orderSpread', () => {
+  const fedora = { key8: 'dddddddd', name: 'Fedora', online: true, host: true };
+  const zorin = { key8: 'eeeeeeee', name: 'Zorin', online: true, host: true };
+  const jeff = { key8: 'ffffffff', name: "Jeff's MacBook", online: true };
+  const phone = { key8: '11111111', name: 'localhost', online: false };
+  it('puts announced hosts first, then online, and an offline device that only has it last', () => {
+    const rows = orderSpread({ holders: [phone, jeff, zorin, fedora] });
+    expect(rows.map((r) => r.name)).toEqual(['Fedora', 'Zorin', "Jeff's MacBook", 'localhost']);
+    expect(rows.every((r) => r.pct === null)).toBe(true);
+  });
+  it('keeps an offline host with the hosts, after the online ones', () => {
+    const rows = orderSpread({ holders: [jeff, { ...zorin, online: false }, fedora] });
+    expect(rows.map((r) => r.name)).toEqual(['Fedora', 'Zorin', "Jeff's MacBook"]);
+    expect(rows[1]).toMatchObject({ host: true, online: false });
+  });
+  it('lists the devices still receiving after the holders, furthest first, never at 100', () => {
+    const rows = orderSpread({
+      holders: [me],
+      sending: [
+        { ...linux, fraction: 0.4 },
+        { ...mac, fraction: 1 },
+      ],
+    });
+    expect(rows.map((r) => [r.name, r.pct])).toEqual([
+      ['iPhone', null],
+      ['Mac', 99],
+      ['Linux box', 40],
+    ]);
+  });
+  it('heads the list with the count of the others', () => {
+    expect(spreadHeading({ holders: [me, linux, mac] })).toBe('On 2 other devices');
+    expect(spreadHeading({ holders: [me, linux] })).toBe('On 1 other device');
+    expect(spreadHeading({ holders: [me] })).toBe('Not on another device yet');
   });
 });

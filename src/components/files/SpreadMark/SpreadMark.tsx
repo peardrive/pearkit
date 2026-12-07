@@ -8,8 +8,8 @@ import { describeSpread, type Spread } from './spreadState';
 
 /**
  * The small mark of where a file has got to (see `spreadState`): a pie that fills while the file goes out, then a
- * solid tick once another device holds all of it, with a number beside it when more than one does. A press is for
- * the app to list the devices (`spread.holders`, `spread.sending`). Draws nothing while nothing is known.
+ * white tick, the person and how many other devices hold all of it. A press is for
+ * the app to open `SpreadList`, the devices in order. Draws nothing while nothing is known.
  */
 export interface SpreadMarkProps {
   spread: Spread | null | undefined;
@@ -18,7 +18,7 @@ export interface SpreadMarkProps {
   onPress?: () => void;
   /** The pie while it goes out. */
   busy?: string;
-  /** The tick. */
+  /** The tick and the person. White by default: done, not shouting. */
   good?: string;
   /** The number, and the pie's ring. */
   color?: string;
@@ -32,7 +32,7 @@ export function SpreadMark({
   size = 18,
   onPress,
   busy = '#fbbf24',
-  good = '#a6ce39',
+  good = '#fff',
   color = '#fff',
   holdPlace,
   style,
@@ -50,17 +50,15 @@ export function SpreadMark({
         : 'Not on another device yet';
   const body =
     view.kind === 'held' ? (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-        <View
-          style={{ shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 1.5, shadowOffset: { width: 0, height: 1 } }}
-        >
-          <Icon name="check-circle-solid" size={size} color={good} emboss />
-        </View>
-        {view.count > 1 ? (
-          <Text style={{ color, fontSize: Math.round(size * 0.72), fontWeight: '700', fontVariant: ['tabular-nums'] }}>
-            {view.count}
-          </Text>
-        ) : null}
+      // The owner, 2026-12-07: "a bold, thicker, just a white check mark ... doesn't need to be bright and green ...
+      // just next to it the peer icon, the simple bold filled and embossed icon ... the check mark, then the little
+      // person icon, and then the number". Quiet enough to sit under the comments and reactions, never above them.
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+        <Icon name="check-solid" size={size} color={good} emboss />
+        <Icon name="people" solid size={Math.round(size * 0.9)} color={good} emboss />
+        <Text style={{ color, fontSize: Math.round(size * 0.72), fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+          {view.count}
+        </Text>
       </View>
     ) : (
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
