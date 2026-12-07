@@ -1681,6 +1681,16 @@ export const iconRegistry = {
       }
     ]
   },
+  "laptop-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M232,168h-8V72a24,24,0,0,0-24-24H56A24,24,0,0,0,32,72v96H24a8,8,0,0,0-8,8v16a24,24,0,0,0,24,24H216a24,24,0,0,0,24-24V176A8,8,0,0,0,232,168ZM112,72h32a8,8,0,0,1,0,16H112a8,8,0,0,1,0-16ZM224,192a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8v-8H224Z",
+        "fill": true
+      }
+    ]
+  },
   "lightning-solid": {
     "set": "phosphor",
     "box": 256,
@@ -1801,6 +1811,16 @@ export const iconRegistry = {
       }
     ]
   },
+  "phone-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM80,32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z",
+        "fill": true
+      }
+    ]
+  },
   "pin-solid": {
     "set": "phosphor",
     "box": 256,
@@ -1897,6 +1917,20 @@ export const iconRegistry = {
     "paths": [
       {
         "d": "M231.4,44.34s0,.1,0,.15l-58.2,191.94a15.88,15.88,0,0,1-14,11.51q-.69.06-1.38.06a15.86,15.86,0,0,1-14.42-9.15L107,164.15a4,4,0,0,1,.77-4.58l57.92-57.92a8,8,0,0,0-11.31-11.31L96.43,148.26a4,4,0,0,1-4.58.77L17.08,112.64a16,16,0,0,1,2.49-29.8l191.94-58.2.15,0A16,16,0,0,1,231.4,44.34Z",
+        "fill": true
+      }
+    ]
+  },
+  "server-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M208,40H48A16,16,0,0,0,32,56v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40ZM180,92a12,12,0,1,1,12-12A12,12,0,0,1,180,92Z",
+        "fill": true
+      },
+      {
+        "d": "M208,136H48a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm-28,52a12,12,0,1,1,12-12A12,12,0,0,1,180,188Z",
         "fill": true
       }
     ]
@@ -2425,4 +2459,4 @@ export const iconRegistry = {
 
 export type IconName = keyof typeof iconRegistry;
 
-export const iconNames = ["arrow-down","arrow-up","clock","copy","export","filter","folder-open","folder","grid-1","import","info-circle","more","pause","people","scan-barcode","search-normal","setting-2-bold","sidebar-left","sort","star-bold","star","stop-circle","add","alert-circle","bell-fill","bell","bolt","chevron-down","chevron-left","chevron-right","close","crown-solid","crown","document-fill","document","edit","folder-fill","globe","group","heart-bold","heart","home","image","link","menu","message-fill","message","microphone-slash","microphone","moon","more-fill","music","paperclip","play","refresh","reply","robot","screen","settings","share","sun","tick","video","wifi-slash","arrow-down-solid","arrow-up-solid","bell-solid","camera-solid","caret-down-solid","caret-left-solid","caret-right-solid","caret-up-solid","chat-solid","check-circle-solid","check-solid","clock-solid","copy-solid","devices-solid","document-solid","dots-solid","download-bold-solid","download-solid","export-solid","eye-off-solid","eye-solid","files-solid","folder-open-solid","folder-plus-solid","folder-solid","funnel-solid","gear-solid","globe-solid","grid-solid","heart-solid","house-solid","image-solid","info-solid","key-solid","lightning-solid","link-solid","list-solid","mic-off-solid","mic-solid","monitor-solid","moon-solid","music-solid","open-solid","paperclip-solid","pause-solid","pencil-solid","pin-solid","play-solid","plus-solid","qr-solid","refresh-solid","reply-solid","robot-solid","rows-solid","search-solid","send-solid","sidebar-solid","sign-out-solid","sliders-solid","sort-desc-solid","sort-solid","star-solid","stop-solid","sun-solid","trash-solid","upload-solid","user-plus-solid","user-solid","users-solid","users-three-solid","video-solid","warning-solid","wifi-off-solid","x-solid","player-audio-track","player-back","player-captions","player-caret-down","player-check","player-close","player-image","player-loop","player-minus","player-music","player-options","player-pause","player-play","player-plus","player-share","player-skip-back","player-skip-forward","player-speed","player-turn-auto","player-turn-landscape","player-turn-portrait","file-caret","file-kind-audio","file-kind-document","file-kind-file","file-kind-folder","file-kind-image","file-kind-video","file-more","file-tick","file-view-expanded","file-view-grid","file-view-list"] as IconName[];
+export const iconNames = ["arrow-down","arrow-up","clock","copy","export","filter","folder-open","folder","grid-1","import","info-circle","more","pause","people","scan-barcode","search-normal","setting-2-bold","sidebar-left","sort","star-bold","star","stop-circle","add","alert-circle","bell-fill","bell","bolt","chevron-down","chevron-left","chevron-right","close","crown-solid","crown","document-fill","document","edit","folder-fill","globe","group","heart-bold","heart","home","image","link","menu","message-fill","message","microphone-slash","microphone","moon","more-fill","music","paperclip","play","refresh","reply","robot","screen","settings","share","sun","tick","video","wifi-slash","arrow-down-solid","arrow-up-solid","bell-solid","camera-solid","caret-down-solid","caret-left-solid","caret-right-solid","caret-up-solid","chat-solid","check-circle-solid","check-solid","clock-solid","copy-solid","devices-solid","document-solid","dots-solid","download-bold-solid","download-solid","export-solid","eye-off-solid","eye-solid","files-solid","folder-open-solid","folder-plus-solid","folder-solid","funnel-solid","gear-solid","globe-solid","grid-solid","heart-solid","house-solid","image-solid","info-solid","key-solid","laptop-solid","lightning-solid","link-solid","list-solid","mic-off-solid","mic-solid","monitor-solid","moon-solid","music-solid","open-solid","paperclip-solid","pause-solid","pencil-solid","phone-solid","pin-solid","play-solid","plus-solid","qr-solid","refresh-solid","reply-solid","robot-solid","rows-solid","search-solid","send-solid","server-solid","sidebar-solid","sign-out-solid","sliders-solid","sort-desc-solid","sort-solid","star-solid","stop-solid","sun-solid","trash-solid","upload-solid","user-plus-solid","user-solid","users-solid","users-three-solid","video-solid","warning-solid","wifi-off-solid","x-solid","player-audio-track","player-back","player-captions","player-caret-down","player-check","player-close","player-image","player-loop","player-minus","player-music","player-options","player-pause","player-play","player-plus","player-share","player-skip-back","player-skip-forward","player-speed","player-turn-auto","player-turn-landscape","player-turn-portrait","file-caret","file-kind-audio","file-kind-document","file-kind-file","file-kind-folder","file-kind-image","file-kind-video","file-more","file-tick","file-view-expanded","file-view-grid","file-view-list"] as IconName[];

@@ -243,6 +243,9 @@ export const ICON_USES: Record<IconName, readonly Use[]> = {
   'pin-solid': ['actions'],
   'camera-solid': ['media/playback'],
   'devices-solid': ['people'],
+  'phone-solid': ['people/presence'],
+  'laptop-solid': ['people/presence'],
+  'server-solid': ['people/presence'],
   'check-circle-solid': ['feedback/status'],
   'download-bold-solid': ['files/transfer'],
 };

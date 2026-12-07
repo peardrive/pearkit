@@ -80,6 +80,9 @@ Each file is copied as it is from [Phosphor Icons](https://phosphoricons.com) (`
 | `pin-solid`           | `push-pin-fill` (fill weight)                      |
 | `camera-solid`        | `camera-fill` (fill weight)                        |
 | `devices-solid`       | `devices-fill` (fill weight)                       |
+| `phone-solid`         | `device-mobile-fill` (fill weight)                 |
+| `laptop-solid`        | `laptop-fill` (fill weight)                        |
+| `server-solid`        | `hard-drives-fill` (fill weight)                   |
 | `check-circle-solid`  | `check-circle-fill` (fill weight)                  |
 | `download-bold-solid` | `download-simple-bold` (bold weight)               |
 
