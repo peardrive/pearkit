@@ -11,8 +11,13 @@ pearkit  ActivityRow
 pearkit  ActivityRowProps
 pearkit  ActivityWhere
 pearkit  ActivityWho
+pearkit  AgentBadge
+pearkit  AgentBadgeProps
+pearkit  AgentChip
+pearkit  AgentChipProps
 pearkit  AgentMark
 pearkit  AgentMarkProps
+pearkit  AgentState
 pearkit  AppWindow
 pearkit  AppWindowProps
 pearkit  AskAnswer
@@ -71,6 +76,7 @@ pearkit  DEFAULT_FILE_VIEW
 pearkit  DEFAULT_GRID_COLUMNS
 pearkit  DEFAULT_GRID_SIZE
 pearkit  DEFAULT_QUICK_EMOJI
+pearkit  DEVICE_ICONS
 pearkit  DOCK_SIZES
 pearkit  DangerZone
 pearkit  DangerZoneProps
@@ -84,6 +90,14 @@ pearkit  DebugNotesStorage
 pearkit  DebugRecorder
 pearkit  DebugTrace
 pearkit  DescribeFn
+pearkit  DeviceCarousel
+pearkit  DeviceCarouselProps
+pearkit  DeviceChoice
+pearkit  DeviceKind
+pearkit  DeviceMark
+pearkit  DeviceMarkProps
+pearkit  DeviceTile
+pearkit  DeviceTileProps
 pearkit  DeviceToggle
 pearkit  DeviceToggleProps
 pearkit  DeviceToggleSize
@@ -147,6 +161,7 @@ pearkit  Filmstrip
 pearkit  FilmstripCell
 pearkit  FilmstripFrame
 pearkit  FilmstripProps
+pearkit  FlowStep
 pearkit  FoldedAsk
 pearkit  FolderTab
 pearkit  FolderTabPage
@@ -205,6 +220,8 @@ pearkit  KeyValueList
 pearkit  KeyValueListProps
 pearkit  KeyValueRow
 pearkit  KeyValueRowProps
+pearkit  KeyboardSheet
+pearkit  KeyboardSheetProps
 pearkit  LIST_ROW_HEIGHT
 pearkit  LIST_THUMB
 pearkit  LevelMeter
@@ -278,6 +295,8 @@ pearkit  PearkitWindowBridge
 pearkit  PearkitWindowState
 pearkit  PeerChip
 pearkit  PeerChipProps
+pearkit  PersonChip
+pearkit  PersonChipProps
 pearkit  PlayerGlass
 pearkit  PlayerIcon
 pearkit  PlayerIconName
@@ -400,6 +419,8 @@ pearkit  StatusPill
 pearkit  StatusPillProps
 pearkit  StatusTone
 pearkit  Step
+pearkit  StepFlow
+pearkit  StepFlowProps
 pearkit  StepKind
 pearkit  StoppedNote
 pearkit  Switch
@@ -522,6 +543,7 @@ pearkit  darkTheme
 pearkit  dayLabel
 pearkit  describeShareState
 pearkit  describeSpread
+pearkit  deviceKind
 pearkit  dockSpace
 pearkit  domPath
 pearkit  downloadPie
@@ -651,6 +673,7 @@ pearkit  unreadCount
 pearkit  updateAge
 pearkit  useDebugNotes
 pearkit  useFileItems
+pearkit  useKeyboardInset
 pearkit  useMicLevel
 pearkit  useOrderedSelection
 pearkit  useSidebar
