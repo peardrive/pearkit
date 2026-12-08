@@ -1,0 +1,61 @@
+import{n as e,o as t}from"./rolldown-runtime-BCiCTKAo.js";import{t as n}from"./react-BWPDF9mI.js";import{n as r,t as i}from"./Text-p72AMT3v.js";import{n as a,r as o}from"./Icon-Cik_6PGn.js";import{E as s,P as c,T as l,ct as u,it as d,j as f,k as p,ut as m,w as h}from"./iframe-C33lPWPY.js";import{n as g,t as _}from"./Button-CocZK7iU.js";import{n as v,t as y}from"./CountBadge-CR-iONSW.js";import{n as b,t as x}from"./Card-BUEQ4-gb.js";import{a as S,l as C}from"./Sidebar-CWtozukr.js";import{n as w,t as T}from"./Dock.web-DjJ_Zmvi.js";import{n as E,t as D}from"./OrgTabs-CM8IrJX-.js";import{n as ee,r as te}from"./ActivityFeed-C4ODBQHw.js";import{n as ne,t as O}from"./PresenceRow-D2RDvgaT.js";import{i as re,n as k,t as A}from"./helpers-C06Tv5sv.js";function j({title:e,icon:t,count:n,action:r,size:a=`compact`,onPress:s,children:d,className:f,style:p}){let h=m.OS===`web`,g=s?c:u;return(0,P.jsxs)(x,{size:`md`,className:l(`gap-2.5`,a===`full`&&`flex-1`,f),style:p,accessibilityLabel:e,children:[(0,P.jsxs)(g,{onPress:s,accessibilityRole:s?`button`:void 0,accessibilityLabel:s?e:void 0,className:l(`-m-1 flex-row items-center gap-2 rounded-md p-1`,s&&`hover:bg-overlay/[0.04]`,s&&h&&`cursor-pointer`),children:[o(t,{size:16,tone:`icon-strong`,emboss:!0}),(0,P.jsx)(i,{variant:`body-lg`,weight:`semibold`,numberOfLines:1,className:`min-w-0 shrink`,children:e}),n==null?null:(0,P.jsx)(y,{value:n}),(0,P.jsx)(u,{className:`flex-1`}),r?(0,P.jsx)(_,{size:`sm`,variant:`ghost`,label:r.label,onPress:r.onPress,className:`-my-1`}):s?o(`chevron-right`,{size:14,tone:`subtle`}):null]}),d]})}function M({children:e,columns:t,gap:n=12,className:r,style:i}){let{width:a}=f(),[o,s]=(0,N.useState)(0),c=t??(a>=720?2:1),d=o?(o-n*(c-1))/c:void 0;return(0,P.jsx)(u,{className:l(`w-full flex-row flex-wrap`,r),style:[{gap:n},i],onLayout:e=>s(e.nativeEvent.layout.width),children:N.Children.map(e,e=>{if(!N.isValidElement(e))return e;let t=e.props.size??`compact`,n=c===1||t!==`compact`;return(0,P.jsx)(u,{style:{width:n?`100%`:d,opacity:d||n?1:0},children:e})})})}var N,P;function F(){return(F=e((()=>{N=t(n()),p(),s(),a(),v(),g(),b(),r(),P=h(),j.__docgenInfo={description:`PearDrive's block: a card with a header row (icon, title, count, an action at the right) and a body.`,methods:[],displayName:`HomeBlock`,props:{title:{required:!0,tsType:{name:`string`},description:``},icon:{required:!1,tsType:{name:`IconSource`},description:``},count:{required:!1,tsType:{name:`union`,raw:`number | string`,elements:[{name:`number`},{name:`string`}]},description:`A quiet number after the title.`},action:{required:!1,tsType:{name:`signature`,type:`object`,raw:`{ label: string; onPress: () => void }`,signature:{properties:[{key:`label`,value:{name:`string`,required:!0}},{key:`onPress`,value:{name:`signature`,type:`function`,raw:`() => void`,signature:{arguments:[],return:{name:`void`}},required:!0}}]}},description:`One thing to do, at the right of the header ("All", "New").`},size:{required:!1,tsType:{name:`union`,raw:`'compact' | 'wide' | 'full'`,elements:[{name:`literal`,value:`'compact'`},{name:`literal`,value:`'wide'`},{name:`literal`,value:`'full'`}]},description:"`compact`: one cell of the grid. `wide`: a whole row. `full`: a whole row that grows to the space it is given.\nOn a phone every block is a whole row. Default `compact`.",defaultValue:{value:`'compact'`,computed:!1}},onPress:{required:!1,tsType:{name:`signature`,type:`function`,raw:`() => void`,signature:{arguments:[],return:{name:`void`}}},description:`Makes the header pressable (open the block's own page).`},children:{required:!1,tsType:{name:`ReactNode`},description:``},className:{required:!1,tsType:{name:`string`},description:``},style:{required:!1,tsType:{name:`StyleProp`,elements:[{name:`ViewStyle`}],raw:`StyleProp<ViewStyle>`},description:``}}},M.__docgenInfo={description:"Lays `HomeBlock`s out: two up on a wide screen (a `wide` or `full` block takes the row), one up on a phone.",methods:[],displayName:`HomeGrid`,props:{children:{required:!0,tsType:{name:`ReactNode`},description:``},columns:{required:!1,tsType:{name:`union`,raw:`1 | 2`,elements:[{name:`literal`,value:`1`},{name:`literal`,value:`2`}]},description:`Columns on this screen. Without it: two from 720 px up, one below.`},gap:{required:!1,tsType:{name:`number`},description:`Space between blocks, in px. Default 12.`,defaultValue:{value:`12`,computed:!1}},className:{required:!1,tsType:{name:`string`},description:``},style:{required:!1,tsType:{name:`StyleProp`,elements:[{name:`ViewStyle`}],raw:`StyleProp<ViewStyle>`},description:``}}}})))()}function I({width:e,height:t}){let[n,r]=(0,L.useState)(`*`),[a,o]=(0,L.useState)(`home`);return(0,R.jsxs)(u,{className:`relative overflow-hidden rounded-card border border-overlay/[0.08] bg-background`,style:{width:e,height:t},children:[(0,R.jsxs)(d,{contentContainerStyle:{paddingBottom:96},children:[(0,R.jsx)(D,{items:W,value:n,onChange:r,onAdd:z()}),(0,R.jsx)(u,{className:`px-3 pt-1`,children:(0,R.jsxs)(M,{columns:e>=720?2:1,children:[(0,R.jsx)(j,{title:`Needs you`,icon:`bell`,count:2,action:{label:`All`,onPress:z()},size:`wide`,children:(0,R.jsx)(u,{className:`-mx-4 -mb-4`,children:U.map((e,t)=>(0,R.jsx)(te,{item:e,compact:!0,onOpen:z(),divider:t<U.length-1},e.id))})}),(0,R.jsx)(j,{title:`Online`,icon:`people`,count:5,onPress:z(),children:(0,R.jsx)(O,{people:H,onPress:z()})}),(0,R.jsx)(j,{title:`Projects`,icon:`folder`,count:6,action:{label:`New`,onPress:z()},children:(0,R.jsxs)(u,{className:`-mx-2`,children:[(0,R.jsx)(S,{icon:`folder`,label:`Pearkit`,count:3,onPress:z()}),(0,R.jsx)(S,{icon:`folder`,label:`Pearcast`,count:1,onPress:z()}),(0,R.jsx)(S,{icon:`folder`,label:`rKeyChat`,onPress:z()})]})}),(0,R.jsx)(j,{title:`Recent files`,icon:`document`,count:12,action:{label:`All`,onPress:z()},size:`wide`,children:(0,R.jsx)(i,{variant:`caption`,tone:`muted`,children:`drag-bar.png · tablet-run.mov · release-notes.md`})})]})})]}),(0,R.jsx)(T,{items:G,value:a,onChange:o})]})}var L,R,z,B,V,H,U,W,G,K,q,J,Y,X,Z,Q;function $(){return($=e((()=>{L=n(),p(),F(),ne(),ee(),g(),w(),E(),C(),r(),re(),R=h(),{fn:z}=__STORYBOOK_MODULE_TEST__,B=Date.now(),V=6e4,H=[{id:`me`,name:`Sam`,online:!0},{id:`ana`,name:`Ana`,online:!0},{id:`pear`,name:`Pear`,agent:!0,online:!0},{id:`tomas`,name:`Tomás`,online:!1},{id:`editor`,name:`Editor`,agent:!0,online:!1},{id:`mini`,name:`Mac Mini`,online:!0},{id:`jeff`,name:`Jeffrey`,online:!0},{id:`amir`,name:`Amir`,online:!1}],U=[{id:`1`,ts:B-2*V,kind:`approval`,title:`wants to run the release build`,who:{id:`pear`,name:`Pear`,agent:!0},where:{project:`Pearkit`,conversation:`Release 0.3`},unread:!0,action:{label:`Approve`,onPress:z()}},{id:`2`,ts:B-9*V,kind:`mention`,title:`mentioned you: "can you check the light theme?"`,who:{id:`ana`,name:`Ana`},where:{project:`Pearkit`,conversation:`Chat pieces`},unread:!0},{id:`3`,ts:B-40*V,kind:`done`,title:`finished: ported the chat lab`,who:{id:`pear`,name:`Pear`,agent:!0},where:{project:`Pearkit`}}],W=[{key:`peardrive`,name:`PearDrive`,count:6},{key:`audible`,name:`Bitcoin Audible`,count:3},{key:`anjou`,name:`Anjou`,count:2},{key:`family`,name:`Family`}],G=[{key:`home`,icon:`grid-1`,label:`Home`},{key:`activity`,icon:`bell`,label:`Activity`,badge:2},{key:`projects`,icon:`folder`,label:`Projects`},{key:`settings`,icon:`setting-2-bold`,label:`Settings`}],K={title:`HomeBlock`,tags:[`use/home`,`project/peardrive`],component:j,parameters:{docs:{description:{component:'PearDrive\'s block as one component: a card with a header row (icon, title, count, an action at the right) and a body; `size` is `compact` (one cell), `wide` (a row) or `full` (a row that grows). `HomeGrid` lays blocks out two up on a wide screen and one up on a phone. `PresenceRow` is who is around: small avatars with an online dot each, "+N" for the rest.'}}},argTypes:{size:{control:`inline-radio`,options:[`compact`,`wide`,`full`]}},args:{title:`Online`,icon:`people`,count:5,action:{label:`All`,onPress:z()},size:`compact`},decorators:[e=>(0,R.jsx)(u,{style:{width:360},children:(0,R.jsx)(e,{})})]},q={render:e=>(0,R.jsx)(j,{...e,children:(0,R.jsx)(O,{people:H,onPress:z()})})},J={decorators:[],render:()=>(0,R.jsxs)(A,{children:[(0,R.jsxs)(k,{title:`PresenceRow: six then +N, bots marked, offline dimmed; smaller`,children:[(0,R.jsx)(O,{people:H,onPress:z()}),(0,R.jsx)(O,{people:H.slice(0,3),size:22})]}),(0,R.jsxs)(k,{title:`Blocks: an action, a chevron, nothing at the right`,children:[(0,R.jsx)(u,{style:{width:300},children:(0,R.jsx)(j,{title:`Needs you`,icon:`bell`,count:2,action:{label:`All`,onPress:z()},children:(0,R.jsx)(i,{variant:`caption`,tone:`muted`,children:`Two things wait for you.`})})}),(0,R.jsx)(u,{style:{width:300},children:(0,R.jsx)(j,{title:`Projects`,icon:`folder`,count:6,onPress:z(),children:(0,R.jsx)(i,{variant:`caption`,tone:`muted`,children:`Pearkit, Pearcast, …`})})}),(0,R.jsx)(u,{style:{width:300},children:(0,R.jsx)(j,{title:`This device`,icon:`setting-2-bold`,children:(0,R.jsx)(i,{variant:`caption`,tone:`muted`,children:`Sam's Mac · can hold projects`})})})]})]})},Y={name:`Home on a phone`,decorators:[],render:()=>(0,R.jsx)(I,{width:390,height:760})},X={name:`Home on a desktop`,decorators:[],render:()=>(0,R.jsx)(I,{width:820,height:620})},Z={name:`A block with a button body`,render:()=>(0,R.jsx)(j,{title:`New`,icon:`add`,size:`wide`,children:(0,R.jsxs)(u,{className:`flex-row gap-2`,children:[(0,R.jsx)(_,{size:`sm`,variant:`primary`,icon:`add`,label:`Project`,onPress:z()}),(0,R.jsx)(_,{size:`sm`,variant:`secondary`,icon:`people`,label:`Organization`,onPress:z()})]})})},Q=[`Playground`,`Variants`,`Phone`,`Desktop`,`Buttons`],q.parameters={...q.parameters,docs:{...q.parameters?.docs,source:{originalSource:`{
+  render: args => <HomeBlock {...args}>
+      <PresenceRow people={PEOPLE} onPress={fn()} />
+    </HomeBlock>
+}`,...q.parameters?.docs?.source}}},J.parameters={...J.parameters,docs:{...J.parameters?.docs,source:{originalSource:`{
+  decorators: [],
+  render: () => <Column>
+      <Showcase title="PresenceRow: six then +N, bots marked, offline dimmed; smaller">
+        <PresenceRow people={PEOPLE} onPress={fn()} />
+        <PresenceRow people={PEOPLE.slice(0, 3)} size={22} />
+      </Showcase>
+      <Showcase title="Blocks: an action, a chevron, nothing at the right">
+        <View style={{
+        width: 300
+      }}>
+          <HomeBlock title="Needs you" icon="bell" count={2} action={{
+          label: 'All',
+          onPress: fn()
+        }}>
+            <Text variant="caption" tone="muted">
+              Two things wait for you.
+            </Text>
+          </HomeBlock>
+        </View>
+        <View style={{
+        width: 300
+      }}>
+          <HomeBlock title="Projects" icon="folder" count={6} onPress={fn()}>
+            <Text variant="caption" tone="muted">
+              Pearkit, Pearcast, …
+            </Text>
+          </HomeBlock>
+        </View>
+        <View style={{
+        width: 300
+      }}>
+          <HomeBlock title="This device" icon="setting-2-bold">
+            <Text variant="caption" tone="muted">
+              Sam's Mac · can hold projects
+            </Text>
+          </HomeBlock>
+        </View>
+      </Showcase>
+    </Column>
+}`,...J.parameters?.docs?.source}}},Y.parameters={...Y.parameters,docs:{...Y.parameters?.docs,source:{originalSource:`{
+  name: 'Home on a phone',
+  decorators: [],
+  render: () => <Home width={390} height={760} />
+}`,...Y.parameters?.docs?.source}}},X.parameters={...X.parameters,docs:{...X.parameters?.docs,source:{originalSource:`{
+  name: 'Home on a desktop',
+  decorators: [],
+  render: () => <Home width={820} height={620} />
+}`,...X.parameters?.docs?.source}}},Z.parameters={...Z.parameters,docs:{...Z.parameters?.docs,source:{originalSource:`{
+  name: 'A block with a button body',
+  render: () => <HomeBlock title="New" icon="add" size="wide">
+      <View className="flex-row gap-2">
+        <Button size="sm" variant="primary" icon="add" label="Project" onPress={fn()} />
+        <Button size="sm" variant="secondary" icon="people" label="Organization" onPress={fn()} />
+      </View>
+    </HomeBlock>
+}`,...Z.parameters?.docs?.source}}}})))()}$();export{Z as Buttons,X as Desktop,Y as Phone,q as Playground,J as Variants,Q as __namedExportsOrder,K as default};
