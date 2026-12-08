@@ -4,6 +4,7 @@ import { cn } from '@/utils/cn';
 import { renderIcon, type IconSource } from '@/icons/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
 import { embossPad } from '@/theme/emboss';
+import type { StatusTone } from '@/theme/tones';
 import { CountBadge } from '@/components/feedback/CountBadge/CountBadge';
 import { Text } from '@/components/foundations/Text/Text';
 
@@ -13,6 +14,8 @@ export interface DockButtonProps {
   /** The chosen one: lifted a little more, the icon in the primary. */
   active?: boolean;
   badge?: number;
+  /** The tone of the count. Default 'warning': a light orange that says "come and look", not an alarm. */
+  badgeTone?: StatusTone;
   onPress: () => void;
   accessibilityLabel?: string;
   /** Height of the button. Default 48. */
@@ -36,6 +39,7 @@ export function DockButton({
   label,
   active,
   badge,
+  badgeTone = 'warning',
   onPress,
   accessibilityLabel,
   height = 48,
@@ -64,7 +68,7 @@ export function DockButton({
     >
       <View className="relative">
         {renderIcon(icon, { size: iconSize, tone: active ? 'primary' : 'icon-strong', emboss: true })}
-        {badge ? <CountBadge value={badge} tone="danger" max={99} className="absolute -right-2.5 -top-1.5" /> : null}
+        {badge ? <CountBadge value={badge} tone={badgeTone} max={99} className="absolute -right-2.5 -top-1.5" /> : null}
       </View>
       {showLabel ? (
         <Text
