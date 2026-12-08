@@ -33,7 +33,7 @@ export function Dock({
       key={it.key}
       icon={it.icon}
       label={it.label}
-      badge={it.badge}
+      badge={it.badge} badgeTone={it.badgeTone}
       active={it.key === value}
       onPress={() => onChange(it.key)}
       height={measures.height}
