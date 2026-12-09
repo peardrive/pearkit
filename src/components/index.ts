@@ -150,3 +150,21 @@ export {
 } from './conversation/AddMenu/addMenuLogic';
 export * from './buttons/PinButton/PinButton';
 export * from './frame/PinnablePanel/PinnablePanel';
+// Emoji reactions: the one row, add button and box every app uses
+export * from './conversation/EmojiReactions/EmojiReactions';
+export * from './conversation/EmojiReactions/ReactionRow';
+export * from './conversation/EmojiReactions/ReactionBox';
+export {
+  LIKE as REACTION_LIKE,
+  REACTION_SET,
+  isHeart,
+  mergeReactions,
+  pillReactions,
+  reactedByMe,
+  reactionTotal,
+  sendReaction,
+  showReaction,
+  toggleReaction,
+  type Reaction,
+  type ReactionAnchor,
+} from './conversation/EmojiReactions/reactionsLogic';

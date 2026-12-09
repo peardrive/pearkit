@@ -125,6 +125,8 @@ pearkit  EmojiCategory
 pearkit  EmojiEntry
 pearkit  EmojiPicker
 pearkit  EmojiPickerProps
+pearkit  EmojiReactions
+pearkit  EmojiReactionsProps
 pearkit  EmptyState
 pearkit  EmptyStateProps
 pearkit  EngineReading
@@ -327,8 +329,21 @@ pearkit  QuickSettingsLine
 pearkit  QuickSettingsLineProps
 pearkit  QuickSettingsProps
 pearkit  REACH_TOP_PX
+pearkit  REACTION_LIKE
+pearkit  REACTION_SET
 pearkit  RadialGlow
 pearkit  RadialGlowProps
+pearkit  Reaction
+pearkit  ReactionAddButton
+pearkit  ReactionAddButtonProps
+pearkit  ReactionAnchor
+pearkit  ReactionBox
+pearkit  ReactionBoxProps
+pearkit  ReactionChip
+pearkit  ReactionChipProps
+pearkit  ReactionRow
+pearkit  ReactionRowProps
+pearkit  ReactionSize
 pearkit  RecordButton
 pearkit  RecordButtonProps
 pearkit  RecordButtonSize
@@ -594,6 +609,7 @@ pearkit  inOrder
 pearkit  inRange
 pearkit  installCapture
 pearkit  isGalleryItem
+pearkit  isHeart
 pearkit  isWholeRange
 pearkit  joinLines
 pearkit  lightTheme
@@ -602,6 +618,7 @@ pearkit  masonryColumnCount
 pearkit  masonryColumns
 pearkit  menuCenter
 pearkit  menuPlace
+pearkit  mergeReactions
 pearkit  messageTime
 pearkit  moveEdge
 pearkit  networkStateMeta
@@ -619,6 +636,7 @@ pearkit  paintWaveform
 pearkit  parseInline
 pearkit  parseMarkdown
 pearkit  pieSlice
+pearkit  pillReactions
 pearkit  pinBallCenterY
 pearkit  placeOf
 pearkit  plainText
@@ -631,6 +649,8 @@ pearkit  plusJakartaSans
 pearkit  prevStepKey
 pearkit  pushRecent
 pearkit  quotedMessages
+pearkit  reactedByMe
+pearkit  reactionTotal
 pearkit  renderIcon
 pearkit  roundRectPath
 pearkit  safeHref
@@ -638,6 +658,7 @@ pearkit  sameDay
 pearkit  searchEmoji
 pearkit  sendFirst
 pearkit  sendLast
+pearkit  sendReaction
 pearkit  setClipboardWriter
 pearkit  shade
 pearkit  shareBarColorsFrom
@@ -648,6 +669,7 @@ pearkit  shareStateTone
 pearkit  shareStateWord
 pearkit  shareStatusMeta
 pearkit  shortPath
+pearkit  showReaction
 pearkit  solidIcon
 pearkit  splitAttachments
 pearkit  stackPlace
@@ -667,6 +689,7 @@ pearkit  themeToCssVariables
 pearkit  themes
 pearkit  toggleLiked
 pearkit  toggleOrder
+pearkit  toggleReaction
 pearkit  transferBar
 pearkit  transferState
 pearkit  transferStatus

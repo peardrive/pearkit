@@ -826,6 +826,83 @@ export const iconRegistry = {
       }
     ]
   },
+  "emoji-add-solid": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M10 6a8 8 0 1 1 0 16 8 8 0 1 1 0-16ZM7.5 11a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 1 0 0-2.3Zm5 0a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 1 0 0-2.3Zm-6.2 4a.6.6 0 0 0-.6.7 4.35 4.35 0 0 0 8.6 0 .6.6 0 0 0-.6-.7H6.3Z",
+        "fill": true,
+        "evenodd": true
+      },
+      {
+        "d": "M19 1.6c.66 0 1.2.54 1.2 1.2v1h1c.66 0 1.2.54 1.2 1.2s-.54 1.2-1.2 1.2h-1v1c0 .66-.54 1.2-1.2 1.2s-1.2-.54-1.2-1.2v-1h-1c-.66 0-1.2-.54-1.2-1.2s.54-1.2 1.2-1.2h1v-1c0-.66.54-1.2 1.2-1.2Z",
+        "fill": true
+      }
+    ]
+  },
+  "emoji-add": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M17.6 11.4a7.6 7.6 0 1 1-7.1-5",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round"
+      },
+      {
+        "d": "M6.8 15.6s1.2 1.8 3.2 1.8 3.2-1.8 3.2-1.8",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M7.6 12h.01M12.4 12h.01",
+        "stroke": true,
+        "strokeWidth": 2.3,
+        "strokeLinecap": "round"
+      },
+      {
+        "d": "M19 2.6v4.8M16.6 5h4.8",
+        "stroke": true,
+        "strokeWidth": 1.6,
+        "strokeLinecap": "round"
+      }
+    ]
+  },
+  "emoji-solid": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20Zm-3.1 6.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 1 0 0-2.8Zm6.2 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 1 0 0-2.8ZM7.3 13.3a.7.7 0 0 0-.7.8 5.45 5.45 0 0 0 10.8 0 .7.7 0 0 0-.7-.8H7.3Z",
+        "fill": true,
+        "evenodd": true
+      }
+    ]
+  },
+  "emoji": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M12 21.25a9.25 9.25 0 1 0 0-18.5 9.25 9.25 0 0 0 0 18.5Z",
+        "stroke": true,
+        "strokeWidth": 1.5
+      },
+      {
+        "d": "M8 14.2s1.5 2.3 4 2.3 4-2.3 4-2.3",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M9 9.5h.01M15 9.5h.01",
+        "stroke": true,
+        "strokeWidth": 2.4,
+        "strokeLinecap": "round"
+      }
+    ]
+  },
   "folder-fill": {
     "set": "pearkit",
     "paths": [
@@ -2435,4 +2512,4 @@ export const iconRegistry = {
 
 export type IconName = keyof typeof iconRegistry;
 
-export const iconNames = ["arrow-down","arrow-up","clock","copy","export","filter","folder-open","folder","grid-1","import","info-circle","more","pause","people","scan-barcode","search-normal","setting-2-bold","sidebar-left","sort","star-bold","star","stop-circle","add","alert-circle","bell-fill","bell","bolt","chevron-down","chevron-left","chevron-right","close","crown-solid","crown","document-fill","document","edit","folder-fill","gif-solid","globe","group","heart-bold","heart","home","image","link","menu","message-fill","message","microphone-slash","microphone","moon","more-fill","music","paperclip","play","refresh","reply","robot","screen","settings","share","sun","tick","video","wifi-slash","arrow-down-solid","arrow-up-solid","bell-solid","camera-solid","caret-down-solid","caret-left-solid","caret-right-solid","caret-up-solid","chat-solid","check-circle-solid","check-solid","clock-solid","copy-solid","devices-solid","document-solid","dots-solid","download-bold-solid","download-solid","export-solid","eye-off-solid","eye-solid","files-solid","folder-open-solid","folder-plus-solid","folder-solid","funnel-solid","gear-solid","globe-solid","grid-solid","heart-solid","house-solid","image-solid","info-solid","key-solid","lightning-solid","link-solid","list-solid","mic-off-solid","mic-solid","monitor-solid","moon-solid","music-solid","open-solid","paperclip-solid","pause-solid","pencil-solid","pin-solid","play-solid","plus-solid","qr-solid","refresh-solid","reply-solid","robot-solid","rows-solid","search-solid","send-solid","sidebar-solid","sign-out-solid","sliders-solid","sort-desc-solid","sort-solid","star-solid","stop-solid","sun-solid","trash-solid","upload-solid","user-plus-solid","user-solid","users-solid","users-three-solid","video-solid","warning-solid","wifi-off-solid","x-solid","player-audio-track","player-back","player-captions","player-caret-down","player-check","player-close","player-image","player-loop","player-minus","player-music","player-options","player-pause","player-play","player-plus","player-share","player-skip-back","player-skip-forward","player-speed","player-turn-auto","player-turn-landscape","player-turn-portrait","file-caret","file-kind-audio","file-kind-document","file-kind-file","file-kind-folder","file-kind-image","file-kind-video","file-more","file-tick","file-view-expanded","file-view-grid","file-view-list"] as IconName[];
+export const iconNames = ["arrow-down","arrow-up","clock","copy","export","filter","folder-open","folder","grid-1","import","info-circle","more","pause","people","scan-barcode","search-normal","setting-2-bold","sidebar-left","sort","star-bold","star","stop-circle","add","alert-circle","bell-fill","bell","bolt","chevron-down","chevron-left","chevron-right","close","crown-solid","crown","document-fill","document","edit","emoji-add-solid","emoji-add","emoji-solid","emoji","folder-fill","gif-solid","globe","group","heart-bold","heart","home","image","link","menu","message-fill","message","microphone-slash","microphone","moon","more-fill","music","paperclip","play","refresh","reply","robot","screen","settings","share","sun","tick","video","wifi-slash","arrow-down-solid","arrow-up-solid","bell-solid","camera-solid","caret-down-solid","caret-left-solid","caret-right-solid","caret-up-solid","chat-solid","check-circle-solid","check-solid","clock-solid","copy-solid","devices-solid","document-solid","dots-solid","download-bold-solid","download-solid","export-solid","eye-off-solid","eye-solid","files-solid","folder-open-solid","folder-plus-solid","folder-solid","funnel-solid","gear-solid","globe-solid","grid-solid","heart-solid","house-solid","image-solid","info-solid","key-solid","lightning-solid","link-solid","list-solid","mic-off-solid","mic-solid","monitor-solid","moon-solid","music-solid","open-solid","paperclip-solid","pause-solid","pencil-solid","pin-solid","play-solid","plus-solid","qr-solid","refresh-solid","reply-solid","robot-solid","rows-solid","search-solid","send-solid","sidebar-solid","sign-out-solid","sliders-solid","sort-desc-solid","sort-solid","star-solid","stop-solid","sun-solid","trash-solid","upload-solid","user-plus-solid","user-solid","users-solid","users-three-solid","video-solid","warning-solid","wifi-off-solid","x-solid","player-audio-track","player-back","player-captions","player-caret-down","player-check","player-close","player-image","player-loop","player-minus","player-music","player-options","player-pause","player-play","player-plus","player-share","player-skip-back","player-skip-forward","player-speed","player-turn-auto","player-turn-landscape","player-turn-portrait","file-caret","file-kind-audio","file-kind-document","file-kind-file","file-kind-folder","file-kind-image","file-kind-video","file-more","file-tick","file-view-expanded","file-view-grid","file-view-list"] as IconName[];

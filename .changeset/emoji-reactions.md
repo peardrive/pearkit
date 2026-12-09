@@ -1,0 +1,5 @@
+---
+'pearkit': minor
+---
+
+**`EmojiReactions`**: the one emoji-reaction tool for every app, from PearDrive's. The row of what people gave (each emoji with its count, yours lit gold; a chip gives it or takes yours back), the add button (a toggle: a press opens the box, a press again or anywhere else closes it, nothing is added unless an emoji is picked), and the box: a pill of the person's 6 to 8 most recent or most used emoji (`recent`, kept by the app), filled from the standard set (heart, laughing, thinking, fire, thumbs up, thumbs down, surprised, sad), with a "more" button at its right end that opens the full `EmojiPicker`. The heart is the like, stored and sent as `'+'`; a heart emoji that came another way is counted with it. A person can give several. `<EmojiReactions reactions={[{ c, n, me }]} onToggle={(c) => …} />`, or the pieces apart: `ReactionRow`, `ReactionAddButton`, `ReactionBox`. The rules (`mergeReactions`, `toggleReaction`, `pillReactions`, `boxPlace`, `countLabel`) are plain functions with tests. New icons `emoji-add` and `emoji` (a smiley with a small plus, and a plain one), each with a filled form for the solid, embossed look.
