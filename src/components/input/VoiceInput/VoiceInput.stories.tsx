@@ -10,7 +10,7 @@ import { Text } from '@/components/foundations/Text/Text';
 import { Column, Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof VoiceButton> = {
-  title: 'VoiceButton',
+  title: 'VoiceInput',
   tags: ['use/forms/text', 'use/media/recording', 'use/conversation/chat', 'project/studio'],
   component: VoiceButton,
   parameters: {
@@ -79,6 +79,10 @@ function InAComposer({ transcribe, refuse }: { transcribe: Transcribe; refuse?: 
     </View>
   );
 }
+
+export const Playground: Story = {
+  render: () => <InAComposer transcribe={slowly(SAID)} />,
+};
 
 /** In the chat composer: right of the field, left of Send. Talk, stop, and the words wait in the field. */
 export const InTheComposer: Story = {

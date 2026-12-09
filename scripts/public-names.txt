@@ -21,7 +21,6 @@ pearkit  AddMenu
 pearkit  AddMenuProps
 pearkit  AddStack
 pearkit  AddStackProps
-pearkit  AddTagOptions
 pearkit  AgentMark
 pearkit  AgentMarkProps
 pearkit  AppWindow

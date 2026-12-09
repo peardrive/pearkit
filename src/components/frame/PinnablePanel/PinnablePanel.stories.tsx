@@ -101,6 +101,8 @@ function Scene() {
   );
 }
 
+export const Playground: Story = { render: () => <Scene /> };
+
 /** Press the pin: the panel lifts out of the page; move between items and it stays. */
 export const LiftAndFloat: Story = {
   name: 'Lift and float',

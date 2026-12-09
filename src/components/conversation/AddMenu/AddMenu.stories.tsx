@@ -12,6 +12,7 @@ const meta: Meta<typeof AddMenu> = {
   title: 'AddMenu',
   tags: ['use/conversation/chat', 'use/files/sharing', 'project/studio'],
   component: AddMenu,
+  excludeStories: ['Bench'],
   parameters: {
     docs: {
       description: {
@@ -48,7 +49,15 @@ function useItems(onPick: (what: string) => void): AddItem[] {
   );
 }
 
-function Bench({ which, width = 460, height = 400 }: { which: 'menu' | 'stack'; width?: number; height?: number }) {
+export function Bench({
+  which,
+  width = 460,
+  height = 400,
+}: {
+  which: 'menu' | 'stack';
+  width?: number;
+  height?: number;
+}) {
   const [value, setValue] = useState('');
   const [picked, setPicked] = useState('nothing yet');
   const items = useItems(setPicked);
@@ -75,6 +84,8 @@ function Bench({ which, width = 460, height = 400 }: { which: 'menu' | 'stack'; 
     </View>
   );
 }
+
+export const Playground: Story = { render: () => <Bench which="menu" /> };
 
 /** The two, side by side: the same things, two ways of offering them. */
 export const SideBySide: Story = {
@@ -103,26 +114,4 @@ export const Familiar: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(body.queryByRole('menuitem', { name: 'Add files' })).toBeNull());
   },
-};
-
-export const FanOut: Story = {
-  name: 'AddStack: the fan-out',
-  render: () => <Bench which="stack" />,
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(c.getByRole('button', { name: 'Add (stack)' }));
-    const voice = await waitFor(() => body.getByRole('menuitem', { name: 'Record a voice memo' }));
-    await expect(body.getAllByRole('menuitem')).toHaveLength(6);
-    await new Promise((r) => setTimeout(r, 600)); // let the fan settle
-    await userEvent.click(voice);
-    await waitFor(() => expect(c.getByText('Picked: Voice memo')).toBeTruthy());
-  },
-};
-
-/** On a small screen the stack is a straight list. */
-export const FanOutSmallScreen: Story = {
-  name: 'AddStack on a small screen: a list',
-  parameters: { viewport: { defaultViewport: 'mobile1' } },
-  render: () => <Bench which="stack" width={330} height={420} />,
 };
