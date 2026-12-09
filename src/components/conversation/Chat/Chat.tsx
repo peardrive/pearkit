@@ -21,3 +21,4 @@ export * from './MessageList';
 export * from './Composer';
 export * from './AskCard';
 export * from './AskFold';
+export * from './ApprovalCard';

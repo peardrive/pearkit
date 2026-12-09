@@ -7,6 +7,9 @@ import {
   askTimeLeft,
   choiceWords,
   type FoldedAsk,
+  APPROVAL_WORDS,
+  approvalOutcome,
+  approvalWords,
 } from './askLogic';
 
 const NOW = 1_700_000_000_000;
@@ -73,5 +76,25 @@ describe('the block the asks of one stretch fold into', () => {
       refused: 1,
       lapsed: 0,
     });
+  });
+});
+
+describe('approval', () => {
+  it("says the app's words over the defaults", () => {
+    expect(approvalWords()).toEqual(APPROVAL_WORDS);
+    expect(approvalWords({ use: 'Place it', done: ' ', kept: 'Kept' })).toMatchObject({
+      use: 'Place it',
+      done: 'Used',
+      kept: 'Kept',
+    });
+  });
+
+  it('leaves a line and a way back', () => {
+    expect(approvalOutcome('use', { done: 'Placed in the timeline' })).toEqual({
+      line: 'Placed in the timeline',
+      again: 'Undo',
+      used: true,
+    });
+    expect(approvalOutcome('not_yet')).toEqual({ line: 'Kept as a try', again: 'Ask again', used: false });
   });
 });

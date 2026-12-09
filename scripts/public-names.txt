@@ -1,4 +1,5 @@
 pearkit  ALL_ORGS
+pearkit  APPROVAL_WORDS
 pearkit  AccessItem
 pearkit  AccessList
 pearkit  AccessListProps
@@ -25,6 +26,10 @@ pearkit  AgentMark
 pearkit  AgentMarkProps
 pearkit  AppWindow
 pearkit  AppWindowProps
+pearkit  ApprovalCard
+pearkit  ApprovalCardProps
+pearkit  ApprovalChoice
+pearkit  ApprovalWords
 pearkit  AskAnswer
 pearkit  AskCard
 pearkit  AskCardProps
@@ -561,6 +566,8 @@ pearkit  addRef
 pearkit  anchoredScrollY
 pearkit  appendSpoken
 pearkit  applicableSteps
+pearkit  approvalOutcome
+pearkit  approvalWords
 pearkit  askFoldCounts
 pearkit  askFoldLine
 pearkit  askOutcomeLine
