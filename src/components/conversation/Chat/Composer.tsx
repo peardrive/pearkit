@@ -24,6 +24,11 @@ export interface ComposerProps {
   onCancelReply?: () => void;
   /** Shows a paperclip inside the field, at its right end, that calls this (to pick a file). */
   onAttach?: () => void;
+  /**
+   * The add button inside the field, at its right end, in the paperclip's place: an `AddMenu` (the familiar one)
+   * or an `AddStack` (the fan-out). Given, the paperclip is not drawn.
+   */
+  add?: ReactNode;
   /** How many lines the field grows to before it scrolls. Default 6. */
   maxLines?: number;
   disabled?: boolean;
@@ -60,6 +65,7 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
     replyTo,
     onCancelReply,
     onAttach,
+    add,
     maxLines = 6,
     disabled,
     leading,
@@ -174,7 +180,11 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
               inputStyle,
             ]}
           />
-          {onAttach ? (
+          {add ? (
+            <View className="-mr-[9px] ml-1" style={{ marginVertical: (LINE - 30) / 2 }}>
+              {add}
+            </View>
+          ) : onAttach ? (
             // Inside the field, so it reads as part of writing a message; it sits on the last line as the text grows.
             <IconButton
               icon="paperclip"

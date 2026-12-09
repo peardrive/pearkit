@@ -229,6 +229,7 @@ export const ICON_USES: Record<IconName, readonly Use[]> = {
   'sidebar-solid': ['navigation/sidebar', 'window'],
   'star-solid': ['conversation/reactions'],
   'crown-solid': ['people/role'],
+  'gif-solid': ['conversation/chat', 'media/viewing'],
   'stop-solid': ['media/recording', 'media/playback'],
   'sun-solid': ['look'],
   'video-solid': ['media/playback', 'files/browsing'],
