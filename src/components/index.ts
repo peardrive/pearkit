@@ -133,3 +133,6 @@ export * from './tools/DebugNotesButton/DebugNotesButton';
 // Where one item stands with the other device (a note and the Mac that pulls it)
 export * from './feedback/SyncBubble/SyncBubble';
 export * from './files/SpreadMark';
+export * from './input/VoiceInput/VoiceButton';
+export * from './input/VoiceInput/useVoiceInput';
+export { appendSpoken, voiceErrorWords, type VoiceState } from './input/VoiceInput/voiceLogic';
