@@ -11,6 +11,16 @@ pearkit  ActivityRow
 pearkit  ActivityRowProps
 pearkit  ActivityWhere
 pearkit  ActivityWho
+pearkit  AddAnchor
+pearkit  AddFanIcon
+pearkit  AddFanIconProps
+pearkit  AddHandlers
+pearkit  AddItem
+pearkit  AddKind
+pearkit  AddMenu
+pearkit  AddMenuProps
+pearkit  AddStack
+pearkit  AddStackProps
 pearkit  AgentMark
 pearkit  AgentMarkProps
 pearkit  AppWindow
@@ -259,6 +269,7 @@ pearkit  OrgTabsProps
 pearkit  OrgTabsSize
 pearkit  PIN
 pearkit  PIN_PAD
+pearkit  PIN_WORDS
 pearkit  PLAYHEAD
 pearkit  PLAYHEAD_CAP
 pearkit  PaintClipFrameOptions
@@ -278,6 +289,10 @@ pearkit  PearkitWindowBridge
 pearkit  PearkitWindowState
 pearkit  PeerChip
 pearkit  PeerChipProps
+pearkit  PinButton
+pearkit  PinButtonProps
+pearkit  PinnablePanel
+pearkit  PinnablePanelProps
 pearkit  PlayerGlass
 pearkit  PlayerIcon
 pearkit  PlayerIconName
@@ -393,6 +408,8 @@ pearkit  SpreadMark
 pearkit  SpreadMarkProps
 pearkit  SpreadSending
 pearkit  SpreadView
+pearkit  StackPlace
+pearkit  StackRoom
 pearkit  StatusDot
 pearkit  StatusDotProps
 pearkit  StatusMeta
@@ -447,6 +464,7 @@ pearkit  Tooltip
 pearkit  TooltipPlacement
 pearkit  TooltipProps
 pearkit  TraceStepOptions
+pearkit  Transcribe
 pearkit  TransferCard
 pearkit  TransferCardProps
 pearkit  TransferPeer
@@ -478,6 +496,14 @@ pearkit  ViewMenuCover
 pearkit  ViewMenuProps
 pearkit  ViewSwitcher
 pearkit  ViewSwitcherProps
+pearkit  VoiceButton
+pearkit  VoiceButtonProps
+pearkit  VoiceButtonView
+pearkit  VoiceButtonViewProps
+pearkit  VoiceInput
+pearkit  VoiceInputOptions
+pearkit  VoiceState
+pearkit  VoiceStopReason
 pearkit  Waveform
 pearkit  WaveformAnchor
 pearkit  WaveformBar
@@ -494,6 +520,7 @@ pearkit  WindowControls
 pearkit  WindowControlsProps
 pearkit  activityKindMeta
 pearkit  anchoredScrollY
+pearkit  appendSpoken
 pearkit  applicableSteps
 pearkit  askFoldCounts
 pearkit  askFoldLine
@@ -623,6 +650,8 @@ pearkit  shareStatusMeta
 pearkit  shortPath
 pearkit  solidIcon
 pearkit  splitAttachments
+pearkit  stackPlace
+pearkit  standardAddItems
 pearkit  statusBg
 pearkit  statusLabel
 pearkit  statusSoftBg
@@ -658,10 +687,12 @@ pearkit  useTheme
 pearkit  useThemeColor
 pearkit  useTimeRange
 pearkit  useToast
+pearkit  useVoiceInput
 pearkit  useWebMedia
 pearkit  useWindowControls
 pearkit  viewMenuPlace
 pearkit  viewableAttachments
+pearkit  voiceErrorWords
 pearkit  waveformBars
 pearkit  waveformMax
 pearkit  waveformSpan
