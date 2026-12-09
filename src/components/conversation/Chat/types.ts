@@ -6,6 +6,7 @@
 
 import type { ChatRef } from './refsLogic';
 import type { ChatMade } from './madeLogic';
+import type { ApprovalChoice, ApprovalWords } from './askLogic';
 
 export interface ChatAuthor {
   id: string;
@@ -19,6 +20,15 @@ export interface ChatReaction {
   count: number;
   /** I am one of the people who reacted with it. */
   mine?: boolean;
+}
+
+/** Something an agent offers to choose from ("three ways to improve it"). */
+export interface ChatOption {
+  id: string;
+  label: string;
+  detail?: string;
+  /** A picture of the option (a rendered version, a drawing). */
+  image?: string;
 }
 
 export interface ChatAttachment {
@@ -55,6 +65,19 @@ export interface ChatMessage {
   refs?: ChatRef[];
   /** What an agent made in this message: pictures with names (`MadeTile`), each its own reactions. */
   made?: ChatMade[];
+  /** Choices an agent offers, drawn as buttons under its words. */
+  options?: ChatOption[];
+  /** The option chosen: it is marked, the others dim, none can be pressed again. */
+  chosen?: string;
+  /** Still being written (an agent's answer arriving): a cursor follows the words. */
+  streaming?: boolean;
+  /** The agent asks for approval (`ApprovalCard`): Use or Not yet, in the app's words. */
+  approval?: {
+    question: string;
+    preview?: string;
+    answer?: ApprovalChoice | null;
+    words?: ApprovalWords;
+  };
   /** Sent, not yet confirmed: shown lighter. */
   pending?: boolean;
   /** Taken back: shown struck through and dimmed. */

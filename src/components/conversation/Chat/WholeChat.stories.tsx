@@ -1,0 +1,196 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
+import { toggleReaction, type Reaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
+import { Chat, CHAT_ROOM, CHAT_SIDEBAR, type ChatProps } from './Chat';
+import { addRef, removeRef, type ChatRef } from './refsLogic';
+import type { ChatMade } from './madeLogic';
+import type { ChatAuthor, ChatMessage, ChatReaction } from './types';
+
+const ME: ChatAuthor = { id: 'me', name: 'You' };
+const AGENT: ChatAuthor = { id: 'opus', name: 'Opus 5.5', agent: true };
+
+const circles = (cs: number[][]) =>
+  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="#ECEAF3">${cs
+      .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`)
+      .join('')}</svg>`,
+  )}`;
+const MARBLES = circles([
+  [7, 14, 4.2],
+  [15, 9, 3.6],
+  [16.5, 16.5, 3],
+  [10, 6.5, 2.4],
+]);
+const THREE = circles([
+  [12, 8, 3.4],
+  [6.5, 16, 3.4],
+  [17.5, 16, 3.4],
+]);
+
+const ICON: ChatRef = { subject: 'pearkit:icon/group', kind: 'icon', label: 'group', detail: 'Icon', preview: MARBLES };
+
+const t0 = Date.now() - 10 * 60_000;
+const START: ChatMessage[] = [
+  { id: '1', author: ME, ts: t0, text: 'Draw me a "group" icon, a few ways.', refs: [ICON] },
+  {
+    id: '2',
+    author: AGENT,
+    ts: t0 + 30_000,
+    text: 'Which feel should it have?',
+    options: [
+      { id: 'soft', label: 'Soft', detail: 'Round, settled, friendly' },
+      { id: 'crisp', label: 'Crisp', detail: 'Even circles in a row' },
+    ],
+  },
+  {
+    id: '3',
+    author: AGENT,
+    ts: t0 + 90_000,
+    text: 'Two tries:',
+    made: [
+      { id: 'marbles', kind: 'icon', label: 'group · marbles', preview: MARBLES, reactions: [{ c: '+', n: 1 }] },
+      { id: 'three', kind: 'icon', label: 'group · three', preview: THREE },
+    ],
+  },
+  {
+    id: '4',
+    author: AGENT,
+    ts: t0 + 120_000,
+    text: '',
+    approval: {
+      question: 'Submit to the group icon proposal?',
+      preview: MARBLES,
+      words: { done: 'Submitted to the group icon proposal' },
+    },
+  },
+];
+
+const toChat = (rs: Reaction[]): ChatReaction[] => rs.map((r) => ({ emoji: r.c, count: r.n, mine: r.me }));
+const fromChat = (rs: ChatReaction[] = []): Reaction[] => rs.map((r) => ({ c: r.emoji, n: r.count, me: r.mine }));
+
+function Live(props: Partial<ChatProps> & { start?: ChatMessage[] }) {
+  const { start = START, ...rest } = props;
+  const [messages, setMessages] = useState<ChatMessage[]>(start);
+  const [refs, setRefs] = useState<ChatRef[]>([]);
+  const [said, setSaid] = useState('');
+  const change = (id: string, f: (m: ChatMessage) => ChatMessage) =>
+    setMessages((all) => all.map((m) => (m.id === id ? f(m) : m)));
+  return (
+    <View style={{ gap: 6 }}>
+      <View
+        className="overflow-hidden rounded-card border border-overlay/[0.08] bg-background"
+        style={{ width: 420, height: 640 }}
+      >
+        <Chat
+          me={ME}
+          messages={messages}
+          refs={refs}
+          onAddRef={(r) => setRefs((rs) => addRef(rs, r))}
+          onRemoveRef={(r) => setRefs((rs) => removeRef(rs, r.subject))}
+          onOpenRef={(r) => setSaid(`Shown in place: ${r.label}`)}
+          onSend={(text, sent) => {
+            setMessages((m) => [
+              ...m,
+              {
+                id: String(m.length + 1),
+                author: ME,
+                ts: Date.now(),
+                text,
+                refs: sent.refs,
+                re: sent.replyTo ? [sent.replyTo] : undefined,
+              },
+            ]);
+            setRefs([]);
+          }}
+          onReact={(id, c) =>
+            change(id, (m) => ({ ...m, reactions: toChat(toggleReaction(fromChat(m.reactions), c)) }))
+          }
+          onReactMade={(id, made, c) =>
+            change(id, (m) => ({
+              ...m,
+              made: m.made?.map((x: ChatMade) =>
+                x.id === made.id ? { ...x, reactions: toggleReaction(x.reactions, c) } : x,
+              ),
+            }))
+          }
+          onChoose={(id, option) => change(id, (m) => ({ ...m, chosen: option }))}
+          onUseMade={(made, id) => {
+            change(id, (m) => ({ ...m, made: m.made?.map((x) => ({ ...x, used: x.id === made.id })) }));
+            setSaid(`Submitted: ${made.label}`);
+          }}
+          onApprove={(id, choice) =>
+            change(id, (m) => ({ ...m, approval: m.approval && { ...m.approval, answer: choice } }))
+          }
+          onAttach={(kind) => setSaid(`Add: ${kind}`)}
+          {...rest}
+        />
+      </View>
+      <View style={{ minHeight: 18 }}>
+        {said ? <span style={{ font: '12px system-ui', color: 'gray' }}>{said}</span> : null}
+      </View>
+    </View>
+  );
+}
+
+const meta: Meta<typeof Chat> = {
+  title: 'Chat/Chat',
+  tags: ['use/conversation/chat', 'project/studio', 'project/rkeychat'],
+  component: Chat,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "**The whole chat**, for an app that wants it without placing the pieces: the messages, each with the reactions given, one emoji button, Reply and Copy under it (nothing else); an agent's options as buttons; what it made as pictures (`MadeTile`, Use only on the right-click and only with `onUseMade`); its approval ask as a one-line card; and the `Composer` with the references waiting above the field, the add button inside it, the microphone (with `transcribe`; `askMicrophone` asks the system first) and Send, which turns into Stop while `busy`. `features` switches what it shows (`CHAT_SIDEBAR`, `CHAT_ROOM`, or `chatFeatures({...})`). It keeps only what is being written and answered: the messages, the references and the network are the app's.",
+      },
+    },
+  },
+};
+export default meta;
+type Story = StoryObj<typeof Chat>;
+
+export const Playground: Story = {
+  render: (args) => <Live {...args} />,
+};
+
+/** Before anything is said: things to say first, on my side. */
+export const Starters: Story = {
+  render: () => (
+    <Live
+      start={[]}
+      emptyText="Ask about the component on screen."
+      starters={['What could be simpler here?', 'Draw me an icon for this']}
+    />
+  ),
+};
+
+/** A room: times, days, roomier. */
+export const Room: Story = {
+  render: () => <Live features={CHAT_ROOM} />,
+};
+
+/** An answer is coming: Send is Stop until something is typed; someone is writing. */
+export const Busy: Story = {
+  render: () => <Live features={CHAT_SIDEBAR} busy onStop={() => {}} typing={['Opus 5.5']} />,
+};
+
+/** Choose an option, react, Use, Reply on a made thing, send: the reference rides on the message. */
+export const AConversation: Story = {
+  render: () => <Live />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('radio', { name: /^Soft/ }));
+    await waitFor(() => expect(canvas.getByRole('radio', { name: /^Soft/ })).toBeChecked());
+    await userEvent.click(canvas.getByRole('button', { name: 'Use' }));
+    await expect(canvas.getByText('Submitted to the group icon proposal')).toBeInTheDocument();
+    fireEvent.contextMenu(canvas.getByLabelText('group · three'), { clientX: 200, clientY: 300 });
+    await userEvent.click(await page.findByRole('menuitem', { name: 'Reply' }));
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Take out group · three' })).toBeInTheDocument());
+    await userEvent.type(canvas.getByPlaceholderText('Message'), 'Rounder, like this one.');
+    await userEvent.click(canvas.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(canvas.getByText('Rounder, like this one.')).toBeInTheDocument());
+    await expect(canvas.queryByRole('button', { name: 'Take out group · three' })).toBeNull();
+  },
+};

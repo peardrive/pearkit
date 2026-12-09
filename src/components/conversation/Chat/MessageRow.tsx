@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import { copyToClipboard } from '@/utils/clipboard';
 import { Icon } from '@/icons/Icon';
@@ -14,6 +14,13 @@ import { AgentMark } from './AgentMark';
 import { messageTime } from './chatLogic';
 import { RefChips } from './RefChip';
 import type { ChatRef } from './refsLogic';
+import type { MenuItem } from '@/components/buttons/Menu/Menu';
+import { MessageActions } from './MessageActions';
+import { MadeTile } from './MadeTile';
+import { ApprovalCard } from './ApprovalCard';
+import { referenceItems } from '@/components/buttons/ContextMenu/ContextMenu';
+import type { ApprovalChoice } from './askLogic';
+import type { ChatMade } from './madeLogic';
 import { QUICK_REACTIONS, type ChatAttachment, type ChatAuthor, type ChatMessage } from './types';
 
 export type ChatLook = 'bubbles' | 'flat';
@@ -57,6 +64,28 @@ export interface MessageRowProps {
   onAuthorPress?: (author: ChatAuthor) => void;
   /** A double click on one of the message's references: go back to the thing. */
   onOpenRef?: (ref: ChatRef) => void;
+  /**
+   * Where the message's actions are. `strip` (the default): a press on it opens the quick emoji, Reply and Copy.
+   * `under`: always under it, and nothing else ("reply to anything"): the reactions given, one emoji button (the
+   * reaction pill, `EmojiReactions`), Reply and Copy. In `under` the heart is sent as '+', the like.
+   */
+  actions?: 'strip' | 'under';
+  /** The person's recent emoji, first in the reaction pill (`under`). */
+  recentReactions?: readonly string[];
+  /** An agent's option was pressed. */
+  onChoose?: (id: string, optionId: string) => void;
+  /** A made thing's right-click (`referenceItems`: Reply, Use this where the app has a place, Copy). */
+  madeMenu?: (made: ChatMade, message: ChatMessage) => MenuItem[];
+  /** An emoji given to a made thing, or taken back. */
+  onReactMade?: (message: ChatMessage, made: ChatMade, c: string) => void;
+  /** Reply on a made thing: it becomes the next reference (`madeRef`). */
+  onReplyMade?: (message: ChatMessage, made: ChatMade) => void;
+  /** Made things waiting above the field as references: their outline stays on. */
+  heldMade?: (made: ChatMade) => boolean;
+  /** The approval was answered (`use`, `not_yet`), or opened again (null: Undo, Ask again). */
+  onApprove?: (id: string, choice: ApprovalChoice | null) => void;
+  /** Whether this person may Use. Default true. */
+  canApprove?: boolean;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -85,6 +114,15 @@ export function MessageRow({
   onReplyToSelection,
   onAuthorPress,
   onOpenRef,
+  actions = 'strip',
+  recentReactions,
+  onChoose,
+  madeMenu,
+  onReactMade,
+  onReplyMade,
+  heldMade,
+  onApprove,
+  canApprove = true,
   className,
   style,
 }: MessageRowProps) {
@@ -106,8 +144,9 @@ export function MessageRow({
   const bubbles = look === 'bubbles';
   const right = !!mine && bubbles;
   const avatar = compact ? 22 : 28;
-  const hasActions = !!onReact || !!onReply || !!onMore || !m.redacted;
-  const reactions = (m.reactions ?? []).filter((r) => r.count > 0);
+  const under = actions === 'under';
+  const hasActions = !under && (!!onReact || !!onReply || !!onMore || !m.redacted);
+  const reactions = under ? [] : (m.reactions ?? []).filter((r) => r.count > 0);
   const text = m.redacted && !m.text ? 'Message removed' : m.text;
 
   const copy = async () => {
@@ -142,7 +181,7 @@ export function MessageRow({
         </View>
       ) : null}
 
-      {text || !m.attachments?.length ? (
+      {text || !(m.attachments?.length || m.made?.length || m.approval) ? (
         <Pressable
           onPress={hasActions ? () => setOpen((o) => !o) : undefined}
           accessibilityRole={hasActions ? 'button' : undefined}
@@ -191,7 +230,7 @@ export function MessageRow({
           ) : (
             // The words as Markdown: bold, code, lists, a fenced block, links. A pending row is lighter as a whole.
             <MarkdownText
-              text={m.text}
+              text={m.streaming ? `${m.text} ▍` : m.text}
               variant={compact ? 'body-sm' : 'body'}
               tone="foreground"
               selectable
@@ -200,6 +239,90 @@ export function MessageRow({
             />
           )}
         </Pressable>
+      ) : null}
+
+      {m.options?.length && !m.streaming ? (
+        <View className="w-full gap-1.5 pt-1.5" style={{ maxWidth: 420 }} accessibilityRole="radiogroup">
+          {m.options.map((o, n) => {
+            const chosen = m.chosen === o.id;
+            return (
+              <Pressable
+                key={o.id}
+                disabled={!!m.chosen || !onChoose}
+                onPress={() => onChoose?.(m.id, o.id)}
+                accessibilityRole="radio"
+                aria-checked={chosen}
+                aria-disabled={!!m.chosen || !onChoose}
+                accessibilityLabel={`${o.label}${o.detail ? `, ${o.detail}` : ''}`}
+                className={cn(
+                  'flex-row items-center gap-2 rounded-control border px-2.5 py-2',
+                  chosen ? 'border-primary/70 bg-primary/[0.14]' : 'border-overlay/[0.10] bg-background',
+                  !m.chosen && onChoose && 'hover:border-primary/50 active:bg-primary/[0.10]',
+                  web && !m.chosen && onChoose && 'cursor-pointer',
+                  !!m.chosen && !chosen && 'opacity-45',
+                )}
+              >
+                {o.image ? (
+                  <Image
+                    source={{ uri: o.image }}
+                    resizeMode="cover"
+                    style={{ width: 56, height: 42, borderRadius: 6 }}
+                  />
+                ) : null}
+                {chosen ? (
+                  <Icon name="check-solid" size={13} tone="primary-text" />
+                ) : (
+                  <Text variant="caption" weight="bold" tone="primary-text">
+                    {n + 1}
+                  </Text>
+                )}
+                <View className="min-w-0 flex-1">
+                  <Text variant="caption" weight="semibold">
+                    {o.label}
+                  </Text>
+                  {o.detail ? (
+                    <Text variant="micro" tone="muted">
+                      {o.detail}
+                    </Text>
+                  ) : null}
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+
+      {m.made?.length && !m.streaming ? (
+        <View className={cn('flex-row flex-wrap gap-3 pt-1.5', right && 'justify-end')}>
+          {m.made.map((made) => (
+            <MadeTile
+              key={made.id}
+              made={made}
+              held={heldMade?.(made)}
+              menu={madeMenu ? () => madeMenu(made, m) : undefined}
+              onReact={onReactMade ? (c) => onReactMade(m, made, c) : undefined}
+              recent={recentReactions}
+              onReply={onReplyMade ? () => onReplyMade(m, made) : undefined}
+              copy={made.label}
+              onCopied={(ok) => onCopy?.(made.label, ok)}
+            />
+          ))}
+        </View>
+      ) : null}
+
+      {m.approval && !m.streaming ? (
+        <View className="w-full pt-1.5">
+          <ApprovalCard
+            question={m.approval.question}
+            preview={m.approval.preview}
+            answer={m.approval.answer}
+            words={m.approval.words}
+            canAnswer={canApprove && !!onApprove}
+            onAnswer={onApprove ? (c) => onApprove(m.id, c) : undefined}
+            onReopen={onApprove ? () => onApprove(m.id, null) : undefined}
+            menu={referenceItems({ where: 'chat', onRefer: onReply ? () => onReply(m.id) : undefined })}
+          />
+        </View>
       ) : null}
 
       {m.attachments?.length ? (
@@ -288,6 +411,20 @@ export function MessageRow({
             </View>
           ) : null}
         </View>
+      ) : null}
+
+      {/* Made things carry their own; the approval card has Reply on its right-click. */}
+      {under && !m.streaming && !m.made?.length && !m.approval && (onReact || onReply || !m.redacted) ? (
+        <MessageActions
+          className="pt-1"
+          align={right ? 'right' : 'left'}
+          reactions={(m.reactions ?? []).map((r) => ({ c: r.emoji, n: r.count, me: r.mine }))}
+          onReact={onReact ? (c) => onReact(m.id, c) : undefined}
+          recent={recentReactions}
+          onReply={onReply ? () => onReply(m.id) : undefined}
+          copy={m.redacted ? undefined : m.text}
+          onCopied={(ok) => onCopy?.(m.text, ok)}
+        />
       ) : null}
 
       {(bubbles && showTime && last) || m.pending ? (

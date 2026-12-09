@@ -47,6 +47,8 @@ pearkit  Button
 pearkit  ButtonProps
 pearkit  ButtonSize
 pearkit  ButtonVariant
+pearkit  CHAT_ROOM
+pearkit  CHAT_SIDEBAR
 pearkit  CLIP
 pearkit  CONTEXT_WORDS
 pearkit  CalloutBlock
@@ -56,13 +58,18 @@ pearkit  CaptionTrack
 pearkit  CaptureOptions
 pearkit  Card
 pearkit  CardProps
+pearkit  Chat
 pearkit  ChatAttachment
 pearkit  ChatAuthor
+pearkit  ChatFeatures
 pearkit  ChatLook
 pearkit  ChatMade
 pearkit  ChatMessage
+pearkit  ChatOption
+pearkit  ChatProps
 pearkit  ChatReaction
 pearkit  ChatRef
+pearkit  ChatSent
 pearkit  Chip
 pearkit  ChipProps
 pearkit  ChoiceCard
@@ -238,6 +245,7 @@ pearkit  LinearGradient
 pearkit  LinearGradientProps
 pearkit  LinkField
 pearkit  LinkFieldProps
+pearkit  MICROPHONE_REFUSED
 pearkit  MadeTile
 pearkit  MadeTileProps
 pearkit  MarkdownText
@@ -268,6 +276,7 @@ pearkit  MessageActions
 pearkit  MessageActionsProps
 pearkit  MessageList
 pearkit  MessageListProps
+pearkit  MessageListRowProps
 pearkit  MessagePlace
 pearkit  MessageRow
 pearkit  MessageRowProps
@@ -570,6 +579,7 @@ pearkit  approvalOutcome
 pearkit  approvalWords
 pearkit  askFoldCounts
 pearkit  askFoldLine
+pearkit  askMicrophoneFirst
 pearkit  askOutcomeLine
 pearkit  askStatus
 pearkit  askTimeLeft
@@ -577,6 +587,7 @@ pearkit  attachmentAspect
 pearkit  attachmentKind
 pearkit  avatarPalette
 pearkit  canRecordAudio
+pearkit  chatFeatures
 pearkit  choiceWords
 pearkit  clamp
 pearkit  clampRange
@@ -739,6 +750,7 @@ pearkit  treePlace
 pearkit  treeRowAt
 pearkit  treeTops
 pearkit  truncateMiddle
+pearkit  typingLine
 pearkit  unreadCount
 pearkit  updateAge
 pearkit  useDebugNotes

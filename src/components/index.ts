@@ -135,6 +135,7 @@ export * from './feedback/SyncBubble/SyncBubble';
 export * from './files/SpreadMark';
 export * from './input/VoiceInput/VoiceButton';
 export * from './input/VoiceInput/useVoiceInput';
+export * from './input/VoiceInput/askFirst';
 export { appendSpoken, voiceErrorWords, type VoiceState } from './input/VoiceInput/voiceLogic';
 export * from './conversation/AddMenu/AddMenu';
 export * from './conversation/AddMenu/AddStack';

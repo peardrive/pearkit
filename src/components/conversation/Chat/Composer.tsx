@@ -49,6 +49,14 @@ export interface ComposerProps {
    * field after what is there. Nothing is sent until Send. The app supplies `transcribe` (Pearkit holds no key).
    */
   voice?: Omit<VoiceInputOptions, 'onText'>;
+  /**
+   * Said above the field while the microphone listens, when the app gathers what is pressed meanwhile ("Listening:
+   * press things to add them to this message · Esc cancels"). Left out, nothing is said.
+   */
+  listeningHint?: string;
+  /** An answer is coming: with the field empty, Send turns into Stop, which calls this. */
+  onStop?: () => void;
+  busy?: boolean;
   /** Tighter, for a sidebar. */
   compact?: boolean;
   /** Focus the field when it appears. */
@@ -82,6 +90,9 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
     leading,
     trailing,
     voice,
+    listeningHint,
+    onStop,
+    busy,
     compact,
     autoFocus,
     className,
@@ -93,6 +104,7 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
   const theme = useTheme();
   const [height, setHeight] = useState(LINE);
   const [focused, setFocused] = useState(false);
+  const [listening, setListening] = useState(false);
   const inner = useRef<React.ComponentRef<typeof TextInput>>(null);
   const web = Platform.OS === 'web';
   // A phone's browser zooms the page when a field's text is under 16px; with a mouse the field matches the messages.
@@ -125,6 +137,11 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
         </View>
       ) : null}
       <RefChips refs={refs} onOpen={onOpenRef} onRemove={onRemoveRef} className="px-3 pt-2" />
+      {listening && listeningHint ? (
+        <Text variant="micro" tone="subtle" className="px-3 pt-2" numberOfLines={1} accessibilityLiveRegion="polite">
+          {listeningHint}
+        </Text>
+      ) : null}
       <View className="flex-row items-end gap-1.5" style={{ padding: compact ? 8 : 10 }}>
         {leading}
         <View
@@ -212,17 +229,40 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
         </View>
         {trailing}
         {voice ? (
-          <VoiceButton {...voice} size={buttonSize} onText={(text) => onChangeText(appendSpoken(value, text))} />
+          <VoiceButton
+            {...voice}
+            size={buttonSize}
+            onText={(text) => onChangeText(appendSpoken(value, text))}
+            onStart={() => {
+              setListening(true);
+              voice.onStart?.();
+            }}
+            onStop={(why) => {
+              setListening(false);
+              voice.onStop?.(why);
+            }}
+          />
         ) : null}
-        <IconButton
-          icon="arrow-up"
-          size={buttonSize}
-          variant="solid"
-          disabled={!can}
-          accessibilityLabel={sending ? 'Sending' : 'Send'}
-          accessibilityState={{ disabled: !can, busy: !!sending }}
-          onPress={send}
-        />
+        {busy && onStop && !value.trim() ? (
+          <IconButton
+            icon="stop-circle"
+            size={buttonSize}
+            variant="subtle"
+            accessibilityLabel="Stop"
+            tooltip="Stop"
+            onPress={onStop}
+          />
+        ) : (
+          <IconButton
+            icon="arrow-up"
+            size={buttonSize}
+            variant="solid"
+            disabled={!can}
+            accessibilityLabel={sending ? 'Sending' : 'Send'}
+            accessibilityState={{ disabled: !can, busy: !!sending }}
+            onPress={send}
+          />
+        )}
       </View>
     </View>
   );

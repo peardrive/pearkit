@@ -1,9 +1,31 @@
 /**
- * Chat: the message list and the composer, for any app. They hold no messages and talk to no network: the app
- * passes `messages` to `MessageList`, owns the `Composer`'s text, and gets `onSend`, `onReact`, `onReply` back.
+ * Chat: the whole chat (`Chat`), and its pieces for an app that places them itself (`MessageList`, `Composer`…).
+ * They hold no messages and talk to no network: the app passes `messages` and gets `onSend`, `onReact`, `onReply`
+ * back.
  *
  * React Native primitives and pearkit pieces only, so the same files run in Electron, the browser and on a phone.
  */
+import React, { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { cn } from '@/utils/cn';
+import { Text } from '@/components/foundations/Text/Text';
+import { referenceItems } from '@/components/buttons/ContextMenu/ContextMenu';
+import type { MenuItem } from '@/components/buttons/Menu/Menu';
+import { AddStack } from '@/components/conversation/AddMenu/AddStack';
+import { standardAddItems } from '@/components/conversation/AddMenu/addMenuLogic';
+import { pushRecent } from '@/components/input/EmojiPicker/emoji';
+import { askMicrophoneFirst } from '@/components/input/VoiceInput/askFirst';
+import { createWebRecorder } from '@/debug/recorder';
+import type { Transcribe, VoiceStopReason } from '@/components/input/VoiceInput/useVoiceInput';
+import { sendReaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
+import { MessageList } from './MessageList';
+import { Composer } from './Composer';
+import { chatFeatures, typingLine, type ChatFeatures } from './features';
+import { hasRef, type ChatRef } from './refsLogic';
+import { madeRef, type ChatMade } from './madeLogic';
+import type { ChatAttachment, ChatAuthor, ChatMessage } from './types';
+import type { ApprovalChoice } from './askLogic';
+
 export * from './types';
 export * from './refsLogic';
 export * from './RefChip';
@@ -22,3 +44,252 @@ export * from './Composer';
 export * from './AskCard';
 export * from './AskFold';
 export * from './ApprovalCard';
+export * from './features';
+
+/** What a sent message carries besides its words. */
+export interface ChatSent {
+  /** The message it answers (Reply under a message). */
+  replyTo?: string;
+  /** The things it is about, waiting above the field when it was sent. */
+  refs: ChatRef[];
+}
+
+export interface ChatProps {
+  messages: ChatMessage[];
+  /** Who is writing here. */
+  me: ChatAuthor;
+  /** What it shows and allows: a preset (`CHAT_SIDEBAR`, `CHAT_ROOM`) or some switched (`chatFeatures({...})`). */
+  features?: Partial<ChatFeatures>;
+  /** A message to send. Pearkit sends nothing: the app does, and passes it back in `messages`. */
+  onSend: (text: string, sent: ChatSent) => void;
+  /** Give an emoji to a message, or take mine back (the heart is '+'). */
+  onReact?: (messageId: string, c: string) => void;
+  /** An agent's option was chosen. */
+  onChoose?: (messageId: string, optionId: string) => void;
+  /** The add button inside the field: files, or photos and video. */
+  onAttach?: (kind: 'files' | 'media') => void;
+  onOpenAttachment?: (attachment: ChatAttachment, message: ChatMessage) => void;
+  /** Names of the others writing now. */
+  typing?: string[];
+  placeholder?: string;
+  /** Said while there are no messages. */
+  emptyText?: string;
+  /** Things to say first, while there are no messages: a press sends one. */
+  starters?: string[];
+  /** An answer is coming: with the field empty, Send turns into Stop. */
+  busy?: boolean;
+  onStop?: () => void;
+  /** The things the next message is about: chips above the field. The app keeps them. */
+  refs?: ChatRef[];
+  /** A thing to add to them: Reply on a made thing (and the app's own Send to chat, drags, clicks while listening). */
+  onAddRef?: (ref: ChatRef) => void;
+  onRemoveRef?: (ref: ChatRef) => void;
+  /** A double click on a reference: the app goes to the thing and lights it up. */
+  onOpenRef?: (ref: ChatRef) => void;
+  /** Talking instead of typing: the microphone writes into the field. The app turns the audio into words. */
+  transcribe?: Transcribe;
+  /** Ask the system for the microphone first (Electron on a Mac: `askForMediaAccess`). */
+  askMicrophone?: () => Promise<boolean>;
+  /** The microphone is listening (true) or not: the app can gather what is pressed meanwhile as references. */
+  onListening?: (on: boolean, why?: VoiceStopReason) => void;
+  /** Said above the field while listening. */
+  listeningHint?: string;
+  /** An emoji given to a made thing, or taken back. */
+  onReactMade?: (messageId: string, made: ChatMade, c: string) => void;
+  /** Use this on a made thing: only an app with a place for it (Studio's proposal, Pearcast's timeline). */
+  onUseMade?: (made: ChatMade, messageId: string) => void;
+  /** The app's word for Use ("Save as new version"). */
+  useLabel?: string;
+  /** The agent's approval was answered (`use`, `not_yet`), or opened again (null). */
+  onApprove?: (messageId: string, choice: ApprovalChoice | null) => void;
+  /** Whether this person may Use (write access to the thing). Default true. */
+  canApprove?: boolean;
+  /** A made thing's right-click, when the app wants other items than Reply, Use this and Copy. */
+  madeMenu?: (made: ChatMade, message: ChatMessage) => MenuItem[];
+  /** Shown above the messages (a load-older line, a notice). */
+  header?: ReactNode;
+  className?: string;
+  style?: StyleProp<ViewStyle>;
+}
+
+/**
+ * The whole chat, for any app, built from Pearkit's pieces: the messages (`MessageList`), each with the reactions
+ * given, one emoji button, Reply and Copy under it; an agent's options as buttons and what it made as pictures
+ * (`MadeTile`); and the `Composer`, with the references waiting above the field, the add button inside it, the
+ * microphone and Send. It keeps only what is being written and what is being answered; the messages, the references
+ * and the network are the app's.
+ */
+export function Chat({
+  messages,
+  me,
+  features,
+  onSend,
+  onReact,
+  onChoose,
+  onAttach,
+  onOpenAttachment,
+  typing = [],
+  placeholder = 'Message',
+  emptyText,
+  starters = [],
+  busy,
+  onStop,
+  refs = [],
+  onAddRef,
+  onRemoveRef,
+  onOpenRef,
+  transcribe,
+  askMicrophone,
+  onListening,
+  listeningHint,
+  onReactMade,
+  onUseMade,
+  useLabel,
+  madeMenu,
+  onApprove,
+  canApprove,
+  header,
+  className,
+  style,
+}: ChatProps) {
+  const f = useMemo(() => chatFeatures(features), [features]);
+  const [text, setText] = useState('');
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [recent, setRecent] = useState<string[]>([]);
+  const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
+  const answering = replyTo ? byId.get(replyTo) : undefined;
+
+  const recorder = useMemo(
+    () => (askMicrophone ? askMicrophoneFirst(createWebRecorder(), askMicrophone) : undefined),
+    [askMicrophone],
+  );
+  const send = useCallback(
+    (words: string) => {
+      const t = words.trim();
+      if (!t) return;
+      onSend(t, { replyTo: replyTo ?? undefined, refs: [...refs] });
+      setText('');
+      setReplyTo(null);
+    },
+    [onSend, replyTo, refs],
+  );
+  const react = (id: string, c: string) => {
+    setRecent((r) => pushRecent(r, sendReaction(c), 8));
+    onReact?.(id, c);
+  };
+  const reactMade = (m: ChatMessage, made: ChatMade, c: string) => {
+    setRecent((r) => pushRecent(r, sendReaction(c), 8));
+    onReactMade?.(m.id, made, c);
+  };
+  const replyMade = onAddRef && f.replies ? (_m: ChatMessage, made: ChatMade) => onAddRef(madeRef(made)) : undefined;
+  const menuForMade = (made: ChatMade, m: ChatMessage): MenuItem[] =>
+    madeMenu
+      ? madeMenu(made, m)
+      : referenceItems({
+          where: 'chat',
+          onRefer: replyMade ? () => replyMade(m, made) : undefined,
+          onUse: onUseMade ? () => onUseMade(made, m.id) : undefined,
+          useLabel,
+          onCopy: f.copy
+            ? () => void globalThis.navigator?.clipboard?.writeText(made.label).catch(() => {})
+            : undefined,
+        });
+
+  const empty = !messages.length ? (
+    <View className="gap-3 px-3 pb-2">
+      {emptyText ? (
+        <Text variant="caption" tone="muted" className="text-center">
+          {emptyText}
+        </Text>
+      ) : null}
+      {/* Things to say first, as messages not yet sent: the outline of my own bubble, on my side. */}
+      {f.starters && starters.length ? (
+        <View className={cn('gap-1.5', f.look === 'bubbles' ? 'items-end' : 'items-start')}>
+          {starters.map((s) => (
+            <Pressable
+              key={s}
+              onPress={() => send(s)}
+              accessibilityRole="button"
+              className="border border-dashed border-primary/45 px-3 py-1.5 hover:bg-primary/[0.08] active:bg-primary/[0.14]"
+              style={{ borderRadius: 16, borderBottomRightRadius: f.look === 'bubbles' ? 5 : 16 }}
+            >
+              <Text variant="label" tone="primary-text" style={{ fontSize: f.compact ? 13 : 14.5 }}>
+                {s}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  ) : undefined;
+
+  return (
+    <View className={cn('flex-1 bg-background', className)} style={style}>
+      <MessageList
+        className="flex-1"
+        messages={messages}
+        currentUserId={me.id}
+        look={f.look}
+        compact={f.compact}
+        showDays={f.days}
+        showTimes={f.times}
+        actions="under"
+        recentReactions={recent}
+        onReact={f.reactions && onReact ? react : undefined}
+        onReply={f.replies ? setReplyTo : undefined}
+        onOpenAttachment={onOpenAttachment}
+        onOpenRef={onOpenRef}
+        onChoose={f.options ? onChoose : undefined}
+        madeMenu={menuForMade}
+        onReactMade={f.reactions && onReactMade ? reactMade : undefined}
+        onReplyMade={replyMade}
+        heldMade={(made) => hasRef(refs, madeRef(made).subject)}
+        onApprove={onApprove}
+        canApprove={canApprove}
+        emptyState={empty}
+        header={header}
+        footer={
+          f.typing && typing.length ? (
+            <Text variant="micro" tone="muted" className="px-3 pt-1.5" accessibilityLiveRegion="polite">
+              {typingLine(typing)}
+            </Text>
+          ) : null
+        }
+      />
+      <Composer
+        value={text}
+        onChangeText={setText}
+        onSend={() => send(text)}
+        placeholder={placeholder}
+        compact={f.compact}
+        replyTo={answering ? { name: answering.author.name, text: answering.text } : null}
+        onCancelReply={() => setReplyTo(null)}
+        refs={refs}
+        onRemoveRef={onRemoveRef}
+        onOpenRef={onOpenRef}
+        busy={busy}
+        onStop={onStop}
+        listeningHint={listeningHint}
+        add={
+          f.attach && onAttach ? (
+            <AddStack
+              size="sm"
+              accessibilityLabel="Add to the message"
+              items={standardAddItems({ files: () => onAttach('files'), media: () => onAttach('media') })}
+            />
+          ) : undefined
+        }
+        voice={
+          transcribe
+            ? {
+                transcribe,
+                recorder,
+                onStart: () => onListening?.(true),
+                onStop: (why) => onListening?.(false, why),
+              }
+            : undefined
+        }
+      />
+    </View>
+  );
+}

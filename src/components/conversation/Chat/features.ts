@@ -1,0 +1,70 @@
+/**
+ * What a chat shows and allows. Every switch is independent; a preset is only a starting set. What differs between a
+ * sidebar chat with an agent (Pearkit Studio, Pearcast) and a room (rKeyChat) is which are on, and where the messages
+ * come from, which is the app's business.
+ */
+export interface ChatFeatures {
+  /** Messages in bubbles, or flat rows like a document. */
+  look: 'bubbles' | 'flat';
+  /** Tighter, for a sidebar. */
+  compact: boolean;
+  times: boolean;
+  /** Lines between days. */
+  days: boolean;
+  /** Reactions under messages (the emoji button). */
+  reactions: boolean;
+  /** Reply under messages, and on made things. */
+  replies: boolean;
+  copy: boolean;
+  /** The add button inside the field (files, photos and video). */
+  attach: boolean;
+  /** "The owner is writing…" */
+  typing: boolean;
+  /** Choices an agent offers, as buttons. */
+  options: boolean;
+  /** Suggested first messages while the chat is empty. */
+  starters: boolean;
+}
+
+/** A sidebar beside something else: one conversation with an agent about the thing on screen. */
+export const CHAT_SIDEBAR: ChatFeatures = {
+  look: 'bubbles',
+  compact: true,
+  times: false,
+  days: false,
+  reactions: true,
+  replies: true,
+  copy: true,
+  attach: true,
+  typing: true,
+  options: true,
+  starters: true,
+};
+
+/** A room: people (and agents) talking, with everything a chat app has. */
+export const CHAT_ROOM: ChatFeatures = {
+  look: 'bubbles',
+  compact: false,
+  times: true,
+  days: true,
+  reactions: true,
+  replies: true,
+  copy: true,
+  attach: true,
+  typing: true,
+  options: true,
+  starters: false,
+};
+
+/** The features, a preset with some switched: `chatFeatures({ times: true })`. */
+export function chatFeatures(changes: Partial<ChatFeatures> = {}, preset: ChatFeatures = CHAT_SIDEBAR): ChatFeatures {
+  return { ...preset, ...changes };
+}
+
+/** "The owner is writing…", "The owner and a friend are writing…", and so on. */
+export function typingLine(names: readonly string[]): string {
+  const n = names.filter(Boolean);
+  if (!n.length) return '';
+  if (n.length === 1) return `${n[0]} is writing…`;
+  return `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]} are writing…`;
+}

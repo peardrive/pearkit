@@ -4,14 +4,28 @@ import { cn } from '@/utils/cn';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Text } from '@/components/foundations/Text/Text';
 import { anchoredScrollY, dayLabel, placeOf, quotedMessages } from './chatLogic';
-import { MessageRow, type ChatLook } from './MessageRow';
+import { MessageRow, type ChatLook, type MessageRowProps } from './MessageRow';
 import type { ChatRef } from './refsLogic';
 import type { ChatAttachment, ChatAuthor, ChatMessage } from './types';
 
 /** How close to the top (px) counts as reaching it. */
 export const REACH_TOP_PX = 80;
 
-export interface MessageListProps {
+/** What the list passes on to each row as it is ("reply to anything": the actions under, options, made things). */
+export type MessageListRowProps = Pick<
+  MessageRowProps,
+  | 'actions'
+  | 'recentReactions'
+  | 'onChoose'
+  | 'madeMenu'
+  | 'onReactMade'
+  | 'onReplyMade'
+  | 'heldMade'
+  | 'onApprove'
+  | 'canApprove'
+>;
+
+export interface MessageListProps extends MessageListRowProps {
   messages: ChatMessage[];
   /** Whose messages are "mine": tinted, and on the right in `bubbles`. */
   currentUserId?: string;
@@ -89,6 +103,7 @@ export function MessageList({
   footer,
   className,
   style,
+  ...rowProps
 }: MessageListProps) {
   const theme = useTheme();
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -245,6 +260,7 @@ export function MessageList({
                 onReplyToSelection={onReplyToSelection}
                 onAuthorPress={onAuthorPress}
                 onOpenRef={onOpenRef}
+                {...rowProps}
               />
             )}
           </React.Fragment>
