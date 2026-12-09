@@ -56,6 +56,7 @@ pearkit  ChatAuthor
 pearkit  ChatLook
 pearkit  ChatMessage
 pearkit  ChatReaction
+pearkit  ChatRef
 pearkit  Chip
 pearkit  ChipProps
 pearkit  ChoiceCard
@@ -335,6 +336,7 @@ pearkit  QuickSettingsProps
 pearkit  REACH_TOP_PX
 pearkit  REACTION_LIKE
 pearkit  REACTION_SET
+pearkit  REF_MIME
 pearkit  RadialGlow
 pearkit  RadialGlowProps
 pearkit  Reaction
@@ -354,6 +356,14 @@ pearkit  RecordButtonSize
 pearkit  RecordState
 pearkit  RecorderStartOptions
 pearkit  RecordingResult
+pearkit  RefChip
+pearkit  RefChipProps
+pearkit  RefChips
+pearkit  RefChipsProps
+pearkit  RefDrag
+pearkit  RefDragProps
+pearkit  RefDrop
+pearkit  RefDropProps
 pearkit  ReferenceMenuOptions
 pearkit  RegionFn
 pearkit  ReleaseDialog
@@ -538,7 +548,9 @@ pearkit  WebVideoProps
 pearkit  WhereFn
 pearkit  WindowControls
 pearkit  WindowControlsProps
+pearkit  aboutLine
 pearkit  activityKindMeta
+pearkit  addRef
 pearkit  anchoredScrollY
 pearkit  appendSpoken
 pearkit  applicableSteps
@@ -605,6 +617,7 @@ pearkit  gridSizeFrom
 pearkit  gridText
 pearkit  groupByDay
 pearkit  groupsWith
+pearkit  hasRef
 pearkit  hexToChannels
 pearkit  hostMarkLayout
 pearkit  iconFor
@@ -642,6 +655,7 @@ pearkit  paintPlayheadCap
 pearkit  paintWaveform
 pearkit  parseInline
 pearkit  parseMarkdown
+pearkit  parseRef
 pearkit  pieSlice
 pearkit  pillReactions
 pearkit  pinBallCenterY
@@ -659,6 +673,7 @@ pearkit  quotedMessages
 pearkit  reactedByMe
 pearkit  reactionTotal
 pearkit  referenceItems
+pearkit  removeRef
 pearkit  renderIcon
 pearkit  roundRectPath
 pearkit  safeHref
@@ -731,6 +746,7 @@ pearkit  webListsAudioTracks
 pearkit  whenLabel
 pearkit  whereLabel
 pearkit  wholeRange
+pearkit  withAbout
 pearkit  withAlpha
 pearkit/electron  CHANNEL_ACTION
 pearkit/electron  CHANNEL_STATE

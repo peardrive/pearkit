@@ -4,6 +4,8 @@
  * business: the chat holds no messages and talks to no network.
  */
 
+import type { ChatRef } from './refsLogic';
+
 export interface ChatAuthor {
   id: string;
   name: string;
@@ -48,6 +50,8 @@ export interface ChatMessage {
   re?: string[];
   reactions?: ChatReaction[];
   attachments?: ChatAttachment[];
+  /** The things on screen this message is about: shown above its words, each a way back to the thing. */
+  refs?: ChatRef[];
   /** Sent, not yet confirmed: shown lighter. */
   pending?: boolean;
   /** Taken back: shown struck through and dimmed. */

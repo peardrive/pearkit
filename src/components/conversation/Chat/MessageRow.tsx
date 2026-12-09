@@ -12,6 +12,8 @@ import { Attachments } from './Attachments';
 import { MarkdownText } from '@/components/foundations/MarkdownText/MarkdownText';
 import { AgentMark } from './AgentMark';
 import { messageTime } from './chatLogic';
+import { RefChips } from './RefChip';
+import type { ChatRef } from './refsLogic';
 import { QUICK_REACTIONS, type ChatAttachment, type ChatAuthor, type ChatMessage } from './types';
 
 export type ChatLook = 'bubbles' | 'flat';
@@ -53,6 +55,8 @@ export interface MessageRowProps {
   onReplyToSelection?: (message: ChatMessage, text: string) => void;
   /** The author's avatar or name was pressed: open their profile (a bot's settings, a person's devices). */
   onAuthorPress?: (author: ChatAuthor) => void;
+  /** A double click on one of the message's references: go back to the thing. */
+  onOpenRef?: (ref: ChatRef) => void;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -80,6 +84,7 @@ export function MessageRow({
   onMore,
   onReplyToSelection,
   onAuthorPress,
+  onOpenRef,
   className,
   style,
 }: MessageRowProps) {
@@ -162,6 +167,7 @@ export function MessageRow({
               : undefined
           }
         >
+          <RefChips refs={m.refs} onOpen={onOpenRef} className="mb-1.5" style={{ minWidth: 180 }} />
           {quoted.map((q) => (
             <View key={q.id} className="mb-1 border-l-2 border-primary/60 pl-2">
               <Text variant="micro" weight="semibold" tone="primary-text">

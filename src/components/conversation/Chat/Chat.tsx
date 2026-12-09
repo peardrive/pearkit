@@ -5,6 +5,9 @@
  * React Native primitives and pearkit pieces only, so the same files run in Electron, the browser and on a phone.
  */
 export * from './types';
+export * from './refsLogic';
+export * from './RefChip';
+export * from './RefDrag';
 export * from './chatLogic';
 export * from './AgentMark';
 export * from './Attachments';

@@ -7,6 +7,8 @@ import { IconButton } from '@/components/buttons/IconButton/IconButton';
 import { Text } from '@/components/foundations/Text/Text';
 import { VoiceButton } from '@/components/input/VoiceInput/VoiceButton';
 import type { VoiceInputOptions } from '@/components/input/VoiceInput/useVoiceInput';
+import { RefChips } from './RefChip';
+import type { ChatRef } from './refsLogic';
 import { appendSpoken } from '@/components/input/VoiceInput/voiceLogic';
 
 const LINE = 21; // one line of the field
@@ -22,6 +24,12 @@ export interface ComposerProps {
   /** Who is being answered: shown above the field, with a mark to stop answering. */
   replyTo?: { name: string; text: string } | null;
   onCancelReply?: () => void;
+  /** The things the next message is about (sent to the chat, dragged in): chips above the field. */
+  refs?: readonly ChatRef[];
+  /** The × on a chip: the message is no longer about it. */
+  onRemoveRef?: (ref: ChatRef) => void;
+  /** A double click on a chip: go back to the thing. */
+  onOpenRef?: (ref: ChatRef) => void;
   /** Shows a paperclip inside the field, at its right end, that calls this (to pick a file). */
   onAttach?: () => void;
   /**
@@ -64,6 +72,9 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
     placeholder = 'Message',
     replyTo,
     onCancelReply,
+    refs,
+    onRemoveRef,
+    onOpenRef,
     onAttach,
     add,
     maxLines = 6,
@@ -113,6 +124,7 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
           ) : null}
         </View>
       ) : null}
+      <RefChips refs={refs} onOpen={onOpenRef} onRemove={onRemoveRef} className="px-3 pt-2" />
       <View className="flex-row items-end gap-1.5" style={{ padding: compact ? 8 : 10 }}>
         {leading}
         <View

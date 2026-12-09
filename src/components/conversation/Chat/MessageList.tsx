@@ -5,6 +5,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Text } from '@/components/foundations/Text/Text';
 import { anchoredScrollY, dayLabel, placeOf, quotedMessages } from './chatLogic';
 import { MessageRow, type ChatLook } from './MessageRow';
+import type { ChatRef } from './refsLogic';
 import type { ChatAttachment, ChatAuthor, ChatMessage } from './types';
 
 /** How close to the top (px) counts as reaching it. */
@@ -41,6 +42,8 @@ export interface MessageListProps {
   onReplyToSelection?: (message: ChatMessage, text: string) => void;
   /** An author's avatar or name was pressed: open their profile. */
   onAuthorPress?: (author: ChatAuthor) => void;
+  /** A double click on a message's reference: go back to the thing. */
+  onOpenRef?: (ref: ChatRef) => void;
   /** Above the first message, inside the scroll (the start of the conversation, a "load more" button). */
   header?: ReactNode;
   /**
@@ -79,6 +82,7 @@ export function MessageList({
   onMore,
   onReplyToSelection,
   onAuthorPress,
+  onOpenRef,
   header,
   onReachTop,
   loadingOlder,
@@ -240,6 +244,7 @@ export function MessageList({
                 onMore={onMore}
                 onReplyToSelection={onReplyToSelection}
                 onAuthorPress={onAuthorPress}
+                onOpenRef={onOpenRef}
               />
             )}
           </React.Fragment>
