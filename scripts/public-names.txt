@@ -503,6 +503,7 @@ pearkit  Tooltip
 pearkit  TooltipPlacement
 pearkit  TooltipProps
 pearkit  TraceStepOptions
+pearkit  Transcribe
 pearkit  TransferCard
 pearkit  TransferCardProps
 pearkit  TransferPeer
@@ -542,6 +543,14 @@ pearkit  ViewMenuCover
 pearkit  ViewMenuProps
 pearkit  ViewSwitcher
 pearkit  ViewSwitcherProps
+pearkit  VoiceButton
+pearkit  VoiceButtonProps
+pearkit  VoiceButtonView
+pearkit  VoiceButtonViewProps
+pearkit  VoiceInput
+pearkit  VoiceInputOptions
+pearkit  VoiceState
+pearkit  VoiceStopReason
 pearkit  Waveform
 pearkit  WaveformAnchor
 pearkit  WaveformBar
@@ -560,6 +569,7 @@ pearkit  activityKindMeta
 pearkit  addTag
 pearkit  ancestors
 pearkit  anchoredScrollY
+pearkit  appendSpoken
 pearkit  applicableSteps
 pearkit  applyFilter
 pearkit  askFoldCounts
@@ -798,12 +808,14 @@ pearkit  useTheme
 pearkit  useThemeColor
 pearkit  useTimeRange
 pearkit  useToast
+pearkit  useVoiceInput
 pearkit  useWebMedia
 pearkit  useWindowControls
 pearkit  verifyRelease
 pearkit  versionsFor
 pearkit  viewMenuPlace
 pearkit  viewableAttachments
+pearkit  voiceErrorWords
 pearkit  waveformBars
 pearkit  waveformMax
 pearkit  waveformSpan
