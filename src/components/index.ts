@@ -148,3 +148,5 @@ export {
   type StackPlace,
   type StackRoom,
 } from './conversation/AddMenu/addMenuLogic';
+export * from './buttons/PinButton/PinButton';
+export * from './frame/PinnablePanel/PinnablePanel';

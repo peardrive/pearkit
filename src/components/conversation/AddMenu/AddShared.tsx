@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Modal, Platform, Pressable, View, type ViewStyle } from 'react-native';
+import { Modal, Platform, Pressable, View, type ViewStyle } from 'react-native';
 import { vars } from 'nativewind';
 import { useTheme } from '@/theme/ThemeProvider';
 import { themeToCssVariables } from '@/theme/createTheme';
 import { renderIcon } from '@/icons/Icon';
 import { addTint, itemForKey, type AddAnchor, type AddItem } from './addMenuLogic';
+
+/** An item's icon on its coloured square (dashed and clear for a source connected from a space). */
+export { useReducedMotion } from '@/utils/useReducedMotion';
 
 /** An item's icon on its coloured square (dashed and clear for a source connected from a space). */
 export function AddTile({ item, size = 30, glyph = 18 }: { item: AddItem; size?: number; glyph?: number }) {
@@ -55,22 +58,6 @@ export function useAnchor(): Anchored {
     [],
   );
   return { ref, anchor, measure };
-}
-
-export function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    let on = true;
-    AccessibilityInfo.isReduceMotionEnabled?.()
-      .then((v) => on && setReduced(!!v))
-      .catch(() => {});
-    const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', (v) => setReduced(!!v));
-    return () => {
-      on = false;
-      sub?.remove?.();
-    };
-  }, []);
-  return reduced;
 }
 
 /**

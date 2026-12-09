@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Platform, Pressable, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import type { IconSource } from '@/icons/Icon';
+import { AddFanIcon } from '@/icons/AddFanIcon';
 import { IconButton, type IconButtonSize } from '@/components/buttons/IconButton/IconButton';
 import { Text } from '@/components/foundations/Text/Text';
 import { AddLayer, AddTile, useAnchor, useReducedMotion } from './AddShared';
@@ -10,7 +11,7 @@ import { stackPlace, stackTilt, type AddItem, type StackRoom } from './addMenuLo
 export interface AddStackProps {
   /** What can be added: `standardAddItems({...})`, then any sources connected from a space (`kind: 'space'`). */
   items: AddItem[];
-  /** The button's icon (the app's choice). Default `plus-solid`. */
+  /** The button's icon. Default: the fan with a plus (`AddFanIcon`). */
   icon?: IconSource;
   size?: IconButtonSize;
   accessibilityLabel?: string;
@@ -39,7 +40,7 @@ const STAGGER_MS = 35;
  */
 export function AddStack({
   items,
-  icon = 'plus-solid',
+  icon = <AddFanIcon size={17} />,
   size = 'sm',
   accessibilityLabel = 'Add to the message',
   disabled,
