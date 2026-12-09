@@ -12,6 +12,8 @@ pearkit  ActivityRowProps
 pearkit  ActivityWhere
 pearkit  ActivityWho
 pearkit  AddAnchor
+pearkit  AddFanIcon
+pearkit  AddFanIconProps
 pearkit  AddHandlers
 pearkit  AddItem
 pearkit  AddKind
@@ -302,6 +304,7 @@ pearkit  OrgTabsProps
 pearkit  OrgTabsSize
 pearkit  PIN
 pearkit  PIN_PAD
+pearkit  PIN_WORDS
 pearkit  PLAYHEAD
 pearkit  PLAYHEAD_CAP
 pearkit  PaintClipFrameOptions
@@ -322,6 +325,10 @@ pearkit  PearkitWindowBridge
 pearkit  PearkitWindowState
 pearkit  PeerChip
 pearkit  PeerChipProps
+pearkit  PinButton
+pearkit  PinButtonProps
+pearkit  PinnablePanel
+pearkit  PinnablePanelProps
 pearkit  PlayerGlass
 pearkit  PlayerIcon
 pearkit  PlayerIconName
