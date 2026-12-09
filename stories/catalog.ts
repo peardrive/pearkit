@@ -233,6 +233,8 @@ export const ICON_USES: Record<IconName, readonly Use[]> = {
   'star-solid': ['conversation/reactions'],
   'crown-solid': ['people/role'],
   'emoji-solid': ['conversation/chat', 'conversation/reactions'],
+  'send-to-chat-solid': ['conversation/chat', 'actions'],
+  'locate-solid': ['conversation/chat', 'actions'],
   'emoji-add-solid': ['conversation/reactions'],
   'gif-solid': ['conversation/chat', 'media/viewing'],
   'stop-solid': ['media/recording', 'media/playback'],

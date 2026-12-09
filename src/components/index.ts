@@ -168,3 +168,5 @@ export {
   type Reaction,
   type ReactionAnchor,
 } from './conversation/EmojiReactions/reactionsLogic';
+// Reply to anything: the right-click menu that fits the thing clicked
+export * from './buttons/ContextMenu/ContextMenu';

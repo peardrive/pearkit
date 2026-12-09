@@ -43,6 +43,7 @@ pearkit  ButtonProps
 pearkit  ButtonSize
 pearkit  ButtonVariant
 pearkit  CLIP
+pearkit  CONTEXT_WORDS
 pearkit  CalloutBlock
 pearkit  CalloutBlockProps
 pearkit  Canvas2D
@@ -73,6 +74,8 @@ pearkit  CommentThread
 pearkit  CommentThreadProps
 pearkit  Composer
 pearkit  ComposerProps
+pearkit  ContextMenu
+pearkit  ContextMenuProps
 pearkit  CountBadge
 pearkit  CountBadgeProps
 pearkit  DARK_FILE_VIEW_COLORS
@@ -82,6 +85,7 @@ pearkit  DEFAULT_GRID_COLUMNS
 pearkit  DEFAULT_GRID_SIZE
 pearkit  DEFAULT_QUICK_EMOJI
 pearkit  DOCK_SIZES
+pearkit  DOUBLE_PRESS_MS
 pearkit  DangerZone
 pearkit  DangerZoneProps
 pearkit  DebugLog
@@ -350,6 +354,7 @@ pearkit  RecordButtonSize
 pearkit  RecordState
 pearkit  RecorderStartOptions
 pearkit  RecordingResult
+pearkit  ReferenceMenuOptions
 pearkit  RegionFn
 pearkit  ReleaseDialog
 pearkit  ReleaseDialogProps
@@ -608,6 +613,7 @@ pearkit  iconRegistry
 pearkit  inOrder
 pearkit  inRange
 pearkit  installCapture
+pearkit  isDoublePress
 pearkit  isGalleryItem
 pearkit  isHeart
 pearkit  isWholeRange
@@ -626,6 +632,7 @@ pearkit  nextFileView
 pearkit  nextStepKey
 pearkit  noteId
 pearkit  nudgeEdge
+pearkit  opensContextMenu
 pearkit  orderNumber
 pearkit  paintClipFrame
 pearkit  paintFilmstrip
@@ -651,6 +658,7 @@ pearkit  pushRecent
 pearkit  quotedMessages
 pearkit  reactedByMe
 pearkit  reactionTotal
+pearkit  referenceItems
 pearkit  renderIcon
 pearkit  roundRectPath
 pearkit  safeHref
