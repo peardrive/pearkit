@@ -5,6 +5,7 @@
  */
 
 import type { ChatRef } from './refsLogic';
+import type { ChatMade } from './madeLogic';
 
 export interface ChatAuthor {
   id: string;
@@ -52,6 +53,8 @@ export interface ChatMessage {
   attachments?: ChatAttachment[];
   /** The things on screen this message is about: shown above its words, each a way back to the thing. */
   refs?: ChatRef[];
+  /** What an agent made in this message: pictures with names (`MadeTile`), each its own reactions. */
+  made?: ChatMade[];
   /** Sent, not yet confirmed: shown lighter. */
   pending?: boolean;
   /** Taken back: shown struck through and dimmed. */

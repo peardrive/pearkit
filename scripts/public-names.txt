@@ -54,6 +54,7 @@ pearkit  CardProps
 pearkit  ChatAttachment
 pearkit  ChatAuthor
 pearkit  ChatLook
+pearkit  ChatMade
 pearkit  ChatMessage
 pearkit  ChatReaction
 pearkit  ChatRef
@@ -160,6 +161,8 @@ pearkit  FileViewKind
 pearkit  FileViewMode
 pearkit  FileViews
 pearkit  FileViewsProps
+pearkit  FilesGrid
+pearkit  FilesGridProps
 pearkit  Filmstrip
 pearkit  FilmstripCell
 pearkit  FilmstripFrame
@@ -230,6 +233,8 @@ pearkit  LinearGradient
 pearkit  LinearGradientProps
 pearkit  LinkField
 pearkit  LinkFieldProps
+pearkit  MadeTile
+pearkit  MadeTileProps
 pearkit  MarkdownText
 pearkit  MarkdownTextProps
 pearkit  MarkdownVariant
@@ -254,6 +259,8 @@ pearkit  MenuButtonSize
 pearkit  MenuButtonVariant
 pearkit  MenuItem
 pearkit  MenuProps
+pearkit  MessageActions
+pearkit  MessageActionsProps
 pearkit  MessageList
 pearkit  MessageListProps
 pearkit  MessagePlace
@@ -633,6 +640,8 @@ pearkit  isWholeRange
 pearkit  joinLines
 pearkit  lightTheme
 pearkit  looksLikeFolder
+pearkit  madeAgo
+pearkit  madeRef
 pearkit  masonryColumnCount
 pearkit  masonryColumns
 pearkit  menuCenter
@@ -641,6 +650,7 @@ pearkit  mergeReactions
 pearkit  messageTime
 pearkit  moveEdge
 pearkit  networkStateMeta
+pearkit  newestFirst
 pearkit  nextFileView
 pearkit  nextStepKey
 pearkit  noteId
