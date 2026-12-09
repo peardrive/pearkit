@@ -127,6 +127,16 @@ rim, a sheen, a short shadow), `gilded="grey"` for off or offline. The favourite
 gilded gold when favourited and gilded grey when not; never a thin-outline star. The host is shown with the crown:
 `<Avatar mark="host">` (or `host-offline`) on a picture, `HostBadge` on detailed pages and a person's list of Spaces.
 
+## Pieces that come in more than one version
+
+Some pieces exist in two versions on purpose, and the app's builder picks. When someone asks for one of these
+without saying which, **ask which one** before building; never pick for them.
+
+- **The chat's add menu** (the owner, 2026-12-09): `AddMenu`, the familiar popover, one row per thing with a line
+  that explains it; and `AddStack`, the cards that fan up out of the button like a Dock stack (a grid where there is
+  room, a list on a phone). Both take the same `items` (`standardAddItems(...)`, plus sources connected from a space)
+  and go in the `Composer`'s `add`, inside the field at its right end. Pearkit Studio uses `AddStack`.
+
 ## Branches: one road into the library
 
 1. **A piece exists when it is in `develop`.** Work on a branch is a draft.

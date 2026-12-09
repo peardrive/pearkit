@@ -11,6 +11,15 @@ pearkit  ActivityRow
 pearkit  ActivityRowProps
 pearkit  ActivityWhere
 pearkit  ActivityWho
+pearkit  AddAnchor
+pearkit  AddHandlers
+pearkit  AddItem
+pearkit  AddKind
+pearkit  AddMenu
+pearkit  AddMenuProps
+pearkit  AddStack
+pearkit  AddStackProps
+pearkit  AddTagOptions
 pearkit  AgentMark
 pearkit  AgentMarkProps
 pearkit  AppWindow
@@ -393,6 +402,8 @@ pearkit  SpreadMark
 pearkit  SpreadMarkProps
 pearkit  SpreadSending
 pearkit  SpreadView
+pearkit  StackPlace
+pearkit  StackRoom
 pearkit  StatusDot
 pearkit  StatusDotProps
 pearkit  StatusMeta
@@ -633,6 +644,8 @@ pearkit  shareStatusMeta
 pearkit  shortPath
 pearkit  solidIcon
 pearkit  splitAttachments
+pearkit  stackPlace
+pearkit  standardAddItems
 pearkit  statusBg
 pearkit  statusLabel
 pearkit  statusSoftBg
