@@ -1,4 +1,4 @@
-import { colorTokenNames, type Theme, type ThemeColors, type ThemeFonts } from './tokens';
+import { colorTokenNames, type Theme, type ThemeColors, type ThemeFonts, type ThemeTones } from './tokens';
 import { darkTheme } from './themes';
 
 export interface ThemeOverrides {
@@ -6,6 +6,7 @@ export interface ThemeOverrides {
   scheme?: Theme['scheme'];
   colors?: Partial<ThemeColors>;
   fonts?: Partial<ThemeFonts>;
+  tones?: Partial<ThemeTones>;
 }
 
 /**
@@ -28,6 +29,7 @@ export function createTheme(base: Theme = darkTheme, overrides: ThemeOverrides =
       ...overrides.fonts,
       native: { ...base.fonts.native, ...overrides.fonts?.native },
     },
+    tones: { ...base.tones, ...overrides.tones },
   };
 }
 
