@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import React, { useState } from 'react';
 import { expect, within } from 'storybook/test';
 import { View } from 'react-native';
-import { Chip, Icon, SearchField, Text, iconNames, iconRegistry, type IconName } from '@/index';
+import { AddFanIcon, Chip, Icon, SearchField, Text, iconNames, iconRegistry, type IconName } from '@/index';
 import { applyFilter, type Filter, type FilterAdapter } from '@/filter';
 import { ICON_USES } from '@/stories/catalog';
 
@@ -150,4 +150,26 @@ export const Gilded: StoryObj<typeof Icon> = {
     await expect(c.getAllByLabelText('Favourite')).toHaveLength(4);
     await expect(c.getByLabelText('Plain star')).toBeTruthy();
   },
+};
+
+/**
+ * The add button's icon, "the fan, with a plus" (A1b): wide (36 × 24), drawn with masks, so it is its own piece
+ * (`AddFanIcon`) rather than one of the square icons above. `tinted` is the colour version (A1c).
+ */
+export const AddFan: StoryObj<typeof Icon> = {
+  name: 'The add icon',
+  render: () => (
+    <View className="gap-5">
+      {[false, true].map((tinted) => (
+        <View key={String(tinted)} className="gap-2">
+          <Text variant="overline">{tinted ? 'In colour (A1c)' : 'The fan, with a plus (A1b)'}</Text>
+          <View className="flex-row items-end gap-5">
+            {[16, 20, 24, 48].map((s) => (
+              <AddFanIcon key={s} size={s} tinted={tinted} tone="foreground" accessibilityLabel={`Add, ${s}`} />
+            ))}
+          </View>
+        </View>
+      ))}
+    </View>
+  ),
 };
