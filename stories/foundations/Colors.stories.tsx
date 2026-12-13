@@ -4,6 +4,7 @@ import { Text, colorTokenNames, useTheme, type ColorToken } from '@/index';
 
 const meta: Meta = {
   title: 'Foundations/Colors',
+  tags: ['use/look'],
   parameters: {
     docs: {
       description: {

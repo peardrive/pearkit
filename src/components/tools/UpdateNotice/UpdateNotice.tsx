@@ -51,7 +51,7 @@ export function UpdateNotice({
 
   const label =
     state === 'downloading'
-      ? 'Downloading…'
+      ? 'Downloading update…'
       : state === 'restarting'
         ? 'Restarting…'
         : failed

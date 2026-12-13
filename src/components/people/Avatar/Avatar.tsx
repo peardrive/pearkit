@@ -3,8 +3,9 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { Theme } from '@/theme/tokens';
-import { LinearGradient } from '@/components/foundations/Gradient/LinearGradient';
+import { LinearGradient } from '@/components/foundations/LinearGradient/LinearGradient';
 import { Text } from '@/components/foundations/Text/Text';
+import { HostMark } from '@/components/people/HostMark/HostMark';
 
 /** Gradient pairs for generated avatars (first three come from the Figma peer chips). */
 export const avatarPalette = (theme: Theme): [string, string][] => [
@@ -33,13 +34,30 @@ export interface AvatarProps {
   className?: string;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
+  /**
+   * A mark on the picture's top-right corner. `host`: the gold crown of the Space's host, online. `host-offline`:
+   * the same crown in grey. It sits above the picture and clear of an online dot at the bottom-right.
+   */
+  mark?: AvatarMark;
 }
 
+export type AvatarMark = 'host' | 'host-offline';
+
 /** Deterministic gradient avatar for peers and devices. */
-export function Avatar({ seed, size = 18, colors, label, className, style, accessibilityLabel }: AvatarProps) {
+export function Avatar({ seed, size = 18, colors, label, className, style, accessibilityLabel, mark }: AvatarProps) {
   const theme = useTheme();
   const palette = avatarPalette(theme);
   const pair = colors ?? palette[hash(seed) % palette.length];
+  if (mark) {
+    // The picture clips to its circle; the crown stands out past the corner, so it sits beside it in a box of
+    // the same size that does not clip.
+    return (
+      <View className={className} style={[{ width: size, height: size }, style]}>
+        <Avatar seed={seed} size={size} colors={colors} label={label} accessibilityLabel={accessibilityLabel} />
+        <HostMark avatarSize={size} state={mark === 'host' ? 'online' : 'offline'} />
+      </View>
+    );
+  }
   return (
     <View
       accessible={!!accessibilityLabel}

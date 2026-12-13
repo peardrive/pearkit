@@ -9,6 +9,7 @@ import { Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof QuickSettings> = {
   title: 'QuickSettings',
+  tags: ['use/settings', 'use/forms/choice'],
   component: QuickSettings,
   subcomponents: { QuickSettingsLine } as never,
   parameters: {

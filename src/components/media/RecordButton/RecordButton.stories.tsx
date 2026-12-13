@@ -7,6 +7,7 @@ import { formatClock } from '@/utils/format';
 
 const meta: Meta<typeof RecordButton> = {
   title: 'RecordButton',
+  tags: ['use/media/recording', 'project/pearcast'],
   component: RecordButton,
   parameters: {
     docs: {

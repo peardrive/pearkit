@@ -662,7 +662,7 @@ describe('the clock beside the bar', () => {
 });
 
 describe('caption names are short and say only what tells them apart', () => {
-  test("the track Guy saw: 'English (US) transcribed' is EN / English", () => {
+  test("the track the owner saw: 'English (US) transcribed' is EN / English", () => {
     expect(captionNames([{ language: 'en-US', label: 'English (US) transcribed' }])).toEqual([
       { label: 'English', short: 'EN' },
     ]);

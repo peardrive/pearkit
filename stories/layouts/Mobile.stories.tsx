@@ -4,6 +4,7 @@ import { MobileDetailScreen, MobileListScreen, PearDropMobile, PhoneFrame } from
 
 const meta: Meta = {
   title: 'Layouts/PearDrop Mobile',
+  tags: ['use/files/sharing', 'project/peardrop'],
   parameters: {
     layout: 'fullscreen',
     docs: {

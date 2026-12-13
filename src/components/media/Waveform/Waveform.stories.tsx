@@ -9,6 +9,7 @@ const peaks = demoPeaks(92);
 
 const meta: Meta<typeof Waveform> = {
   title: 'Waveform',
+  tags: ['use/media/editing', 'use/media/recording'],
   component: Waveform,
   parameters: {
     docs: {

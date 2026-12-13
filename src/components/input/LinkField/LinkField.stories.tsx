@@ -5,12 +5,13 @@ import { LinkField } from './LinkField';
 
 const meta: Meta<typeof LinkField> = {
   title: 'LinkField',
+  tags: ['use/forms/text', 'use/files/sharing'],
   component: LinkField,
   parameters: {
     docs: {
       description: {
         component:
-          'Read-only recessed field for a share link. Tap anywhere to copy — shows a tick for a moment. Uses the web clipboard unless you pass `onCopy` (e.g. `expo-clipboard` on native).',
+          'Read-only recessed field for a share link. Tap anywhere to copy — shows a tick for a moment. Always copies with `copyToClipboard` (register a native clipboard once with `setClipboardWriter`); `onCopy(value, ok)` is told afterwards, for a toast.',
       },
     },
   },

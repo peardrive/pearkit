@@ -68,13 +68,19 @@ If you use different names or a different family, set `theme.fonts.native` as de
 
 ## Clipboard
 
-React Native has no built-in clipboard. The components that copy take an `onCopy` prop, so the app decides which clipboard library to use:
+React Native has no built-in clipboard. Register the app's own once, at start-up; every component that copies
+(`LinkField`, `ShareLinkCard`, the chat's `MessageRow`) then uses it:
 
 ```tsx
 import * as Clipboard from 'expo-clipboard';
+import { setClipboardWriter } from 'pearkit';
 
-<ShareLinkCard link={link} onCopy={(value) => Clipboard.setStringAsync(value)} />;
+setClipboardWriter((text) => Clipboard.setStringAsync(text));
 ```
+
+Their `onCopy(text, ok)` prop is only a notification after the copy (show a toast, count it); it never replaces
+the copy. On the web nothing needs registering: the browser clipboard is used, with an `execCommand` fallback for
+WebViews over plain http.
 
 ## What changes on a phone
 

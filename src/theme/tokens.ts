@@ -1,3 +1,4 @@
+import type { StatusTone } from './tones';
 /**
  * Design tokens.
  *
@@ -41,6 +42,7 @@ export const colorTokenNames = [
   'info',
   'accent', // folders
   'favorite',
+  'gold', // the gilded marks: the favourites star, the host's crown and badge (the desktop's --pd-fav)
   // Window chrome
   'window-close',
   'window-minimize',
@@ -51,6 +53,7 @@ export const colorTokenNames = [
   'qr-foreground',
   // Media
   'playhead', // the playhead over a scrubber, a trim strip, a timeline
+  'selection', // the chosen clip's frame and its two bars on a scrubber, a trim strip, a timeline (Final Cut yellow)
   // Capture
   'rec', // the record red: the record button's disc, a level that clips, a device switched off. Not `danger`: nothing is wrong
 ] as const;
@@ -71,6 +74,17 @@ export interface ThemeFonts {
   native?: Partial<Record<FontWeightName, string>>;
 }
 
+/**
+ * Which status tone a kind of mark takes, app-wide. Set in a theme, or patched with `ThemeProvider overrides={{ tones }}`;
+ * a component's own tone prop still wins over it.
+ */
+export interface ThemeTones {
+  /** The count on a dock item (unread, waiting for you). Default `warning`: a light orange that says "come and look". */
+  badge: StatusTone;
+}
+
+export const defaultTones: ThemeTones = { badge: 'warning' };
+
 export interface Theme {
   /** Unique name, handy for persistence & debugging. */
   name: string;
@@ -78,6 +92,8 @@ export interface Theme {
   scheme: 'light' | 'dark';
   colors: ThemeColors;
   fonts: ThemeFonts;
+  /** App-wide tone choices; missing ones fall back to `defaultTones`. */
+  tones?: Partial<ThemeTones>;
 }
 
 export const fontWeightValue: Record<FontWeightName, '400' | '500' | '600' | '700'> = {

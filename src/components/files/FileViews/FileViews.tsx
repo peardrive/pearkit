@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { FlatList, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  FlatList,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type StyleProp,
+  type ViewStyle,
+  type GestureResponderEvent,
+} from 'react-native';
 
 import {
   DARK_FILE_VIEW_COLORS,
@@ -35,7 +43,8 @@ export type FileViewsProps<Extra = unknown> = {
   /** A touch on a file. */
   onOpen?: (item: FileViewItem<Extra>) => void;
   /** A long press on a file (and the more button of the expanded view): the app's menu for it. */
-  onMore?: (item: FileViewItem<Extra>) => void;
+  /** A long press (or the row's more button): the press event says where the finger is, to open a menu there. */
+  onMore?: (item: FileViewItem<Extra>, e?: GestureResponderEvent) => void;
   colors?: FileViewColors;
   /** Pictures across in the grid. Five unless the app says otherwise. */
   columns?: number;
@@ -91,7 +100,7 @@ export function FileViews<Extra = unknown>({
           showsVerticalScrollIndicator={false}
           renderItem={({ item, index }) => {
             const open = onOpen ? () => onOpen(item) : undefined;
-            const more = onMore ? () => onMore(item) : undefined;
+            const more = onMore ? (e?: GestureResponderEvent) => onMore(item, e) : undefined;
             if (isGrid) {
               return (
                 <FileGridCell
