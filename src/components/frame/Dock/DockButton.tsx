@@ -69,7 +69,14 @@ export function DockButton({
     >
       <View className="relative">
         {renderIcon(icon, { size: iconSize, tone: active ? 'primary' : 'icon-strong', emboss: true })}
-        {badge ? <CountBadge value={badge} tone={badgeTone ?? theme.tones?.badge ?? defaultTones.badge} max={99} className="absolute -right-2.5 -top-1.5" /> : null}
+        {badge ? (
+          <CountBadge
+            value={badge}
+            tone={badgeTone ?? theme.tones?.badge ?? defaultTones.badge}
+            max={99}
+            className="absolute -right-2.5 -top-1.5"
+          />
+        ) : null}
       </View>
       {showLabel ? (
         <Text
