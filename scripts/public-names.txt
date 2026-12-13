@@ -421,6 +421,7 @@ pearkit  ThemeInput
 pearkit  ThemeOverrides
 pearkit  ThemeProvider
 pearkit  ThemeProviderProps
+pearkit  ThemeTones
 pearkit  Thumbnail
 pearkit  ThumbnailProps
 pearkit  TimeRange
@@ -520,6 +521,7 @@ pearkit  createUnavailableRecorder
 pearkit  createWebRecorder
 pearkit  darkTheme
 pearkit  dayLabel
+pearkit  defaultTones
 pearkit  describeShareState
 pearkit  describeSpread
 pearkit  dockSpace
