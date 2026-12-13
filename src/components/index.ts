@@ -18,6 +18,9 @@ export * from './input/SearchField/SearchField';
 export * from './files/Thumbnail/Thumbnail';
 export * from './people/Avatar/Avatar';
 export * from './people/HostBadge/HostBadge';
+export * from './people/Device/Device';
+export * from './people/Device/deviceKind';
+export * from './people/PeerPicker/PeerPicker';
 export * from './people/HostMark/HostMark';
 export { hostMarkLayout, type HostMarkLayout } from './people/HostMark/hostMarkLayout';
 export * from './people/PeerChip/PeerChip';
@@ -80,8 +83,10 @@ export * from './media/TrimStrip/TrimStrip';
 export * from './buttons/Switch/Switch';
 export * from './frame/QuickSettings/QuickSettings';
 export * from './input/TextField/TextField';
+export * from './input/StepFlow/StepFlow';
 
 export * from './feedback/Dialog/Dialog';
+export * from './feedback/KeyboardSheet/KeyboardSheet';
 export { enterPressesMain, type EnterKey } from './feedback/Dialog/enterKey';
 
 export * from './buttons/Toggle/Toggle';
