@@ -80,6 +80,8 @@ export interface Theme {
   scheme: 'light' | 'dark';
   colors: ThemeColors;
   fonts: ThemeFonts;
+  /** The light of a chosen thing, where this theme differs from `defaultLight` (see `light.ts`). */
+  light?: Partial<import('./light').LightLook>;
 }
 
 export const fontWeightValue: Record<FontWeightName, '400' | '500' | '600' | '700'> = {
