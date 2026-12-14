@@ -146,7 +146,7 @@
   "react-native-builder-bob": {
     "source": "src",
     "output": "lib",
-    "exclude": "{**/{__tests__,__fixtures__,__mocks__,stories}/**,**/*.test.ts}",
+    "exclude": "{**/{__tests__,__fixtures__,__mocks__,stories}/**,**/*.test.ts,**/*.test.tsx,**/*.stories.ts,**/*.stories.tsx}",
     "targets": [
       [
         "commonjs",
