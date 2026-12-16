@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+
+    <title>storybook - Storybook</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    
+    <style>
+      @font-face {
+        font-family: 'Nunito Sans';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('./sb-common-assets/nunito-sans-regular.woff2') format('woff2');
+      }
+
+      @font-face {
+        font-family: 'Nunito Sans';
+        font-style: italic;
+        font-weight: 400;
+        font-display: swap;
+        src: url('./sb-common-assets/nunito-sans-italic.woff2') format('woff2');
+      }
+
+      @font-face {
+        font-family: 'Nunito Sans';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url('./sb-common-assets/nunito-sans-bold.woff2') format('woff2');
+      }
+
+      @font-face {
+        font-family: 'Nunito Sans';
+        font-style: italic;
+        font-weight: 700;
+        font-display: swap;
+        src: url('./sb-common-assets/nunito-sans-bold-italic.woff2') format('woff2');
+      }
+    </style>
+
+    <link href="./sb-manager/runtime.js" rel="modulepreload" />
+
+    
+    <link href="./sb-addons/storybook-core-server-presets-0/common-manager-bundle.js" rel="modulepreload" />
+    
+    <link href="./sb-addons/docs-1/manager-bundle.js" rel="modulepreload" />
+    
+    <link href="./sb-addons/a11y-2/manager-bundle.js" rel="modulepreload" />
+    
+    <link href="./sb-addons/storybook-3/manager-bundle.js" rel="modulepreload" />
+      <title>pearkit — universal UI kit</title>
+<meta
+  name="description"
+  content="pearkit — one themeable set of React Native and web components for the PearDrive apps. Foundations, components and full layouts, documented live."
+/>
+<meta name="theme-color" content="#09080d" />
+<meta name="color-scheme" content="dark" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="pearkit — universal UI kit" />
+<meta
+  property="og:description"
+  content="One themeable set of React Native and web components for the PearDrive apps, documented live."
+/>
+<meta name="twitter:card" content="summary" />
+<link rel="icon" type="image/png" href="./assets/icon.png" />
+
+<style>
+  /*
+   * Storybook's chrome, finished by hand.
+   *
+   * The theme object in manager.ts paints everything Storybook has a token for. The rules here
+   * cover the few surfaces it does not: the gradient behind the sidebar, the brand lockup, and the
+   * accent that makes the bar above the canvas read as PearDrop's menu bar. Colours come from
+   * `--pk-*`, set once in manager.ts from the same darkTheme the components use.
+   */
+  :root {
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background: var(--pk-primary, #a6ce39);
+    color: var(--pk-primary-foreground, #0b0b0c);
+  }
+
+  /* Quiet scrollbars: a thin thumb that appears only while the pointer is over the scroller. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  *:hover {
+    scrollbar-color: var(--pk-icon, #9f9f9f) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+  *:hover::-webkit-scrollbar-thumb {
+    background: var(--pk-icon, #9f9f9f);
+    background-clip: padding-box;
+  }
+
+  /* The sidebar: the PearDrop gradient, with a touch of the brand glow in the top corner. */
+  #storybook-sidebar-region {
+    background:
+      radial-gradient(
+        120% 55% at 0% 0%,
+        color-mix(in srgb, var(--pk-primary, #a6ce39) 10%, transparent),
+        transparent 62%
+      ),
+      linear-gradient(180deg, var(--pk-sidebar, #17171b) 0%, var(--pk-sidebar-to, #111013) 100%);
+  }
+
+  /* The menu bar: brand lockup on the left, the settings menu on the right. */
+  #storybook-sidebar-region .sidebar-header {
+    padding: 10px 10px 10px 12px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid color-mix(in srgb, var(--pk-overlay, #fff) 7%, transparent);
+  }
+  #storybook-sidebar-region .sidebar-header a[title='pearkit'] {
+    gap: 9px;
+    margin-left: 0;
+    padding: 2px 4px;
+  }
+  #storybook-sidebar-region .sidebar-header a[title='pearkit'] img {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 8px;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--pk-primary, #a6ce39) 45%, transparent),
+      0 4px 14px color-mix(in srgb, var(--pk-primary, #a6ce39) 22%, transparent);
+  }
+  #storybook-sidebar-region .sidebar-header a[title='pearkit']::after {
+    content: 'pearkit';
+    color: var(--pk-foreground, #fff);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  /* The bar above the canvas: where the addon tools live. */
+  section[data-testid='sb-preview-toolbar'] {
+    background: linear-gradient(180deg, var(--pk-sidebar, #17171b) 0%, var(--pk-pane, #0d0c11) 100%);
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--pk-overlay, #fff) 6%, transparent);
+  }
+  section[data-testid='sb-preview-toolbar']::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--pk-primary, #a6ce39), transparent);
+    opacity: 0.45;
+  }
+  section[data-testid='sb-preview-toolbar'] button:hover {
+    color: var(--pk-foreground, #fff);
+  }
+
+  /* The selected story: a lime edge and the selected token, like a PearDrop sidebar row. */
+  #storybook-explorer-tree .sidebar-item[data-selected='true'] {
+    border-radius: 6px;
+    color: var(--pk-foreground, #fff) !important;
+    background: var(--pk-selected, #3c4b15) !important;
+    box-shadow: inset 2px 0 0 var(--pk-primary, #a6ce39);
+  }
+  #storybook-explorer-tree .sidebar-item[data-selected='true'] svg {
+    color: var(--pk-primary, #a6ce39) !important;
+  }
+  #storybook-explorer-tree .sidebar-item[data-selected='true']:hover,
+  #storybook-explorer-tree .sidebar-item[data-selected='true']:focus {
+    background: var(--pk-selected, #3c4b15) !important;
+  }
+  #storybook-explorer-tree .sidebar-item:hover:not([data-selected='true']) {
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--pk-overlay, #fff) 5%, transparent);
+  }
+
+  /* Inputs and focus: the brand colour, wherever the keyboard is. */
+  #storybook-explorer-searchfield {
+    border-radius: 8px;
+  }
+  #storybook-sidebar-region :focus-visible,
+  section[data-testid='sb-preview-toolbar'] :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--pk-primary, #a6ce39) 80%, transparent);
+    outline-offset: 1px;
+  }
+
+  /* Popovers (the settings menu, addon menus) sit a step above the sidebar. */
+  [role='menu'],
+  [role='dialog'] {
+    border-color: color-mix(in srgb, var(--pk-overlay, #fff) 10%, transparent) !important;
+  }
+</style>
+ 
+
+    <style>
+      #storybook-root[hidden] {
+        display: none !important;
+      }
+    </style>
+
+    
+  </head>
+  <body>
+    <div id="root"></div>
+
+    
+    <script>
+      
+        
+          window['FEATURES'] = {
+  "actions": true,
+  "argTypeTargetsV7": true,
+  "babelRemoveBugfixes": false,
+  "backgrounds": true,
+  "changeDetection": true,
+  "componentsManifest": false,
+  "controls": true,
+  "disallowImplicitActionsInRenderV8": true,
+  "highlight": true,
+  "interactions": true,
+  "legacyDecoratorFileOrder": false,
+  "measure": true,
+  "outline": true,
+  "menuOnboardingChecklist": true,
+  "sidebarOnboardingChecklist": true,
+  "viewport": true
+};
+        
+      
+        
+          window['REFS'] = {};
+        
+      
+        
+          window['LOGLEVEL'] = "info";
+        
+      
+        
+          window['DOCS_OPTIONS'] = {
+  "defaultName": "Docs"
+};
+        
+      
+        
+          window['CONFIG_TYPE'] = "PRODUCTION";
+        
+      
+        
+          window['DOCGEN_STORY_PREPARED'] = false;
+        
+      
+        
+      
+        
+      
+        
+          window['TAGS_OPTIONS'] = {};
+        
+      
+        
+          window['STORYBOOK_BUILDER'] = "vite";
+        
+      
+        
+          window['STORYBOOK_FRAMEWORK'] = "react-vite";
+        
+      
+        
+          window['STORYBOOK_RENDERER'] = "react";
+        
+      
+        
+      
+    </script>
+    
+
+    <script type="module">
+      import './sb-manager/globals-runtime.js';
+
+      
+        import './sb-addons/storybook-core-server-presets-0/common-manager-bundle.js';
+      
+        import './sb-addons/docs-1/manager-bundle.js';
+      
+        import './sb-addons/a11y-2/manager-bundle.js';
+      
+        import './sb-addons/storybook-3/manager-bundle.js';
+      
+
+      import './sb-manager/runtime.js';
+    </script>
+  </body>
+</html>
