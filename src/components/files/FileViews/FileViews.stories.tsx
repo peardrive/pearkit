@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Modal, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { AppModal as Modal } from '@/utils/AppModal';
 import { fn } from 'storybook/test';
 
 import { Text } from '@/components/foundations/Text/Text';

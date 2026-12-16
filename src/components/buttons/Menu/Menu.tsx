@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Dimensions,
-  Modal,
   Platform,
   Pressable,
   useWindowDimensions,
@@ -9,6 +8,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { AppModal as Modal } from '@/utils/AppModal';
 import { vars } from 'nativewind';
 import { cn } from '@/utils/cn';
 import { useTheme } from '@/theme/ThemeProvider';

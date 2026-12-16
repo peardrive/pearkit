@@ -5,6 +5,7 @@ import { fn } from 'storybook/test';
 import { DropZone, type DroppedItem } from './DropZone';
 import { EmptyState } from '@/components/feedback/EmptyState/EmptyState';
 import { Text } from '@/components/foundations/Text/Text';
+import { Icon } from '@/icons/Icon';
 import { Column, Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof DropZone> = {
@@ -50,9 +51,10 @@ export const Playground: Story = {
           {dropped.length ? (
             <View className="gap-1 p-4">
               {dropped.map((d, i) => (
-                <Text key={i} variant="caption">
-                  {d.kind === 'directory' ? '📁' : '📄'} {d.name}
-                </Text>
+                <View key={i} className="flex-row items-center gap-1.5">
+                  <Icon name={d.kind === 'directory' ? 'folder-solid' : 'document-solid'} size={14} tone="muted" />
+                  <Text variant="caption">{d.name}</Text>
+                </View>
               ))}
             </View>
           ) : (

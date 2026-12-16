@@ -19,7 +19,7 @@ const meta: Meta<typeof ReactionBox> = {
       },
     },
   },
-  args: { open: true, recent: ['🎉', '👀'], count: 8, onPick: fn(), onMore: fn(), onClose: fn() },
+  args: { open: true, recent: ['🎉', '👀'], count: 8, onPick: fn(), onMore: fn(), onClose: fn() }, // emoji-ok: reaction content
   argTypes: { count: { control: { type: 'range', min: 6, max: 8, step: 1 } } },
 };
 export default meta;

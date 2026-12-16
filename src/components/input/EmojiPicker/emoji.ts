@@ -1,3 +1,4 @@
+// emoji-ok-file: the emoji a person can type, the picker's list (typed content, not interface)
 /**
  * A compact emoji list for a picker, with names and a few keywords each, so a search for "party" finds 🎉.
  * Pure data and pure functions: no screen.
