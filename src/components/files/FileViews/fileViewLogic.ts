@@ -127,10 +127,22 @@ export type FileViewItem<Extra = unknown> = {
   thumbnail?: string | null;
   /** Drawn fainter: a share that is switched off, a file that is not here. */
   dim?: boolean;
+  /**
+   * The file is on this device: a small tick in the text's colour where the state is said, and no word needed.
+   * Off by default. For an app where every shared file is always shared, so "Active" says nothing: a file is
+   * either here (the tick) or it is not (its `status` says so).
+   */
+  here?: boolean;
   /** Ticked, while the app is letting the user pick several. */
   selected?: boolean;
   extra?: Extra;
 };
+
+/** What a screen reader is told for a file: its name, then its state, or that it is on this device. */
+export function fileViewSpoken(item: Pick<FileViewItem, 'name' | 'status' | 'here'>): string {
+  if (item.status) return item.here ? `${item.name}, on this device, ${item.status}` : `${item.name}, ${item.status}`;
+  return item.here ? `${item.name}, on this device` : item.name;
+}
 
 /** The kind of a file, from its name. An app with better knowledge passes the kind itself. */
 export function fileViewKindOf(name: string): FileViewKind {

@@ -9,6 +9,7 @@ const [dusk, harbor, ridge] = demoWall(3, 3);
 
 const meta: Meta<typeof MediaTile> = {
   title: 'MediaTile',
+  tags: ['use/files/browsing', 'use/media/viewing'],
   component: MediaTile,
   parameters: {
     docs: {

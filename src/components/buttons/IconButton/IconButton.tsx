@@ -6,7 +6,13 @@ import type { ColorToken } from '@/theme/tokens';
 import { Tooltip, type TooltipPlacement } from '@/components/feedback/Tooltip/Tooltip';
 
 export type IconButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-export type IconButtonVariant = 'ghost' | 'subtle' | 'solid';
+/**
+ * `glass` is the raised button of the glass bars and headers: a glassy dark grey pad (a light one on a light theme)
+ * that stands out from the page, lit from above with a short shadow under it. `solid` gets the same lift in the
+ * primary colour. The owner, 2026-12-05: "make all the buttons higher contrast with the background (make the black ones a
+ * glassy dark grey) bolden and fill the icons".
+ */
+export type IconButtonVariant = 'ghost' | 'subtle' | 'solid' | 'glass';
 
 const sizes: Record<IconButtonSize, { box: string; icon: number }> = {
   xs: { box: 'h-6 w-6 rounded-xs', icon: 14 },
@@ -20,7 +26,14 @@ const variants: Record<IconButtonVariant, string> = {
   ghost: 'bg-transparent hover:bg-overlay/[0.06] active:bg-overlay/10',
   subtle: 'bg-overlay/5 hover:bg-overlay/[0.08] active:bg-overlay/[0.12]',
   solid: 'bg-primary hover:bg-primary/90 active:bg-primary/80',
+  glass: 'bg-overlay/[0.15] hover:bg-overlay/[0.19] active:bg-overlay/[0.24] border border-overlay/10',
 };
+
+/** The lift of a raised button: a soft highlight along the top edge, a soft shade along the bottom, a short shadow. */
+const LIFT: ViewStyle = {
+  boxShadow:
+    'inset 0px 1px 1px rgba(255,255,255,0.16), inset 0px -1px 1.5px rgba(0,0,0,0.30), 0px 2px 4px -1px rgba(0,0,0,0.45)',
+} as ViewStyle;
 
 export interface IconButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   icon: IconSource;
@@ -72,12 +85,14 @@ export const IconButton = React.forwardRef<React.ComponentRef<typeof View>, Icon
         disabled && 'opacity-40',
         className,
       )}
-      style={style}
+      style={variant === 'glass' || variant === 'solid' ? [LIFT, style] : style}
       {...rest}
     >
       {renderIcon(icon, {
         size: s.icon,
-        tone: tone ?? (variant === 'solid' ? 'primary-foreground' : active ? 'foreground' : 'icon-strong'),
+        tone:
+          tone ??
+          (variant === 'solid' ? 'primary-foreground' : active || variant === 'glass' ? 'foreground' : 'icon-strong'),
       })}
     </Pressable>
   );

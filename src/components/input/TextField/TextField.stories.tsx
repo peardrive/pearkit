@@ -7,6 +7,7 @@ import { iconNames } from '@/icons/registry';
 
 const meta: Meta<typeof TextField> = {
   title: 'TextField',
+  tags: ['use/forms/text'],
   component: TextField,
   parameters: {
     docs: {

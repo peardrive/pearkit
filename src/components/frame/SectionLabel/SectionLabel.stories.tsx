@@ -5,6 +5,7 @@ import { IconButton } from '@/components/buttons/IconButton/IconButton';
 
 const meta: Meta<typeof SectionLabel> = {
   title: 'SectionLabel',
+  tags: ['use/layout', 'use/navigation/sidebar'],
   component: SectionLabel,
   parameters: {
     docs: {

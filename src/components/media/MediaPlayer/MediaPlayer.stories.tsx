@@ -199,6 +199,7 @@ function OneFile({ file, ...player }: OneFileProps) {
 
 const meta: Meta<typeof Demo> = {
   title: 'MediaPlayer',
+  tags: ['use/media/playback', 'project/peardrop'],
   component: Demo,
   parameters: {
     layout: 'centered',

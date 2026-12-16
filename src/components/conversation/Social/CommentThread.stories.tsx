@@ -56,7 +56,8 @@ const SAMPLE: CommentData[] = [
 ];
 
 const meta: Meta<typeof CommentThread> = {
-  title: 'CommentThread',
+  title: 'Social/CommentThread',
+  tags: ['use/conversation/comments'],
   component: CommentThread,
   parameters: {
     docs: {

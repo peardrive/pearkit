@@ -7,6 +7,7 @@ import { Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof Switch> = {
   title: 'Switch',
+  tags: ['use/forms/choice', 'use/settings'],
   component: Switch,
   parameters: {
     docs: {

@@ -4,6 +4,7 @@ import { Showcase } from '@/stories/helpers';
 
 const meta: Meta<typeof QRCode> = {
   title: 'QRCode',
+  tags: ['use/files/sharing'],
   component: QRCode,
   parameters: {
     docs: {

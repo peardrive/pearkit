@@ -31,6 +31,7 @@ function Stage({
 
 const meta: Meta<typeof MediaNotice> = {
   title: 'MediaNotice',
+  tags: ['use/media/playback', 'use/feedback/notice'],
   component: MediaNotice,
   parameters: {
     docs: {

@@ -4,7 +4,7 @@ import { cn } from '@/utils/cn';
 import { clamp } from '@/utils/format';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ColorToken } from '@/theme/tokens';
-import { LinearGradient } from '@/components/foundations/Gradient/LinearGradient';
+import { LinearGradient } from '@/components/foundations/LinearGradient/LinearGradient';
 
 export type ProgressVariant = 'transfer' | 'brand' | 'solid';
 

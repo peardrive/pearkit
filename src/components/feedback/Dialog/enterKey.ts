@@ -2,7 +2,7 @@ import { createContext } from 'react';
 
 /**
  * ENTER DOES THE MAIN THING. In a window that comes up over the screen, Enter presses its one main action
- * ("go", "yes", "join"), and never a delete. (Guy, 2026-11-18: his brother pasted a link into "Join a
+ * ("go", "yes", "join"), and never a delete. (the owner, 2026-11-18: someone pasted a link into "Join a
  * Space", pressed Enter, and nothing happened. "Anytime you have a modal come up ... one main live option
  * of just like go or yes ... the enter button always hits that ... with the exception of delete functions.")
  *

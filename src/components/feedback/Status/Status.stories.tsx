@@ -10,6 +10,7 @@ const tones = ['success', 'warning', 'danger', 'neutral', 'primary', 'info', 'ac
 
 const meta: Meta<typeof StatusPill> = {
   title: 'Status',
+  tags: ['use/feedback/status'],
   component: StatusPill,
   parameters: {
     docs: {

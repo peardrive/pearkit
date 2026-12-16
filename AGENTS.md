@@ -54,6 +54,24 @@ How to choose:
 - **Moving a piece to another category is free.** Move the folder. Its Storybook section follows, and no import
   changes: everything across folders is imported as `@/components/<category>/<Piece>/…`.
 
+### One folder per piece, or one per family
+
+A folder is named for what a person reaches for, and there are two honest shapes:
+
+- **A piece.** The folder is the piece's name, `<Name>/<Name>.tsx` is the piece, and its story is
+  `title: '<Name>'`. The other files beside it are its parts: imported by it and by nothing else, not exported
+  from `src/components/index.ts` on their own, and listed under the piece's `subcomponents` in its story. The
+  folder never carries a broader word than the piece: `feedback/CountBadge/CountBadge.tsx`, not
+  `feedback/Badge/CountBadge.tsx`.
+- **A family.** Several pieces that are made to be used together and none of which is the whole (`Chat`,
+  `Social`, `Setup`, `Order`, `Transfer`, `ShareState`). The folder names the family, and the family has a story
+  titled with the family name. A piece inside a family that a person also reaches for on its own keeps its own
+  story, titled `'<Family>/<Piece>'` (`Chat/AskCard`, `Social/CommentBox`); a piece that only appears inside the
+  family does not.
+
+Nothing else is shared: a folder is never a second category, and a new family is a sentence in the pull request
+saying why its pieces cannot stand alone.
+
 ## Names are the promise
 
 Apps break when a name changes, never when a piece moves. So:
@@ -72,13 +90,103 @@ Apps break when a name changes, never when a piece moves. So:
 
    and commit the changed list. Never delete a line from it to make the check pass.
 
+## What a piece is for: tags
+
+The folder is a piece's one place on the shelf. Tags say everything it is used for, across shelves, so a person
+looking for "everything for a chat" finds Chat, MarkdownText, EmojiPicker and MediaViewer together. They use the
+one tag model every app uses (`pearkit/tags`, see Docs → Tags and filters): `namespace/path`, where a deeper path
+sits inside a shorter one.
+
+- **`use/`** — what a person is making when they reach for it. Every story has at least one. `use/conversation`
+  covers `use/conversation/chat` and `use/conversation/comments`; `use/media` covers playback, editing,
+  recording and viewing.
+- **`project/`** — which apps use it (`project/peardrop`, `project/rkeychat`, …). Optional.
+
+They go on the story's meta, after the title:
+
+```ts
+const meta = { title: 'Chat', tags: ['use/conversation/chat', 'project/rkeychat'], component: MessageList };
+```
+
+The allowed values are in `stories/catalog.ts`. A tag that is not there fails the build; a new one is a new line
+there, in the same pull request as the piece that needs it. In Storybook, the filter button beside the search box
+lists every tag; Pearkit Studio reads the same tags.
+
+Never build a second tag or filter model in an app or in Pearkit: a gap is added to `src/tags` or `src/filter`.
+
+## Icons: one set
+
+Every icon is an SVG in `icons/<set>/` and is drawn by `<Icon name>`. The set says only where a drawing came from
+(Figma, Phosphor, drawn for Pearkit; the media player's are `player-…`, the file views' `file-…`). A piece never
+carries its own icon shapes. After adding an SVG, run `npm run icons`, and give the icon its uses in
+`ICON_USES` in `stories/catalog.ts` (the type check refuses an icon without one). The Icons page filters the one
+set by use: the media icons are a view of the same icons, never a copy.
+
+**Gilded marks.** The few marks that should stand out are drawn with `<Icon gilded="gold">` (a gold gradient, a thin
+rim, a sheen, a short shadow), `gilded="grey"` for off or offline. The favourites star is always `star-solid`,
+gilded gold when favourited and gilded grey when not; never a thin-outline star. The host is shown with the crown:
+`<Avatar mark="host">` (or `host-offline`) on a picture, `HostBadge` on detailed pages and a person's list of Spaces.
+
+## Sets of pieces: read the set's guide first
+
+Many pieces are made to be used together, the same way in every app: the reactions, Reply, Copy and Delete under a
+message are one set; the add button, its fan of cards or its menu, and its place inside the message field are another.
+Such a set has a guide, `USING.md`, in its folder. It names every piece in the set, what to **ask** the owner before
+building, the code to apply it, the rules of where things go, the ways it has been got wrong in real apps, and a list to
+check before calling it done. It ships in the package (`node_modules/pearkit/src/components/...`), so an app's agent
+reads the same page.
+
+- **Before using any piece of a set, read its guide, all of it.** Do not put a set together by looking at its pieces
+  one at a time.
+- **Where a guide says Ask, ask the owner**, with the question as written, and record the answer in the app's own
+  `AGENTS.md`. Never pick for them.
+- **An agent sent back to a guide** ("this is what you did wrong") finds its mistake under "Ways it has been got
+  wrong", then applies the set as written.
+- **A new mistake goes into the guide** the same day, under "Ways it has been got wrong": the app, the date, what was
+  done, what is right.
+- A new set gets a guide in the same pull request, listed here.
+
+The guides:
+
+- `src/components/conversation/Chat/USING.md`: under every message, the reactions, Reply, Copy and Delete, and the
+  emoji pill.
+- `src/components/conversation/AddMenu/USING.md`: the add button for files and media, its three versions, and its
+  place inside the message field.
+- `src/components/conversation/EmojiReactions/USING.md`: points to the Chat guide (reactions are part of that set).
+
+## Pieces that come in more than one version
+
+Some pieces exist in two versions on purpose, and the app's builder picks. When someone asks for one of these
+without saying which, **ask which one** before building; never pick for them.
+
+- **The chat's add button** (the owner, 2026-12-09 and 2026-12-16), three versions: `AddStack`, the cards that fan up
+  out of the button like a Dock stack (a grid where there is room, the list on a phone); `AddStack layout="list"`,
+  always the small list; and `AddMenu`, the familiar popover, one row per thing with a line that explains it. All take
+  the same `items` (`standardAddItems(...)`, plus sources connected from a space) and go in the `Composer`'s `add`,
+  inside the field at its right end; `Chat` picks with `features.addLook`. Pearkit Studio uses the Dock stack. The
+  question to ask, word for word: `src/components/conversation/AddMenu/USING.md`.
+
+## Branches: one road into the library
+
+1. **A piece exists when it is in `develop`.** Work on a branch is a draft.
+2. **Every pushed branch gets a pull request the same day**, a draft one if it is not ready. That is what makes it
+   visible on GitHub and in Pearkit Studio.
+3. **No integration branches.** An app that needs a piece before it is released builds from a `develop` commit,
+   never from a branch that merges other branches together.
+4. **Apps build from released versions**: a release tag, not a branch and not a folder on someone's machine.
+
 ## Adding a piece: the checklist
 
-1. `src/components/<category>/<Name>/<Name>.tsx`, plus `index.ts`, exported from `src/components/index.ts`. One
-   folder per piece inside the folder of its category; the category folder holds no files of its own.
-2. `src/components/<category>/<Name>/<Name>.stories.tsx` with `title: '<Name>'` (the category comes from the
-   folder), a `Playground` story and at least one story showing the real variants.
-3. React Native primitives only, styled with `className` and theme tokens. Works in both built-in themes.
+1. `src/components/<category>/<Name>/<Name>.tsx` (or a family folder, above), plus `index.ts`, exported from
+   `src/components/index.ts`. One folder per piece or family inside the folder of its category; the category
+   folder holds no files of its own.
+2. `src/components/<category>/<Name>/<Name>.stories.tsx` with `title: '<Name>'` (or `'<Family>/<Piece>'`; the
+   category comes from the folder), at least one `use/` tag, a `Playground` story and at least one story showing
+   the real variants.
+3. React Native primitives only, styled with `className` and theme tokens, icons through `<Icon>`. Works in both
+   built-in themes. A pop-up window is `AppModal` (`import { AppModal as Modal } from '@/utils/AppModal'`), never
+   React Native's `Modal`: on iPhone one pop-up opened from another froze the whole app, and AppModal queues them
+   (`src/modals.test.ts` checks). Apps use Pearkit's `AppModal` too, so there is one queue.
 4. Update the names list (command above) and add a changeset (`npm run changeset`).
 5. Pull request into `develop`, titled `type(Name): subject` with a lowercase subject, for example
    `feat(Scrubber): add chapter marks`.

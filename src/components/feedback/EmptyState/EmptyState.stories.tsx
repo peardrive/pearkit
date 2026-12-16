@@ -6,6 +6,7 @@ import { iconNames } from '@/icons/registry';
 
 const meta: Meta<typeof EmptyState> = {
   title: 'EmptyState',
+  tags: ['use/feedback/notice'],
   component: EmptyState,
   parameters: { docs: { description: { component: 'Placeholder for empty lists, no selection or search misses.' } } },
   argTypes: { icon: { control: 'select', options: iconNames } },

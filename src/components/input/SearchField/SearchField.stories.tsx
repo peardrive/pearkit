@@ -6,6 +6,7 @@ import { Text } from '@/components/foundations/Text/Text';
 
 const meta: Meta<typeof SearchField> = {
   title: 'SearchField',
+  tags: ['use/forms/text'],
   component: SearchField,
   parameters: {
     docs: {

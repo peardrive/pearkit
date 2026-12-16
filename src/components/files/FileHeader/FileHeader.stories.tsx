@@ -6,6 +6,7 @@ import { images } from '@/stories/fixtures/shares';
 
 const meta: Meta<typeof FileHeader> = {
   title: 'FileHeader',
+  tags: ['use/files/browsing', 'project/peardrop'],
   component: FileHeader,
   parameters: {
     docs: {

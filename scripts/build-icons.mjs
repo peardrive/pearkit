@@ -3,6 +3,9 @@
  *
  *  icons/vuesax/*.svg   exported verbatim from the PearDrop Figma file (Vuesax set)
  *  icons/pearkit/*.svg  extra glyphs drawn on the same 24px / 1.5px grid
+ *  icons/phosphor/*.svg solid glyphs copied from Phosphor's "fill" weight, in its own 256 square (see its README)
+ *  icons/player/*.svg   the media player's bold, filled set (`player-…`; mostly Phosphor, some drawn by draw-own-icons.mjs)
+ *  icons/files/*.svg    the file views' set: view switcher and file kinds (`file-…`; drawn by draw-own-icons.mjs)
  *
  * Colours in the sources are ignored: every stroke/fill becomes the icon's
  * `color` prop at render time, which is what makes icons themeable.
@@ -14,7 +17,7 @@ import { join, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const sets = ['vuesax', 'pearkit'];
+const sets = ['vuesax', 'pearkit', 'phosphor', 'player', 'files'];
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 
 const icons = {};
@@ -24,6 +27,12 @@ for (const set of sets) {
     .filter((f) => f.endsWith('.svg'))
     .sort()) {
     const svg = readFileSync(join(dir, file), 'utf8');
+    // The square the glyph is drawn in (24 unless the file says otherwise), and a fill set once on the <svg>
+    // for every path that names neither a fill nor a stroke (how Phosphor writes its files).
+    const head = svg.match(/<svg\b[^>]*>/)?.[0] ?? '';
+    const box = Number((attr(head, 'viewBox') ?? '').split(/[\s,]+/)[2]) || 24;
+    const rootFill = attr(head, 'fill');
+    const inherited = !!rootFill && rootFill !== 'none';
     const paths = [...svg.matchAll(/<path\b[^>]*\/>/g)].map(([tag]) => {
       const p = { d: attr(tag, 'd') };
       if (attr(tag, 'stroke')) {
@@ -37,10 +46,11 @@ for (const set of sets) {
         if (miter) p.strokeMiterlimit = Number(miter);
       }
       const fill = attr(tag, 'fill');
-      if (fill && fill !== 'none') p.fill = true;
+      if (fill ? fill !== 'none' : inherited && !p.stroke) p.fill = true;
+      if (attr(tag, 'fill-rule') === 'evenodd') p.evenodd = true; // holes: a door, the lines on a page
       return p;
     });
-    icons[basename(file, '.svg')] = { set, paths };
+    icons[basename(file, '.svg')] = box === 24 ? { set, paths } : { set, box, paths };
   }
 }
 
@@ -56,11 +66,15 @@ export interface IconPath {
   strokeLinecap?: 'round' | 'butt' | 'square';
   strokeLinejoin?: 'round' | 'miter' | 'bevel';
   strokeMiterlimit?: number;
+  /** The path has holes drawn the other way round (fill-rule evenodd). */
+  evenodd?: boolean;
 }
 
 export interface IconDefinition {
-  /** Where the glyph comes from: \`vuesax\` (Figma) or \`pearkit\` (drawn for the kit). */
-  set: 'vuesax' | 'pearkit';
+  /** Where the glyph comes from: \`vuesax\` (Figma), \`pearkit\` (drawn for the kit) or \`phosphor\` (solid, "fill" weight), \`player\` or \`files\` (the media player's and the file views' filled sets). */
+  set: 'vuesax' | 'pearkit' | 'phosphor' | 'player' | 'files';
+  /** The side of the square the glyph is drawn in. 24 when left out. */
+  box?: number;
   paths: IconPath[];
 }
 

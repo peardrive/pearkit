@@ -7,6 +7,7 @@ import { Text } from '@/components/foundations/Text/Text';
 
 const meta: Meta<typeof Thumbnail> = {
   title: 'Thumbnail',
+  tags: ['use/files/browsing', 'use/media/viewing'],
   component: Thumbnail,
   parameters: {
     docs: {

@@ -2,7 +2,9 @@
 
 Buttons are the things a person presses. The interesting question in this category is not which control looks best, but what the press means: is the person starting an action, choosing a filter, changing a setting, or learning a shortcut?
 
-A labelled action is the clearest case. It says what will happen and usually looks like a button. An icon-only action is the same idea with less room, so the icon has to be obvious and the tooltip has to carry the name. A filter or tag behaves differently: it marks something as selected rather than doing something immediately. A shortcut hint is not a control at all; it reminds the person of a key they can press. A setting is a state that changes as soon as it is touched, which is why it should not need a Save step.
+A labelled action is the clearest case (`Button`). It says what will happen and usually looks like a button. An icon-only action (`IconButton`) is the same idea with less room, so the icon has to be obvious and the tooltip has to carry the name. A filter or tag (`Chip`) behaves differently: it marks something as selected rather than doing something immediately. A shortcut hint (`Kbd`) is not a control at all; it reminds the person of a key they can press. A setting (`Switch`, `Toggle`) is a state that changes as soon as it is touched, which is why it should not need a Save step.
+
+A `Menu` is a list of actions under one press: the button stays small and the list carries the choices, including a destructive one at the bottom. `SegmentedControl` is the opposite shape — two or three ways of seeing the same thing, side by side, where the choice is visible all the time. Use a menu when the choices are actions, a segmented control when they are views, and a `Chip` when the choice is a filter that can be combined with others.
 
 Most screens only need one primary action. Everything else can be quieter, because a page with several equally loud buttons gives the person no place to start. When an action is already happening, keep the label and show that it is busy rather than replacing the button with a spinner; the layout should not jump under the pointer.
 

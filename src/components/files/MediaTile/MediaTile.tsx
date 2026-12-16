@@ -14,7 +14,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { statusSoftBg, statusToken } from '@/theme/tones';
 import { Icon } from '@/icons/Icon';
 import { Text } from '@/components/foundations/Text/Text';
-import { LinearGradient } from '@/components/foundations/Gradient/LinearGradient';
+import { LinearGradient } from '@/components/foundations/LinearGradient/LinearGradient';
 import { fileKindMeta, type FileKind } from '@/components/files/Thumbnail/Thumbnail';
 
 export interface MediaTileProps {
@@ -159,7 +159,7 @@ export function MediaTile({
 
       {favorite ? (
         <View className="absolute left-1.5 top-1.5">
-          <Icon name="star-bold" size={14} tone="favorite" />
+          <Icon name="star-solid" size={14} gilded="gold" />
         </View>
       ) : null}
 

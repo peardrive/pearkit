@@ -14,12 +14,13 @@ import {
 } from './Sidebar';
 import { WindowControls } from '@/components/frame/WindowControls/WindowControls';
 import { Button } from '@/components/buttons/Button/Button';
-import { NetworkStatusCard } from '@/components/tools/NetworkStatus/NetworkStatusCard';
+import { NetworkStatusCard } from '@/components/tools/NetworkStatusCard/NetworkStatusCard';
 import { Text } from '@/components/foundations/Text/Text';
 import { SidebarSurface } from '@/stories/helpers';
 
 const meta: Meta<typeof Sidebar> = {
   title: 'Sidebar',
+  tags: ['use/navigation/sidebar', 'use/window'],
   component: Sidebar,
   subcomponents: { SidebarHeader, SidebarSection, SidebarItem, SidebarContent, SidebarFooter, SidebarToggle } as never,
   parameters: {
@@ -93,7 +94,7 @@ function DemoItems() {
         {item('all', { icon: 'grid-1', label: 'All Shares', count: 12 })}
         {item('sharing', { icon: 'export', label: 'Sharing now', badge: { value: 2, tone: 'warning' } })}
         {item('received', { icon: 'import', label: 'Received', count: 5 })}
-        {item('favorites', { icon: 'star', label: 'Favorites', count: 2 })}
+        {item('favorites', { icon: 'star-solid', label: 'Favorites', count: 2 })}
       </SidebarSection>
       <SidebarSection title="Status">
         {item('active', { dot: 'success', label: 'Active', count: 3 })}

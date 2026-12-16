@@ -45,6 +45,7 @@ export const darkTheme: Theme = {
     info: '#60a5fa',
     accent: '#2dd4bf',
     favorite: '#f5c907',
+    gold: '#f0b93a',
 
     'window-close': '#ed6a5f',
     'window-minimize': '#f5bf4f',
@@ -54,7 +55,8 @@ export const darkTheme: Theme = {
     'qr-background': '#ffffff',
     'qr-foreground': '#0b0b0c',
 
-    playhead: '#ffd60a',
+    playhead: '#f4f4f7',
+    selection: '#ffd60a',
     rec: '#ff453a',
   },
 };
@@ -94,6 +96,7 @@ export const lightTheme: Theme = {
     info: '#2563eb',
     accent: '#0d9488',
     favorite: '#eab308',
+    gold: '#f0b93a',
 
     'window-close': '#ed6a5f',
     'window-minimize': '#f5bf4f',
@@ -103,7 +106,8 @@ export const lightTheme: Theme = {
     'qr-background': '#ffffff',
     'qr-foreground': '#0b0b0c',
 
-    playhead: '#d9a400',
+    playhead: '#1d1d1f',
+    selection: '#d9a400',
     rec: '#e0352b',
   },
 };

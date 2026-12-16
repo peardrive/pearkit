@@ -88,7 +88,7 @@ export function ShareRow({
           <Text variant="body-lg" numberOfLines={1} className="shrink">
             {name}
           </Text>
-          {favorite ? <Icon name="star-bold" size={11} tone="favorite" accessibilityLabel="Favorite" /> : null}
+          {favorite ? <Icon name="star-solid" size={11} gilded="gold" accessibilityLabel="Favorite" /> : null}
         </View>
         {metaText ? (
           <Text variant="caption" numberOfLines={1}>
