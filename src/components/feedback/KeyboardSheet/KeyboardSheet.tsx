@@ -9,7 +9,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { vars } from 'nativewind';
 import {
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -17,6 +16,7 @@ import {
   useWindowDimensions,
   type ScrollView as ScrollViewType,
 } from 'react-native';
+import { AppModal as Modal } from '@/utils/AppModal';
 import { IconButton } from '@/components/buttons/IconButton/IconButton';
 import { Text } from '@/components/foundations/Text/Text';
 import { themeToCssVariables } from '@/theme/createTheme';

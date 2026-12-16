@@ -87,4 +87,4 @@ export interface ChatMessage {
 }
 
 /** The reactions offered on a message's action strip. */
-export const QUICK_REACTIONS = ['👍', '❤️', '😂', '🎉', '🤔', '👀'];
+export const QUICK_REACTIONS = ['👍', '❤️', '😂', '🎉', '🤔', '👀']; // emoji-ok: reaction content

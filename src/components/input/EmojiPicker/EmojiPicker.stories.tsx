@@ -19,7 +19,7 @@ const meta: Meta<typeof EmojiPicker> = {
       },
     },
   },
-  args: { onPick: fn(), onClose: fn(), recent: ['🍐', '🎉', '👀'] },
+  args: { onPick: fn(), onClose: fn(), recent: ['🍐', '🎉', '👀'] }, // emoji-ok: typed content
 };
 export default meta;
 type Story = StoryObj<typeof EmojiPicker>;
@@ -67,10 +67,10 @@ export const Variants: Story = {
       <Showcase title="Quick row, md and sm">
         <EmojiBar emojis={DEFAULT_QUICK_EMOJI} onPick={fn()} onMore={fn()} />
         <EmojiBar emojis={DEFAULT_QUICK_EMOJI} onPick={fn()} onMore={fn()} size="sm" />
-        <EmojiBar emojis={['🍐', '✅', '🔥']} onPick={fn()} size="sm" />
+        <EmojiBar emojis={['🍐', '✅', '🔥']} onPick={fn()} size="sm" /> // emoji-ok: typed content
       </Showcase>
       <Showcase title="The list hung from a button, with recent ones">
-        <Demo recent={['🍐', '🎉', '👀', '✅']} />
+        <Demo recent={['🍐', '🎉', '👀', '✅']} /> // emoji-ok: typed content
       </Showcase>
       <Showcase title="The list in the middle, nothing recent">
         <Demo anchored={false} />
@@ -90,7 +90,7 @@ export const Open: Story = {
           open={open}
           onClose={() => setOpen(false)}
           onPick={fn()}
-          recent={['🍐', '🎉', '👀']}
+          recent={['🍐', '🎉', '👀']} // emoji-ok: typed content
           anchor={{ x: 24, y: 60 }}
         />
       </View>

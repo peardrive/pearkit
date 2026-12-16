@@ -34,9 +34,9 @@ type Story = StoryObj<typeof EmojiReactions>;
 
 const GIVEN: Reaction[] = [
   { c: '+', n: 4, me: true },
-  { c: '😂', n: 2 },
-  { c: '🔥', n: 1 },
-  { c: '❤️', n: 1 },
+  { c: '😂', n: 2 }, // emoji-ok: reaction content
+  { c: '🔥', n: 1 }, // emoji-ok: reaction content
+  { c: '❤️', n: 1 }, // emoji-ok: reaction content
 ];
 
 /** Reactions that change as you press, as an app would keep them. */
@@ -87,7 +87,7 @@ export const NoneYet: Story = {
 
 /** The add button opens the pill, a pick gives the emoji and closes it, a press again closes it. */
 export const PickOne: Story = {
-  render: (args) => <Live {...args} start={[{ c: '🔥', n: 2 }]} />,
+  render: (args) => <Live {...args} start={[{ c: '🔥', n: 2 }]} />, // emoji-ok: reaction content
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);

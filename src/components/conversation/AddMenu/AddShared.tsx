@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Modal, Platform, Pressable, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, View, type ViewStyle } from 'react-native';
+import { AppModal as Modal } from '@/utils/AppModal';
 import { vars } from 'nativewind';
 import { useTheme } from '@/theme/ThemeProvider';
 import { themeToCssVariables } from '@/theme/createTheme';

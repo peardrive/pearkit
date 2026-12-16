@@ -30,6 +30,7 @@ pearkit  AgentChipProps
 pearkit  AgentMark
 pearkit  AgentMarkProps
 pearkit  AgentState
+pearkit  AppModal
 pearkit  AppWindow
 pearkit  AppWindowProps
 pearkit  ApprovalCard
@@ -248,6 +249,7 @@ pearkit  IconSource
 pearkit  InOutPin
 pearkit  InOutPinProps
 pearkit  Inline
+pearkit  InsideModal
 pearkit  Kbd
 pearkit  KbdProps
 pearkit  KeyValueList
@@ -800,6 +802,7 @@ pearkit  waveformMax
 pearkit  waveformSpan
 pearkit  webListsAudioTracks
 pearkit  whenLabel
+pearkit  whenModalsSettled
 pearkit  whereLabel
 pearkit  wholeRange
 pearkit  withAbout

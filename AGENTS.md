@@ -184,7 +184,9 @@ without saying which, **ask which one** before building; never pick for them.
    category comes from the folder), at least one `use/` tag, a `Playground` story and at least one story showing
    the real variants.
 3. React Native primitives only, styled with `className` and theme tokens, icons through `<Icon>`. Works in both
-   built-in themes.
+   built-in themes. A pop-up window is `AppModal` (`import { AppModal as Modal } from '@/utils/AppModal'`), never
+   React Native's `Modal`: on iPhone one pop-up opened from another froze the whole app, and AppModal queues them
+   (`src/modals.test.ts` checks). Apps use Pearkit's `AppModal` too, so there is one queue.
 4. Update the names list (command above) and add a changeset (`npm run changeset`).
 5. Pull request into `develop`, titled `type(Name): subject` with a lowercase subject, for example
    `feat(Scrubber): add chapter marks`.

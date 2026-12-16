@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Image, Modal, Platform, View } from 'react-native';
+import { Image, Platform, View } from 'react-native';
+import { AppModal as Modal } from '@/utils/AppModal';
 import { vars } from 'nativewind';
 import { themeToCssVariables, useTheme } from '@/theme';
 import { attachmentKind, viewableAttachments } from '@/components/conversation/Chat/attachmentsLogic';

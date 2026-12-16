@@ -20,9 +20,9 @@ const meta: Meta<typeof ReactionRow> = {
   args: {
     reactions: [
       { c: '+', n: 12, me: true },
-      { c: '😂', n: 1250 },
-      { c: '🤔', n: 3 },
-      { c: '👍', n: 1, me: true },
+      { c: '😂', n: 1250 }, // emoji-ok: reaction content
+      { c: '🤔', n: 3 }, // emoji-ok: reaction content
+      { c: '👍', n: 1, me: true }, // emoji-ok: reaction content
     ],
     onToggle: fn(),
     size: 'md',
