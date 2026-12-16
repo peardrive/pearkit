@@ -124,6 +124,7 @@ function Live(props: Partial<ChatProps> & { start?: ChatMessage[] }) {
             change(id, (m) => ({ ...m, approval: m.approval && { ...m.approval, answer: choice } }))
           }
           onAttach={(kind) => setSaid(`Add: ${kind}`)}
+          onDelete={(id) => setMessages((all) => all.filter((m) => m.id !== id))}
           {...rest}
         />
       </View>
@@ -142,7 +143,7 @@ const meta: Meta<typeof Chat> = {
     docs: {
       description: {
         component:
-          "**The whole chat**, for an app that wants it without placing the pieces: the messages, each with the reactions given, one emoji button, Reply and Copy under it (nothing else); an agent's options as buttons; what it made as pictures (`MadeTile`, Use only on the right-click and only with `onUseMade`); its approval ask as a one-line card; and the `Composer` with the references waiting above the field, the add button inside it, the microphone (with `transcribe`; `askMicrophone` asks the system first) and Send, which turns into Stop while `busy`. `features` switches what it shows (`CHAT_SIDEBAR`, `CHAT_ROOM`, or `chatFeatures({...})`). It keeps only what is being written and answered: the messages, the references and the network are the app's.",
+          "**The whole chat**, for an app that wants it without placing the pieces: the messages, each with the reactions given, one emoji button, Reply, Copy and Delete (mine only, asked once) under it (nothing else); an agent's options as buttons; what it made as pictures (`MadeTile`, Use only on the right-click and only with `onUseMade`); its approval ask as a one-line card; and the `Composer` with the references waiting above the field, the add button inside it, the microphone (with `transcribe`; `askMicrophone` asks the system first) and Send, which turns into Stop while `busy`. `features` switches what it shows (`CHAT_SIDEBAR`, `CHAT_ROOM`, or `chatFeatures({...})`). It keeps only what is being written and answered: the messages, the references and the network are the app's.",
       },
     },
   },
@@ -193,4 +194,31 @@ export const AConversation: Story = {
     await waitFor(() => expect(canvas.getByText('Rounder, like this one.')).toBeInTheDocument());
     await expect(canvas.queryByRole('button', { name: 'Take out group · three' })).toBeNull();
   },
+};
+
+/** Delete under my own message only: the first press asks, the second deletes. */
+export const DeleteMine: Story = {
+  render: () => <Live />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole('button', { name: 'Delete' })).toHaveLength(1);
+    await userEvent.click(canvas.getByRole('button', { name: 'Delete' }));
+    await expect(canvas.getByText('Draw me a "group" icon, a few ways.')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Press again to delete' }));
+    await waitFor(() => expect(canvas.queryByText('Draw me a "group" icon, a few ways.')).toBeNull());
+  },
+};
+
+/** The three add buttons (`features.addLook`): the Dock stack, the small list, the familiar menu. Ask which. */
+export const AddLooks: Story = {
+  render: () => (
+    <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
+      {(['stack', 'list', 'menu'] as const).map((addLook) => (
+        <View key={addLook} style={{ gap: 4 }}>
+          <span style={{ font: '600 12px system-ui', color: 'gray' }}>addLook: {addLook}</span>
+          <Live start={START.slice(0, 1)} features={{ addLook }} />
+        </View>
+      ))}
+    </View>
+  ),
 };

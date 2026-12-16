@@ -18,6 +18,7 @@ pearkit  AddFanIconProps
 pearkit  AddHandlers
 pearkit  AddItem
 pearkit  AddKind
+pearkit  AddLook
 pearkit  AddMenu
 pearkit  AddMenuProps
 pearkit  AddStack
@@ -98,6 +99,7 @@ pearkit  DEFAULT_FILE_VIEW
 pearkit  DEFAULT_GRID_COLUMNS
 pearkit  DEFAULT_GRID_SIZE
 pearkit  DEFAULT_QUICK_EMOJI
+pearkit  DELETE_ARMED_MS
 pearkit  DOCK_SIZES
 pearkit  DOUBLE_PRESS_MS
 pearkit  DangerZone

@@ -149,13 +149,14 @@ export function AddMenu({
         {place ? (
           <Animated.View
             accessibilityRole="menu"
-            className="absolute rounded-[14px] border border-overlay/10 bg-pane"
+            // An Animated.View takes no theme classes on web: it only moves; the View inside it is the panel.
+            className="absolute"
             style={
               {
                 left: place.left,
                 top: place.top,
                 width,
-                padding: PAD,
+                borderRadius: 14,
                 boxShadow: '0px 18px 40px rgba(0,0,0,0.45)',
                 transformOrigin: place.above ? '100% 100%' : '100% 0%',
                 opacity: show,
@@ -166,9 +167,11 @@ export function AddMenu({
               } as unknown as ViewStyle
             }
           >
-            {main.map(row)}
-            {main.length && sources.length ? <View className="mx-1.5 my-1 h-px bg-overlay/[0.08]" /> : null}
-            {sources.map(row)}
+            <View className="rounded-[14px] border border-overlay/10 bg-pane" style={{ padding: PAD }}>
+              {main.map(row)}
+              {main.length && sources.length ? <View className="mx-1.5 my-1 h-px bg-overlay/[0.08]" /> : null}
+              {sources.map(row)}
+            </View>
           </Animated.View>
         ) : null}
       </AddLayer>

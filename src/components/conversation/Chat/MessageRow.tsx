@@ -65,9 +65,10 @@ export interface MessageRowProps {
   /** A double click on one of the message's references: go back to the thing. */
   onOpenRef?: (ref: ChatRef) => void;
   /**
-   * Where the message's actions are. `strip` (the default): a press on it opens the quick emoji, Reply and Copy.
-   * `under`: always under it, and nothing else ("reply to anything"): the reactions given, one emoji button (the
-   * reaction pill, `EmojiReactions`), Reply and Copy. In `under` the heart is sent as '+', the like.
+   * Where the message's actions are. Use `under` (what `Chat` uses): always under it, and nothing else, the set in
+   * `USING.md` here: the reactions given, one emoji button (the reaction pill, `EmojiReactions`), Reply, Copy and
+   * Delete; the heart is sent as '+', the like. `strip` (the default, kept for old callers only): a press on the
+   * message opens the quick emoji, Reply and Copy. New work never uses `strip`.
    */
   actions?: 'strip' | 'under';
   /** The person's recent emoji, first in the reaction pill (`under`). */
@@ -86,6 +87,10 @@ export interface MessageRowProps {
   onApprove?: (id: string, choice: ApprovalChoice | null) => void;
   /** Whether this person may Use. Default true. */
   canApprove?: boolean;
+  /** Delete under the message (`actions="under"`), asked once before it goes. Shown only where `canDelete` says. */
+  onDelete?: (id: string) => void;
+  /** Who may delete this message. Default: its author only (`mine`). A room's owner passes their own rule. */
+  canDelete?: (message: ChatMessage, mine: boolean) => boolean;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -123,6 +128,8 @@ export function MessageRow({
   heldMade,
   onApprove,
   canApprove = true,
+  onDelete,
+  canDelete,
   className,
   style,
 }: MessageRowProps) {
@@ -424,6 +431,11 @@ export function MessageRow({
           onReply={onReply ? () => onReply(m.id) : undefined}
           copy={m.redacted ? undefined : m.text}
           onCopied={(ok) => onCopy?.(m.text, ok)}
+          onDelete={
+            onDelete && !m.redacted && !m.pending && (canDelete ? canDelete(m, !!mine) : !!mine)
+              ? () => onDelete(m.id)
+              : undefined
+          }
         />
       ) : null}
 

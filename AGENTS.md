@@ -127,15 +127,44 @@ rim, a sheen, a short shadow), `gilded="grey"` for off or offline. The favourite
 gilded gold when favourited and gilded grey when not; never a thin-outline star. The host is shown with the crown:
 `<Avatar mark="host">` (or `host-offline`) on a picture, `HostBadge` on detailed pages and a person's list of Spaces.
 
+## Sets of pieces: read the set's guide first
+
+Many pieces are made to be used together, the same way in every app: the reactions, Reply, Copy and Delete under a
+message are one set; the add button, its fan of cards or its menu, and its place inside the message field are another.
+Such a set has a guide, `USING.md`, in its folder. It names every piece in the set, what to **ask** the owner before
+building, the code to apply it, the rules of where things go, the ways it has been got wrong in real apps, and a list to
+check before calling it done. It ships in the package (`node_modules/pearkit/src/components/...`), so an app's agent
+reads the same page.
+
+- **Before using any piece of a set, read its guide, all of it.** Do not put a set together by looking at its pieces
+  one at a time.
+- **Where a guide says Ask, ask the owner**, with the question as written, and record the answer in the app's own
+  `AGENTS.md`. Never pick for them.
+- **An agent sent back to a guide** ("this is what you did wrong") finds its mistake under "Ways it has been got
+  wrong", then applies the set as written.
+- **A new mistake goes into the guide** the same day, under "Ways it has been got wrong": the app, the date, what was
+  done, what is right.
+- A new set gets a guide in the same pull request, listed here.
+
+The guides:
+
+- `src/components/conversation/Chat/USING.md`: under every message, the reactions, Reply, Copy and Delete, and the
+  emoji pill.
+- `src/components/conversation/AddMenu/USING.md`: the add button for files and media, its three versions, and its
+  place inside the message field.
+- `src/components/conversation/EmojiReactions/USING.md`: points to the Chat guide (reactions are part of that set).
+
 ## Pieces that come in more than one version
 
 Some pieces exist in two versions on purpose, and the app's builder picks. When someone asks for one of these
 without saying which, **ask which one** before building; never pick for them.
 
-- **The chat's add menu** (the owner, 2026-12-09): `AddMenu`, the familiar popover, one row per thing with a line
-  that explains it; and `AddStack`, the cards that fan up out of the button like a Dock stack (a grid where there is
-  room, a list on a phone). Both take the same `items` (`standardAddItems(...)`, plus sources connected from a space)
-  and go in the `Composer`'s `add`, inside the field at its right end. Pearkit Studio uses `AddStack`.
+- **The chat's add button** (the owner, 2026-12-09 and 2026-12-16), three versions: `AddStack`, the cards that fan up
+  out of the button like a Dock stack (a grid where there is room, the list on a phone); `AddStack layout="list"`,
+  always the small list; and `AddMenu`, the familiar popover, one row per thing with a line that explains it. All take
+  the same `items` (`standardAddItems(...)`, plus sources connected from a space) and go in the `Composer`'s `add`,
+  inside the field at its right end; `Chat` picks with `features.addLook`. Pearkit Studio uses the Dock stack. The
+  question to ask, word for word: `src/components/conversation/AddMenu/USING.md`.
 
 ## Branches: one road into the library
 

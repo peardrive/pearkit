@@ -12,6 +12,7 @@ import { Text } from '@/components/foundations/Text/Text';
 import { referenceItems } from '@/components/buttons/ContextMenu/ContextMenu';
 import type { MenuItem } from '@/components/buttons/Menu/Menu';
 import { AddStack } from '@/components/conversation/AddMenu/AddStack';
+import { AddMenu } from '@/components/conversation/AddMenu/AddMenu';
 import { standardAddItems } from '@/components/conversation/AddMenu/addMenuLogic';
 import { pushRecent } from '@/components/input/EmojiPicker/emoji';
 import { askMicrophoneFirst } from '@/components/input/VoiceInput/askFirst';
@@ -20,7 +21,7 @@ import type { Transcribe, VoiceStopReason } from '@/components/input/VoiceInput/
 import { sendReaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
 import { MessageList } from './MessageList';
 import { Composer } from './Composer';
-import { chatFeatures, typingLine, type ChatFeatures } from './features';
+import { chatFeatures, typingLine, type AddLook, type ChatFeatures } from './features';
 import { hasRef, type ChatRef } from './refsLogic';
 import { madeRef, type ChatMade } from './madeLogic';
 import type { ChatAttachment, ChatAuthor, ChatMessage } from './types';
@@ -104,12 +105,30 @@ export interface ChatProps {
   onApprove?: (messageId: string, choice: ApprovalChoice | null) => void;
   /** Whether this person may Use (write access to the thing). Default true. */
   canApprove?: boolean;
+  /** Delete a message (Delete under it, asked once). The app removes it or marks it `redacted`. */
+  onDelete?: (messageId: string) => void;
+  /** Who may delete a message. Default: its author (`me`) only. A room's owner passes a rule that includes them. */
+  canDelete?: (message: ChatMessage) => boolean;
   /** A made thing's right-click, when the app wants other items than Reply, Use this and Copy. */
   madeMenu?: (made: ChatMade, message: ChatMessage) => MenuItem[];
   /** Shown above the messages (a load-older line, a notice). */
   header?: ReactNode;
   className?: string;
   style?: StyleProp<ViewStyle>;
+}
+
+/** The add button in the chat's field, in the version the app picked (`features.addLook`). */
+function ChatAddButton({ look, onAttach }: { look: AddLook; onAttach: (kind: 'files' | 'media') => void }) {
+  const items = standardAddItems({ files: () => onAttach('files'), media: () => onAttach('media') });
+  if (look === 'menu') return <AddMenu size="sm" accessibilityLabel="Add to the message" items={items} />;
+  return (
+    <AddStack
+      size="sm"
+      accessibilityLabel="Add to the message"
+      items={items}
+      layout={look === 'list' ? 'list' : 'auto'}
+    />
+  );
 }
 
 /**
@@ -148,6 +167,8 @@ export function Chat({
   madeMenu,
   onApprove,
   canApprove,
+  onDelete,
+  canDelete,
   header,
   className,
   style,
@@ -246,6 +267,8 @@ export function Chat({
         heldMade={(made) => hasRef(refs, madeRef(made).subject)}
         onApprove={onApprove}
         canApprove={canApprove}
+        onDelete={f.delete ? onDelete : undefined}
+        canDelete={canDelete ? (m) => canDelete(m) : undefined}
         emptyState={empty}
         header={header}
         footer={
@@ -270,15 +293,7 @@ export function Chat({
         busy={busy}
         onStop={onStop}
         listeningHint={listeningHint}
-        add={
-          f.attach && onAttach ? (
-            <AddStack
-              size="sm"
-              accessibilityLabel="Add to the message"
-              items={standardAddItems({ files: () => onAttach('files'), media: () => onAttach('media') })}
-            />
-          ) : undefined
-        }
+        add={f.attach && onAttach ? <ChatAddButton look={f.addLook} onAttach={onAttach} /> : undefined}
         voice={
           transcribe
             ? {

@@ -23,6 +23,8 @@ export type MessageListRowProps = Pick<
   | 'heldMade'
   | 'onApprove'
   | 'canApprove'
+  | 'onDelete'
+  | 'canDelete'
 >;
 
 export interface MessageListProps extends MessageListRowProps {

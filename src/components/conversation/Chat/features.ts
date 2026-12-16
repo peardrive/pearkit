@@ -1,3 +1,6 @@
+/** The add button's version: `stack` (Dock fan, grid or list by room), `list` (always the list), `menu` (familiar). */
+export type AddLook = 'stack' | 'list' | 'menu';
+
 /**
  * What a chat shows and allows. Every switch is independent; a preset is only a starting set. What differs between a
  * sidebar chat with an agent (Pearkit Studio, Pearcast) and a room (rKeyChat) is which are on, and where the messages
@@ -16,8 +19,16 @@ export interface ChatFeatures {
   /** Reply under messages, and on made things. */
   replies: boolean;
   copy: boolean;
+  /** Delete under a message, where the app allows it (its author, as a rule). */
+  delete: boolean;
   /** The add button inside the field (files, photos and video). */
   attach: boolean;
+  /**
+   * Which add button (USING.md in AddMenu): `stack`, the cards that fan up like a Dock stack (a grid where there is
+   * room, the list on a phone); `list`, the same stack always as the small list; `menu`, the familiar menu with a
+   * line explaining each thing. The app's builder picks; an agent asks.
+   */
+  addLook: AddLook;
   /** "The owner is writing…" */
   typing: boolean;
   /** Choices an agent offers, as buttons. */
@@ -35,7 +46,9 @@ export const CHAT_SIDEBAR: ChatFeatures = {
   reactions: true,
   replies: true,
   copy: true,
+  delete: true,
   attach: true,
+  addLook: 'stack',
   typing: true,
   options: true,
   starters: true,
@@ -50,7 +63,9 @@ export const CHAT_ROOM: ChatFeatures = {
   reactions: true,
   replies: true,
   copy: true,
+  delete: true,
   attach: true,
+  addLook: 'stack',
   typing: true,
   options: true,
   starters: false,
