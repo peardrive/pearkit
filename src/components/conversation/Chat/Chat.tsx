@@ -109,6 +109,15 @@ export interface ChatProps {
   onDelete?: (messageId: string) => void;
   /** Who may delete a message. Default: its author (`me`) only. A room's owner passes a rule that includes them. */
   canDelete?: (message: ChatMessage) => boolean;
+  /**
+   * Delete for me: the message goes from this device only (anyone, any message). With `onDeleteForEveryone`, the
+   * trash can offers both. When every person has deleted a message, the app marks it `lost`.
+   */
+  onDeleteForMe?: (messageId: string) => void;
+  /** Delete for everyone: offered to its author, the person an agent works for, and `roomOwnerId`. */
+  onDeleteForEveryone?: (messageId: string) => void;
+  /** The room's owner: may delete any message for everyone. */
+  roomOwnerId?: string;
   /** A made thing's right-click, when the app wants other items than Reply, Use this and Copy. */
   madeMenu?: (made: ChatMade, message: ChatMessage) => MenuItem[];
   /** Shown above the messages (a load-older line, a notice). */
@@ -169,6 +178,9 @@ export function Chat({
   canApprove,
   onDelete,
   canDelete,
+  onDeleteForMe,
+  onDeleteForEveryone,
+  roomOwnerId,
   header,
   className,
   style,
@@ -269,6 +281,9 @@ export function Chat({
         canApprove={canApprove}
         onDelete={f.delete ? onDelete : undefined}
         canDelete={canDelete ? (m) => canDelete(m) : undefined}
+        onDeleteForMe={f.delete ? onDeleteForMe : undefined}
+        onDeleteForEveryone={f.delete ? onDeleteForEveryone : undefined}
+        roomOwnerId={roomOwnerId}
         emptyState={empty}
         header={header}
         footer={

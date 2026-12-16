@@ -13,6 +13,12 @@ export interface ChatAuthor {
   name: string;
   /** An AI. It always shows its mark, so it is never mistaken for a person. */
   agent?: boolean;
+  /**
+   * The person an agent works for (their id). Its messages count as theirs: they may delete them for everyone, as
+   * their own (the owner, 2026-12-16: "for your own comments or your own agents comments, you should technically be
+   * the author").
+   */
+  onBehalfOf?: string;
 }
 
 export interface ChatReaction {
@@ -82,6 +88,11 @@ export interface ChatMessage {
   pending?: boolean;
   /** Taken back: shown struck through and dimmed. */
   redacted?: boolean;
+  /**
+   * Nobody has it any more: every person deleted it for themselves, like a file with no seeders. It keeps its place in
+   * the conversation, and replies and quotes still point at it, but its words are gone for good: "Message lost".
+   */
+  lost?: boolean;
   /** The app speaking (joined, renamed…): one muted line. */
   system?: boolean;
 }

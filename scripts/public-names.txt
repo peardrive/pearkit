@@ -120,6 +120,7 @@ pearkit  DebugNotesState
 pearkit  DebugNotesStorage
 pearkit  DebugRecorder
 pearkit  DebugTrace
+pearkit  DeleteWho
 pearkit  DescribeFn
 pearkit  DeviceCarousel
 pearkit  DeviceCarouselProps
@@ -260,6 +261,7 @@ pearkit  KeyboardSheet
 pearkit  KeyboardSheetProps
 pearkit  LIST_ROW_HEIGHT
 pearkit  LIST_THUMB
+pearkit  LOST_MESSAGE_WORDS
 pearkit  LevelMeter
 pearkit  LevelMeterProps
 pearkit  LinearGradient
@@ -631,6 +633,7 @@ pearkit  createWebRecorder
 pearkit  darkTheme
 pearkit  dayLabel
 pearkit  defaultTones
+pearkit  deleteKinds
 pearkit  describeShareState
 pearkit  describeSpread
 pearkit  deviceKind
