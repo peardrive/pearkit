@@ -20,7 +20,7 @@ import { createWebRecorder } from '@/debug/recorder';
 import type { Transcribe, VoiceStopReason } from '@/components/input/VoiceInput/useVoiceInput';
 import { sendReaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
 import { MessageList } from './MessageList';
-import { Composer } from './Composer';
+import { Composer, type ComposerSize } from './Composer';
 import { chatFeatures, typingLine, type AddLook, type ChatFeatures } from './features';
 import { hasRef, type ChatRef } from './refsLogic';
 import { madeRef, type ChatMade } from './madeLogic';
@@ -33,6 +33,8 @@ export * from './RefChip';
 export * from './RefDrag';
 export * from './madeLogic';
 export * from './MessageActions';
+export * from './MessageFold';
+export * from './SelectionReply';
 export * from './MadeTile';
 export * from './FilesGrid';
 export * from './chatLogic';
@@ -109,6 +111,18 @@ export interface ChatProps {
   onDelete?: (messageId: string) => void;
   /** Who may delete a message. Default: its author (`me`) only. A room's owner passes a rule that includes them. */
   canDelete?: (message: ChatMessage) => boolean;
+  /** Draw a run of plain words yourself: names in a message (`MarkdownText` `renderText`). */
+  renderText?: (text: string, message: ChatMessage) => React.ReactNode | null;
+  /** Blocks under a message's words, inside its bubble (a link's card, an alarm): the app's own. */
+  below?: (message: ChatMessage) => React.ReactNode;
+  /** Fold a long message after this many lines, with "Show more". */
+  foldLines?: number;
+  /** The message field's one height (`COMPOSER_HEIGHTS`): the field, the microphone and Send all this tall. */
+  composerSize?: ComposerSize;
+  /** Classes for the message field itself (a darker field). */
+  fieldClassName?: string;
+  /** Picked files wait to be sent (the app keeps them): Send is ready with no words, and sends ''. */
+  sendable?: boolean;
   /**
    * Delete for me: the message goes from this device only (anyone, any message). With `onDeleteForEveryone`, the
    * trash can offers both. When every person has deleted a message, the app marks it `lost`.
@@ -178,6 +192,12 @@ export function Chat({
   canApprove,
   onDelete,
   canDelete,
+  renderText,
+  below,
+  foldLines,
+  composerSize,
+  fieldClassName,
+  sendable,
   onDeleteForMe,
   onDeleteForEveryone,
   roomOwnerId,
@@ -199,12 +219,12 @@ export function Chat({
   const send = useCallback(
     (words: string) => {
       const t = words.trim();
-      if (!t) return;
+      if (!t && !sendable) return;
       onSend(t, { replyTo: replyTo ?? undefined, refs: [...refs] });
       setText('');
       setReplyTo(null);
     },
-    [onSend, replyTo, refs],
+    [onSend, replyTo, refs, sendable],
   );
   const react = (id: string, c: string) => {
     setRecent((r) => pushRecent(r, sendReaction(c), 8));
@@ -281,6 +301,9 @@ export function Chat({
         canApprove={canApprove}
         onDelete={f.delete ? onDelete : undefined}
         canDelete={canDelete ? (m) => canDelete(m) : undefined}
+        renderText={renderText}
+        below={below}
+        foldLines={foldLines}
         onDeleteForMe={f.delete ? onDeleteForMe : undefined}
         onDeleteForEveryone={f.delete ? onDeleteForEveryone : undefined}
         roomOwnerId={roomOwnerId}
@@ -300,6 +323,9 @@ export function Chat({
         onSend={() => send(text)}
         placeholder={placeholder}
         compact={f.compact}
+        size={composerSize}
+        fieldClassName={fieldClassName}
+        sendable={sendable}
         replyTo={answering ? { name: answering.author.name, text: answering.text } : null}
         onCancelReply={() => setReplyTo(null)}
         refs={refs}

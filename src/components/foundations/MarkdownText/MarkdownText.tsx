@@ -31,6 +31,12 @@ export interface MarkdownTextProps {
    * (a file being shown, not a message someone typed). Off by default.
    */
   softBreaks?: boolean;
+  /**
+   * Draw a run of plain words yourself (between the Markdown marks; never inside code or a link): return what to show,
+   * or null to leave the words as they are. For names in a message (an @name as a small button, the reader's own in
+   * gold) or anything the app finds in words. It must keep every word it was given.
+   */
+  renderText?: (text: string) => React.ReactNode | null;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -62,6 +68,7 @@ export function MarkdownText({
   selectable = true,
   onCopyCode,
   softBreaks = false,
+  renderText,
   className,
   style,
 }: MarkdownTextProps) {
@@ -74,13 +81,18 @@ export function MarkdownText({
     else void Linking.openURL(safe).catch(() => {});
   };
   return (
-    <View className={cn('gap-2', className)} style={style}>
-      {blocks.map((b, i) => (
-        <BlockView key={i} block={b} s={s} tone={tone} selectable={selectable} open={open} onCopyCode={onCopyCode} />
-      ))}
-    </View>
+    <RenderTextContext.Provider value={renderText ?? null}>
+      <View className={cn('gap-2', className)} style={style}>
+        {blocks.map((b, i) => (
+          <BlockView key={i} block={b} s={s} tone={tone} selectable={selectable} open={open} onCopyCode={onCopyCode} />
+        ))}
+      </View>
+    </RenderTextContext.Provider>
   );
 }
+
+/** The app's `renderText`, for every run of plain words however deep it sits. */
+const RenderTextContext = React.createContext<((text: string) => React.ReactNode | null) | null>(null);
 
 type Scale = (typeof scale)[MarkdownVariant];
 
@@ -267,6 +279,7 @@ function Spans({
   open,
   bold,
   italic,
+  plain,
 }: {
   nodes: Inline[];
   s: Scale;
@@ -274,13 +287,17 @@ function Spans({
   open: (href: string) => void;
   bold?: boolean;
   italic?: boolean;
+  /** Inside a link: the words as they are, never the app's `renderText`. */
+  plain?: boolean;
 }) {
+  const ctx = React.useContext(RenderTextContext);
+  const renderText = plain ? null : ctx;
   return (
     <>
       {nodes.map((n, i) => {
         switch (n.type) {
           case 'text':
-            return <React.Fragment key={i}>{n.text}</React.Fragment>;
+            return <React.Fragment key={i}>{renderText?.(n.text) ?? n.text}</React.Fragment>;
           case 'bold':
             return (
               <Text
@@ -290,7 +307,7 @@ function Spans({
                 tone={tone}
                 style={italic ? { fontStyle: 'italic' } : undefined}
               >
-                <Spans nodes={n.children} s={s} tone={tone} open={open} bold italic={italic} />
+                <Spans nodes={n.children} s={s} tone={tone} open={open} bold italic={italic} plain={plain} />
               </Text>
             );
           case 'italic':
@@ -302,7 +319,7 @@ function Spans({
                 tone={tone}
                 style={{ fontStyle: 'italic' }}
               >
-                <Spans nodes={n.children} s={s} tone={tone} open={open} bold italic />
+                <Spans nodes={n.children} s={s} tone={tone} open={open} bold italic plain={plain} />
               </Text>
             );
           case 'code':
@@ -330,7 +347,7 @@ function Spans({
                 onPress={() => open(n.href)}
                 style={italic ? { fontStyle: 'italic' } : undefined}
               >
-                <Spans nodes={n.children} s={s} tone="primary-text" open={open} bold={bold} italic={italic} />
+                <Spans nodes={n.children} s={s} tone="primary-text" open={open} bold={bold} italic={italic} plain />
               </Text>
             );
         }
