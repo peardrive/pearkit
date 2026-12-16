@@ -4,6 +4,8 @@ import { cn } from '@/utils/cn';
 import { copyToClipboard } from '@/utils/clipboard';
 import { IconButton } from '@/components/buttons/IconButton/IconButton';
 import { EmojiReactions } from '@/components/conversation/EmojiReactions/EmojiReactions';
+import { Menu, type MenuItem } from '@/components/buttons/Menu/Menu';
+import { useAnchor } from '@/components/conversation/AddMenu/AddShared';
 import type { Reaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
 
 export interface MessageActionsProps {
@@ -24,6 +26,13 @@ export interface MessageActionsProps {
    * and passes this only then. It does what deleting means (removes the message, or marks it `redacted`).
    */
   onDelete?: () => void;
+  /**
+   * Delete for me: gone from this device only; everyone else still has it. Anyone may, on any message. With
+   * `onDeleteForEveryone` too, the trash can opens a menu of the two.
+   */
+  onDeleteForMe?: () => void;
+  /** Delete for everyone: its author, the person an agent works for, or the room's owner (`deleteKinds`). */
+  onDeleteForEveryone?: () => void;
   /**
    * Ask before deleting: the first press turns the trash can red ("Press again to delete"), a second press within
    * three seconds deletes. Default true; false only where the app asks in its own way.
@@ -51,6 +60,8 @@ export function MessageActions({
   copy,
   onCopied,
   onDelete,
+  onDeleteForMe,
+  onDeleteForEveryone,
   confirmDelete = true,
   size = 'sm',
   align = 'left',
@@ -64,13 +75,40 @@ export function MessageActions({
     const t = setTimeout(() => setArmed(false), DELETE_ARMED_MS);
     return () => clearTimeout(t);
   }, [armed]);
-  const doDelete = onDelete
-    ? () => {
-        if (confirmDelete && !armed) return setArmed(true);
-        setArmed(false);
-        onDelete();
-      }
-    : undefined;
+  // One kind of delete: the trash can asks once, then deletes. Two kinds: it opens a menu of the two.
+  const only =
+    onDelete ??
+    (onDeleteForMe && !onDeleteForEveryone ? onDeleteForMe : undefined) ??
+    (onDeleteForEveryone && !onDeleteForMe ? onDeleteForEveryone : undefined);
+  const onlyLabel = onDelete
+    ? 'Delete'
+    : onDeleteForMe && !onDeleteForEveryone
+      ? 'Delete for me'
+      : 'Delete for everyone';
+  const both = !onDelete && !!onDeleteForMe && !!onDeleteForEveryone;
+  const [menu, setMenu] = useState(false);
+  const { ref: trashRef, anchor, measure } = useAnchor();
+  const kinds: MenuItem[] = both
+    ? [
+        { key: 'me', label: 'Delete for me', icon: 'trash-solid', onSelect: onDeleteForMe! },
+        {
+          key: 'everyone',
+          label: 'Delete for everyone',
+          icon: 'trash-solid',
+          danger: true,
+          onSelect: onDeleteForEveryone!,
+        },
+      ]
+    : [];
+  const doDelete = both
+    ? () => void measure().then(() => setMenu(true))
+    : only
+      ? () => {
+          if (confirmDelete && !armed) return setArmed(true);
+          setArmed(false);
+          only();
+        }
+      : undefined;
   const doCopy =
     copy == null
       ? undefined
@@ -109,13 +147,24 @@ export function MessageActions({
         />
       ) : null}
       {doDelete ? (
-        <IconButton
-          icon="trash-solid"
-          size={button}
-          tone={armed ? 'danger' : undefined}
-          accessibilityLabel={armed ? 'Press again to delete' : 'Delete'}
-          tooltip={armed ? 'Press again to delete' : 'Delete'}
-          onPress={doDelete}
+        <View ref={trashRef} collapsable={false}>
+          <IconButton
+            icon="trash-solid"
+            size={button}
+            tone={armed ? 'danger' : undefined}
+            accessibilityLabel={armed ? 'Press again to delete' : both ? 'Delete…' : onlyLabel}
+            tooltip={armed ? 'Press again to delete' : both ? 'Delete' : onlyLabel}
+            onPress={doDelete}
+          />
+        </View>
+      ) : null}
+      {both ? (
+        <Menu
+          open={menu}
+          onClose={() => setMenu(false)}
+          items={kinds}
+          width={200}
+          anchor={anchor ? { x: anchor.x, y: anchor.y + anchor.height + 4 } : undefined}
         />
       ) : null}
     </View>

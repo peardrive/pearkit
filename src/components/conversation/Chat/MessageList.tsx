@@ -28,9 +28,13 @@ export type MessageListRowProps = Pick<
   | 'renderText'
   | 'below'
   | 'foldLines'
+  | 'onDeleteForMe'
+  | 'onDeleteForEveryone'
 >;
 
 export interface MessageListProps extends MessageListRowProps {
+  /** The room's owner (their id): they may delete any message for everyone. */
+  roomOwnerId?: string;
   messages: ChatMessage[];
   /** Whose messages are "mine": tinted, and on the right in `bubbles`. */
   currentUserId?: string;
@@ -108,6 +112,7 @@ export function MessageList({
   footer,
   className,
   style,
+  roomOwnerId,
   ...rowProps
 }: MessageListProps) {
   const theme = useTheme();
@@ -249,6 +254,7 @@ export function MessageList({
               <MessageRow
                 message={m}
                 mine={!!currentUserId && m.author.id === currentUserId}
+                deleteWho={{ me: currentUserId, roomOwnerId }}
                 first={first}
                 last={lastOfGroup}
                 quoted={quotedMessages(m, byId)}
