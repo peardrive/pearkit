@@ -57,6 +57,7 @@ pearkit  ButtonVariant
 pearkit  CHAT_ROOM
 pearkit  CHAT_SIDEBAR
 pearkit  CLIP
+pearkit  COMPOSER_HEIGHTS
 pearkit  CONTEXT_WORDS
 pearkit  CalloutBlock
 pearkit  CalloutBlockProps
@@ -95,6 +96,7 @@ pearkit  CommentThread
 pearkit  CommentThreadProps
 pearkit  Composer
 pearkit  ComposerProps
+pearkit  ComposerSize
 pearkit  ContextMenu
 pearkit  ContextMenuProps
 pearkit  CountBadge
@@ -295,6 +297,8 @@ pearkit  MenuItem
 pearkit  MenuProps
 pearkit  MessageActions
 pearkit  MessageActionsProps
+pearkit  MessageFold
+pearkit  MessageFoldProps
 pearkit  MessageList
 pearkit  MessageListProps
 pearkit  MessageListRowProps
@@ -432,6 +436,8 @@ pearkit  SegmentedControl
 pearkit  SegmentedControlProps
 pearkit  SegmentedControlSize
 pearkit  SegmentedOption
+pearkit  SelectionReply
+pearkit  SelectionReplyProps
 pearkit  SettingsBlock
 pearkit  SettingsBlockProps
 pearkit  SettingsRow

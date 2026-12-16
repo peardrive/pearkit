@@ -16,6 +16,7 @@ import { RefChips } from './RefChip';
 import type { ChatRef } from './refsLogic';
 import type { MenuItem } from '@/components/buttons/Menu/Menu';
 import { MessageActions } from './MessageActions';
+import { MessageFold } from './MessageFold';
 import { MadeTile } from './MadeTile';
 import { ApprovalCard } from './ApprovalCard';
 import { referenceItems } from '@/components/buttons/ContextMenu/ContextMenu';
@@ -54,6 +55,12 @@ export interface MessageRowProps {
   onCopy?: (text: string, ok: boolean) => void;
   /** A link in the text was pressed. Without it the link opens with `Linking.openURL`. */
   onLinkPress?: (url: string) => void;
+  /** Draw a run of plain words yourself (`MarkdownText` `renderText`): names in a message, say. */
+  renderText?: (text: string, message: ChatMessage) => React.ReactNode | null;
+  /** Blocks under the words, inside the bubble (a link's card, an alarm, a key change): the app's own. */
+  below?: (message: ChatMessage) => React.ReactNode;
+  /** Fold a long message after this many lines, with "Show more". Left out, nothing folds. */
+  foldLines?: number;
   /** The emoji on the action row, the person's most-used six as a rule. Default `QUICK_REACTIONS`. */
   quickReactions?: string[];
   /** The + on the action row: open the full emoji list for this message. */
@@ -114,6 +121,9 @@ export function MessageRow({
   onOpenAttachment,
   onCopy,
   onLinkPress,
+  renderText,
+  below,
+  foldLines,
   quickReactions = QUICK_REACTIONS,
   onMore,
   onReplyToSelection,
@@ -236,15 +246,28 @@ export function MessageRow({
             </Text>
           ) : (
             // The words as Markdown: bold, code, lists, a fenced block, links. A pending row is lighter as a whole.
-            <MarkdownText
-              text={m.streaming ? `${m.text} ▍` : m.text}
-              variant={compact ? 'body-sm' : 'body'}
-              tone="foreground"
-              selectable
-              onLinkPress={onLinkPress}
-              onCopyCode={onCopy}
-            />
+            (() => {
+              const words = (
+                <MarkdownText
+                  text={m.streaming ? `${m.text} ▍` : m.text}
+                  variant={compact ? 'body-sm' : 'body'}
+                  tone="foreground"
+                  selectable
+                  onLinkPress={onLinkPress}
+                  onCopyCode={onCopy}
+                  renderText={renderText ? (t) => renderText(t, m) : undefined}
+                />
+              );
+              return foldLines && !m.streaming ? (
+                <MessageFold lines={foldLines} lineHeight={compact ? 18 : 21}>
+                  {words}
+                </MessageFold>
+              ) : (
+                words
+              );
+            })()
           )}
+          {below && !m.redacted ? below(m) : null}
         </Pressable>
       ) : null}
 

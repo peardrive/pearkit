@@ -25,6 +25,9 @@ export type MessageListRowProps = Pick<
   | 'canApprove'
   | 'onDelete'
   | 'canDelete'
+  | 'renderText'
+  | 'below'
+  | 'foldLines'
 >;
 
 export interface MessageListProps extends MessageListRowProps {

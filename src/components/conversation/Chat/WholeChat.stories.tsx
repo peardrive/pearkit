@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { toggleReaction, type Reaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
+import { Text } from '@/components/foundations/Text/Text';
 import { Chat, CHAT_ROOM, CHAT_SIDEBAR, type ChatProps } from './Chat';
 import { addRef, removeRef, type ChatRef } from './refsLogic';
 import type { ChatMade } from './madeLogic';
@@ -221,4 +222,89 @@ export const AddLooks: Story = {
       ))}
     </View>
   ),
+};
+
+const LONG = Array.from({ length: 14 }, (_, i) => `Line ${i + 1} of a long post that folds.`).join('\n\n');
+const ROOM_LOOK: ChatMessage[] = [
+  { id: 'n1', author: ME, ts: t0, text: 'Asking @agent and @you to look at this.' },
+  { id: 'n2', author: AGENT, ts: t0 + 30_000, text: 'Here is the link I meant.' },
+  { id: 'n3', author: AGENT, ts: t0 + 60_000, text: LONG },
+];
+
+/** @names drawn by the app (`renderText`): the reader's own in gold. */
+function names(text: string) {
+  const parts = text.split(/(@\w+)/g);
+  if (parts.length === 1) return null;
+  return parts.map((p, i) =>
+    p.startsWith('@') ? (
+      <Text key={i} weight="bold" tone={p === '@you' ? 'gold' : 'primary-text'}>
+        {p}
+      </Text>
+    ) : (
+      p
+    ),
+  );
+}
+
+/**
+ * A room's look, all from Pearkit: names drawn by the app (`renderText`), a block under the words (`below`), a long
+ * post folded (`foldLines`), and the field, microphone and Send one height (`composerSize="lg"`, 44, under the dock's
+ * 48) with a darker field (`fieldClassName`). With files waiting (`sendable`), Send is ready with no words.
+ */
+export const RoomLook: Story = {
+  render: () => {
+    const Room = () => {
+      const [sent, setSent] = useState(0);
+      return (
+        <View style={{ gap: 6 }}>
+          <View
+            className="overflow-hidden rounded-card border border-overlay/[0.08] bg-background"
+            style={{ width: 420, height: 600 }}
+          >
+            <Chat
+              me={ME}
+              features={CHAT_ROOM}
+              messages={ROOM_LOOK}
+              onSend={() => setSent((n) => n + 1)}
+              onReact={() => {}}
+              renderText={(t) => names(t)}
+              below={(m) =>
+                m.id === 'n2' ? (
+                  <View className="mt-1.5 rounded-md border border-overlay/[0.10] bg-inset p-2">
+                    <Text variant="caption" weight="semibold">
+                      A link's card
+                    </Text>
+                    <Text variant="micro" tone="muted">
+                      The app's own block, under the words
+                    </Text>
+                  </View>
+                ) : null
+              }
+              foldLines={5}
+              composerSize="lg"
+              fieldClassName="bg-background"
+              sendable
+              onAttach={() => {}}
+            />
+          </View>
+          <span style={{ font: '12px system-ui', color: 'gray' }}>Sent: {sent}</span>
+        </View>
+      );
+    };
+    return <Room />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('@you')).toBeInTheDocument();
+    await expect(canvas.getByText("A link's card")).toBeInTheDocument();
+    await userEvent.click(await canvas.findByRole('button', { name: 'Show more' }));
+    await expect(canvas.getByRole('button', { name: 'Show less' })).toBeInTheDocument();
+    const send = canvas.getByRole('button', { name: 'Send' });
+    await expect(send).toBeEnabled();
+    await userEvent.click(send);
+    await expect(canvas.getByText('Sent: 1')).toBeInTheDocument();
+    const box = send.getBoundingClientRect();
+    await expect(Math.round(box.height)).toBe(44);
+    await expect(Math.round(box.width)).toBe(44);
+  },
 };
