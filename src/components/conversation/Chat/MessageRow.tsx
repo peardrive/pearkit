@@ -11,7 +11,7 @@ import { SelectionReply } from './SelectionReply';
 import { Attachments } from './Attachments';
 import { MarkdownText } from '@/components/foundations/MarkdownText/MarkdownText';
 import { AgentMark } from './AgentMark';
-import { messageTime } from './chatLogic';
+import { deleteKinds, LOST_MESSAGE_WORDS, messageTime, type DeleteWho } from './chatLogic';
 import { RefChips } from './RefChip';
 import type { ChatRef } from './refsLogic';
 import type { MenuItem } from '@/components/buttons/Menu/Menu';
@@ -91,6 +91,12 @@ export interface MessageRowProps {
   onDelete?: (id: string) => void;
   /** Who may delete this message. Default: its author only (`mine`). A room's owner passes their own rule. */
   canDelete?: (message: ChatMessage, mine: boolean) => boolean;
+  /** Delete for me (this device only): anyone, any message. With `onDeleteForEveryone`, the trash can offers both. */
+  onDeleteForMe?: (id: string) => void;
+  /** Delete for everyone: offered where `deleteKinds` allows it (author, the agent's person, the room's owner). */
+  onDeleteForEveryone?: (id: string) => void;
+  /** Who is looking, for `deleteKinds` (`MessageList` passes it). Left out: only my own message is mine to delete. */
+  deleteWho?: DeleteWho;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -130,6 +136,9 @@ export function MessageRow({
   canApprove = true,
   onDelete,
   canDelete,
+  onDeleteForMe,
+  onDeleteForEveryone,
+  deleteWho,
   className,
   style,
 }: MessageRowProps) {
@@ -154,7 +163,9 @@ export function MessageRow({
   const under = actions === 'under';
   const hasActions = !under && (!!onReact || !!onReply || !!onMore || !m.redacted);
   const reactions = under ? [] : (m.reactions ?? []).filter((r) => r.count > 0);
-  const text = m.redacted && !m.text ? 'Message removed' : m.text;
+  const text = m.lost ? LOST_MESSAGE_WORDS : m.redacted && !m.text ? 'Message removed' : m.text;
+  // Without `deleteWho`, the one known is whether it is mine (a stand-in id that is never the author otherwise).
+  const kinds = deleteKinds(m, deleteWho ?? { me: mine ? m.author.id : `not:${m.author.id}` });
 
   const copy = async () => {
     const ok = await copyToClipboard(m.text);
@@ -220,11 +231,22 @@ export function MessageRow({
                 {q.author.name}
               </Text>
               <Text variant="micro" tone="muted" numberOfLines={2}>
-                {q.redacted ? 'Message removed' : q.text}
+                {q.lost ? LOST_MESSAGE_WORDS : q.redacted ? 'Message removed' : q.text}
               </Text>
             </View>
           ))}
-          {m.redacted ? (
+          {m.lost ? (
+            // Every copy was deleted: its place and its replies stay, its words are gone for good.
+            <Text
+              variant={compact ? 'body-sm' : 'body'}
+              tone="subtle"
+              className="italic"
+              style={{ lineHeight: compact ? 18 : 19 }}
+              accessibilityLabel="Message lost: nobody has it any more"
+            >
+              {text}
+            </Text>
+          ) : m.redacted ? (
             <Text
               variant={compact ? 'body-sm' : 'body'}
               tone="subtle"
@@ -425,17 +447,21 @@ export function MessageRow({
         <MessageActions
           className="pt-1"
           align={right ? 'right' : 'left'}
-          reactions={(m.reactions ?? []).map((r) => ({ c: r.emoji, n: r.count, me: r.mine }))}
-          onReact={onReact ? (c) => onReact(m.id, c) : undefined}
+          reactions={
+            m.lost || m.redacted ? [] : (m.reactions ?? []).map((r) => ({ c: r.emoji, n: r.count, me: r.mine }))
+          }
+          onReact={onReact && !m.lost && !m.redacted ? (c) => onReact(m.id, c) : undefined}
           recent={recentReactions}
           onReply={onReply ? () => onReply(m.id) : undefined}
-          copy={m.redacted ? undefined : m.text}
+          copy={m.redacted || m.lost ? undefined : m.text}
           onCopied={(ok) => onCopy?.(m.text, ok)}
           onDelete={
-            onDelete && !m.redacted && !m.pending && (canDelete ? canDelete(m, !!mine) : !!mine)
+            onDelete && !m.redacted && !m.lost && !m.pending && (canDelete ? canDelete(m, !!mine) : !!mine)
               ? () => onDelete(m.id)
               : undefined
           }
+          onDeleteForMe={onDeleteForMe && kinds.forMe ? () => onDeleteForMe(m.id) : undefined}
+          onDeleteForEveryone={onDeleteForEveryone && kinds.forEveryone ? () => onDeleteForEveryone(m.id) : undefined}
         />
       ) : null}
 

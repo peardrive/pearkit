@@ -43,9 +43,13 @@ Reply, Copy and Delete are icons (`reply-solid`, `copy-solid`, `trash-solid`); t
 
 > **Who may delete a message in this app?**
 >
-> 1. **Only its author** (the default).
-> 2. **Its author, and the owner of the room** (pass `canDelete`).
-> 3. **Nobody** (`features.delete: false`).
+> 1. **Two kinds** (the rule for rooms and spaces, the owner, 2026-12-16): anyone may delete any message **for
+>    themselves** (this device only), and its author, the person an agent works for, or the room's owner may delete it
+>    **for everyone**. A message every person deleted becomes **lost**. Pass `onDeleteForMe`, `onDeleteForEveryone`
+>    and `roomOwnerId`; give agents `onBehalfOf`.
+> 2. **One kind, only its author** (`onDelete`; a one-person chat such as Pearkit Studio's).
+> 3. **One kind, its author and the room's owner** (`onDelete` with `canDelete`).
+> 4. **Nobody** (`features.delete: false`).
 
 > **Which add button should the message field have?** (the question in `../AddMenu/USING.md`)
 
@@ -65,8 +69,11 @@ import { Chat, chatFeatures, CHAT_ROOM, toggleReaction } from 'pearkit';
   features={chatFeatures({ addLook: 'stack' }, CHAT_ROOM)} // a room; CHAT_SIDEBAR for a chat beside something
   onSend={(text, { replyTo, refs }) => send(text, replyTo, refs)}
   onReact={(messageId, c) => react(messageId, c)} // c is the emoji; the heart is '+'
-  onDelete={(messageId) => remove(messageId)} // or mark it `redacted`: it then reads "Message removed"
-  canDelete={(m) => m.author.id === me.id || iOwnThisRoom} // only for answer 2 above
+  // Answer 1, two kinds:
+  onDeleteForMe={(messageId) => hideHere(messageId)} // gone from this device only
+  onDeleteForEveryone={(messageId) => removeForAll(messageId)} // mark it `redacted`: it reads "Message removed"
+  roomOwnerId={room.ownerId}
+  // Answers 2 and 3, one kind: onDelete={(messageId) => remove(messageId)} and canDelete={(m) => …}
   onAttach={(kind) => pick(kind)}
 />;
 ```
@@ -116,9 +123,17 @@ above the field. Copy copies the message's words. The app keeps the messages and
   it; Escape or a press outside closes it. The pill sits above the button (below when there is no room), inside the
   window, and holds 6 to 8: the person's most recent or most used first, then ❤️ 😂 🤔 🔥 👍 👎 😮 😢. The "more"
   button at its right end opens the full `EmojiPicker`.
-- **Delete** shows only where the app allows it (the author's own message, by default), never on a message still
-  sending or already removed. The first press turns the trash can red and says "Press again to delete"; a second press
-  within three seconds deletes. The app then removes the message or marks it `redacted`.
+- **Delete** shows only where the app allows it, never on a message still sending, removed or lost.
+  - **One kind** (`onDelete`, or only one of the two below): the first press turns the trash can red and says "Press
+    again to delete"; a second press within three seconds deletes.
+  - **Two kinds**: where both are allowed, the trash can opens a menu, "Delete for me" and "Delete for everyone" (in
+    red). Where only "for me" is (someone else's message), it is the one-kind press, "Delete for me".
+  - **Who may delete for everyone** is `deleteKinds`: the author, the person an agent works for (`onBehalfOf` on the
+    agent's author), and `roomOwnerId`. Anyone may delete any message for themselves.
+  - **Removed** (`redacted`, deleted for everyone): struck through, "Message removed", Reply only.
+  - **Lost** (`lost`, every person deleted it for themselves, like a file with no seeders): it keeps its place in the
+    conversation, replies and quotes still point at it, it reads "Message lost" in italics, and only Reply stays. The
+    app decides when a message is lost; Pearkit only shows it.
 - **Made things and approvals** (an agent's pictures, its "Use / Not yet" card) carry the set on themselves; the message
   holding them shows no second row.
 
@@ -143,7 +158,9 @@ Each of these happened in a real app. If you are sent back here, find yours, the
       order, and nothing of the app's own in that row.
 - [ ] The emoji button opens the pill above it; a pick reacts and closes it; a second press closes it; "more" opens
       every emoji; a reaction of mine is gold and a press takes it back; the heart arrives as `'+'`.
-- [ ] Delete: first press asks, second deletes; it is not offered on other people's messages unless the owner said so.
+- [ ] Delete as the owner answered: one kind asks once, then deletes; two kinds open "for me" and "for everyone", and
+      "for everyone" shows only on my messages, my agent's, or anyone's in a room I own. A lost message keeps its
+      place and its replies.
 - [ ] No copy of any of these pieces in the app; everything imported from `pearkit`.
 - [ ] Both themes.
 

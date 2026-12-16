@@ -222,3 +222,55 @@ export const AddLooks: Story = {
     </View>
   ),
 };
+
+const FRIEND: ChatAuthor = { id: 'friend', name: 'A friend' };
+const MY_AGENT: ChatAuthor = { id: 'my-agent', name: 'My agent', agent: true, onBehalfOf: 'me' };
+const ROOM: ChatMessage[] = [
+  { id: 'r1', author: FRIEND, ts: t0, text: 'This one nobody has any more.', lost: true },
+  { id: 'r2', author: FRIEND, ts: t0 + 20_000, text: 'Still answering it, though.', re: ['r1'] },
+  { id: 'r3', author: ME, ts: t0 + 40_000, text: 'Mine: for me, or for everyone.' },
+  { id: 'r4', author: MY_AGENT, ts: t0 + 60_000, text: "My agent's: it counts as mine." },
+];
+
+/**
+ * Two kinds of delete (the owner, 2026-12-16): for me (anyone, any message, this device only) and for everyone (its
+ * author, the person an agent works for, the room's owner). A message every person deleted is lost: its place and
+ * its replies stay, its words do not.
+ */
+export const DeleteKinds: Story = {
+  render: () => {
+    const Room = () => {
+      const [messages, setMessages] = useState<ChatMessage[]>(ROOM);
+      return (
+        <View
+          className="overflow-hidden rounded-card border border-overlay/[0.08] bg-background"
+          style={{ width: 420, height: 560 }}
+        >
+          <Chat
+            me={ME}
+            features={CHAT_ROOM}
+            messages={messages}
+            onSend={() => {}}
+            onReact={() => {}}
+            onDeleteForMe={(id) => setMessages((all) => all.filter((m) => m.id !== id))}
+            onDeleteForEveryone={(id) =>
+              setMessages((all) => all.map((m) => (m.id === id ? { ...m, text: '', redacted: true } : m)))
+            }
+          />
+        </View>
+      );
+    };
+    return <Room />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await expect(canvas.getAllByText('Message lost').length).toBeGreaterThanOrEqual(2); // in place, and in the quote
+    await expect(canvas.getAllByRole('button', { name: 'Delete…' })).toHaveLength(2); // mine and my agent's
+    await expect(canvas.getAllByRole('button', { name: 'Delete for me' })).toHaveLength(1); // the friend's reply
+    await userEvent.click(canvas.getAllByRole('button', { name: 'Delete…' })[0]!);
+    await userEvent.click(await page.findByRole('menuitem', { name: 'Delete for everyone' }));
+    await waitFor(() => expect(canvas.queryByText('Mine: for me, or for everyone.')).toBeNull());
+    await expect(canvas.getByText('Message removed')).toBeInTheDocument();
+  },
+};
