@@ -23,8 +23,13 @@ pearkit  AddMenu
 pearkit  AddMenuProps
 pearkit  AddStack
 pearkit  AddStackProps
+pearkit  AgentBadge
+pearkit  AgentBadgeProps
+pearkit  AgentChip
+pearkit  AgentChipProps
 pearkit  AgentMark
 pearkit  AgentMarkProps
+pearkit  AgentState
 pearkit  AppWindow
 pearkit  AppWindowProps
 pearkit  ApprovalCard
@@ -100,6 +105,7 @@ pearkit  DEFAULT_GRID_COLUMNS
 pearkit  DEFAULT_GRID_SIZE
 pearkit  DEFAULT_QUICK_EMOJI
 pearkit  DELETE_ARMED_MS
+pearkit  DEVICE_ICONS
 pearkit  DOCK_SIZES
 pearkit  DOUBLE_PRESS_MS
 pearkit  DangerZone
@@ -114,6 +120,14 @@ pearkit  DebugNotesStorage
 pearkit  DebugRecorder
 pearkit  DebugTrace
 pearkit  DescribeFn
+pearkit  DeviceCarousel
+pearkit  DeviceCarouselProps
+pearkit  DeviceChoice
+pearkit  DeviceKind
+pearkit  DeviceMark
+pearkit  DeviceMarkProps
+pearkit  DeviceTile
+pearkit  DeviceTileProps
 pearkit  DeviceToggle
 pearkit  DeviceToggleProps
 pearkit  DeviceToggleSize
@@ -181,6 +195,7 @@ pearkit  Filmstrip
 pearkit  FilmstripCell
 pearkit  FilmstripFrame
 pearkit  FilmstripProps
+pearkit  FlowStep
 pearkit  FoldedAsk
 pearkit  FolderTab
 pearkit  FolderTabPage
@@ -239,6 +254,8 @@ pearkit  KeyValueList
 pearkit  KeyValueListProps
 pearkit  KeyValueRow
 pearkit  KeyValueRowProps
+pearkit  KeyboardSheet
+pearkit  KeyboardSheetProps
 pearkit  LIST_ROW_HEIGHT
 pearkit  LIST_THUMB
 pearkit  LevelMeter
@@ -319,6 +336,8 @@ pearkit  PearkitWindowBridge
 pearkit  PearkitWindowState
 pearkit  PeerChip
 pearkit  PeerChipProps
+pearkit  PersonChip
+pearkit  PersonChipProps
 pearkit  PinButton
 pearkit  PinButtonProps
 pearkit  PinnablePanel
@@ -470,6 +489,8 @@ pearkit  StatusPill
 pearkit  StatusPillProps
 pearkit  StatusTone
 pearkit  Step
+pearkit  StepFlow
+pearkit  StepFlowProps
 pearkit  StepKind
 pearkit  StoppedNote
 pearkit  Switch
@@ -491,6 +512,7 @@ pearkit  ThemeInput
 pearkit  ThemeOverrides
 pearkit  ThemeProvider
 pearkit  ThemeProviderProps
+pearkit  ThemeTones
 pearkit  Thumbnail
 pearkit  ThumbnailProps
 pearkit  TimeRange
@@ -606,8 +628,10 @@ pearkit  createUnavailableRecorder
 pearkit  createWebRecorder
 pearkit  darkTheme
 pearkit  dayLabel
+pearkit  defaultTones
 pearkit  describeShareState
 pearkit  describeSpread
+pearkit  deviceKind
 pearkit  dockSpace
 pearkit  domPath
 pearkit  downloadPie
@@ -757,6 +781,7 @@ pearkit  unreadCount
 pearkit  updateAge
 pearkit  useDebugNotes
 pearkit  useFileItems
+pearkit  useKeyboardInset
 pearkit  useMicLevel
 pearkit  useOrderedSelection
 pearkit  useSidebar
