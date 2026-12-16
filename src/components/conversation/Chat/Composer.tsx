@@ -7,6 +7,8 @@ import { IconButton } from '@/components/buttons/IconButton/IconButton';
 import { Text } from '@/components/foundations/Text/Text';
 import { VoiceButton } from '@/components/input/VoiceInput/VoiceButton';
 import type { VoiceInputOptions } from '@/components/input/VoiceInput/useVoiceInput';
+import { RefChips } from './RefChip';
+import type { ChatRef } from './refsLogic';
 import { appendSpoken } from '@/components/input/VoiceInput/voiceLogic';
 
 const LINE = 21; // one line of the field
@@ -22,6 +24,12 @@ export interface ComposerProps {
   /** Who is being answered: shown above the field, with a mark to stop answering. */
   replyTo?: { name: string; text: string } | null;
   onCancelReply?: () => void;
+  /** The things the next message is about (sent to the chat, dragged in): chips above the field. */
+  refs?: readonly ChatRef[];
+  /** The × on a chip: the message is no longer about it. */
+  onRemoveRef?: (ref: ChatRef) => void;
+  /** A double click on a chip: go back to the thing. */
+  onOpenRef?: (ref: ChatRef) => void;
   /** Shows a paperclip inside the field, at its right end, that calls this (to pick a file). */
   onAttach?: () => void;
   /**
@@ -41,6 +49,14 @@ export interface ComposerProps {
    * field after what is there. Nothing is sent until Send. The app supplies `transcribe` (Pearkit holds no key).
    */
   voice?: Omit<VoiceInputOptions, 'onText'>;
+  /**
+   * Said above the field while the microphone listens, when the app gathers what is pressed meanwhile ("Listening:
+   * press things to add them to this message · Esc cancels"). Left out, nothing is said.
+   */
+  listeningHint?: string;
+  /** An answer is coming: with the field empty, Send turns into Stop, which calls this. */
+  onStop?: () => void;
+  busy?: boolean;
   /** Tighter, for a sidebar. */
   compact?: boolean;
   /** Focus the field when it appears. */
@@ -64,6 +80,9 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
     placeholder = 'Message',
     replyTo,
     onCancelReply,
+    refs,
+    onRemoveRef,
+    onOpenRef,
     onAttach,
     add,
     maxLines = 6,
@@ -71,6 +90,9 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
     leading,
     trailing,
     voice,
+    listeningHint,
+    onStop,
+    busy,
     compact,
     autoFocus,
     className,
@@ -82,6 +104,7 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
   const theme = useTheme();
   const [height, setHeight] = useState(LINE);
   const [focused, setFocused] = useState(false);
+  const [listening, setListening] = useState(false);
   const inner = useRef<React.ComponentRef<typeof TextInput>>(null);
   const web = Platform.OS === 'web';
   // A phone's browser zooms the page when a field's text is under 16px; with a mouse the field matches the messages.
@@ -112,6 +135,12 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
             <IconButton icon="close" size="xs" accessibilityLabel="Cancel the reply" onPress={onCancelReply} />
           ) : null}
         </View>
+      ) : null}
+      <RefChips refs={refs} onOpen={onOpenRef} onRemove={onRemoveRef} className="px-3 pt-2" />
+      {listening && listeningHint ? (
+        <Text variant="micro" tone="subtle" className="px-3 pt-2" numberOfLines={1} accessibilityLiveRegion="polite">
+          {listeningHint}
+        </Text>
       ) : null}
       <View className="flex-row items-end gap-1.5" style={{ padding: compact ? 8 : 10 }}>
         {leading}
@@ -200,17 +229,40 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
         </View>
         {trailing}
         {voice ? (
-          <VoiceButton {...voice} size={buttonSize} onText={(text) => onChangeText(appendSpoken(value, text))} />
+          <VoiceButton
+            {...voice}
+            size={buttonSize}
+            onText={(text) => onChangeText(appendSpoken(value, text))}
+            onStart={() => {
+              setListening(true);
+              voice.onStart?.();
+            }}
+            onStop={(why) => {
+              setListening(false);
+              voice.onStop?.(why);
+            }}
+          />
         ) : null}
-        <IconButton
-          icon="arrow-up"
-          size={buttonSize}
-          variant="solid"
-          disabled={!can}
-          accessibilityLabel={sending ? 'Sending' : 'Send'}
-          accessibilityState={{ disabled: !can, busy: !!sending }}
-          onPress={send}
-        />
+        {busy && onStop && !value.trim() ? (
+          <IconButton
+            icon="stop-circle"
+            size={buttonSize}
+            variant="subtle"
+            accessibilityLabel="Stop"
+            tooltip="Stop"
+            onPress={onStop}
+          />
+        ) : (
+          <IconButton
+            icon="arrow-up"
+            size={buttonSize}
+            variant="solid"
+            disabled={!can}
+            accessibilityLabel={sending ? 'Sending' : 'Send'}
+            accessibilityState={{ disabled: !can, busy: !!sending }}
+            onPress={send}
+          />
+        )}
       </View>
     </View>
   );

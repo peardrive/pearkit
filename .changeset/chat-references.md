@@ -1,0 +1,5 @@
+---
+'pearkit': minor
+---
+
+**References in the chat** ("reply to anything"): the things on screen a message is about. `ChatRef` (`subject`, `kind`, `label`, `detail`, `preview`, `data`) is the contract's reference. A thing sent to the chat waits above the `Composer`'s field as a chip (`refs`, `onRemoveRef`, `onOpenRef`): its picture, its name, a quiet line, and a × to take it out. Sent, the chips ride on the message (`ChatMessage.refs`, drawn by `MessageRow` above its words; `MessageList` takes `onOpenRef`). A double click on a chip (a double tap), or Show in place on its right-click, goes back to the thing. `RefChip`/`RefChips` draw them; `RefDrag` and `RefDrop` drag a thing into a chat on the web and in Electron under `REF_MIME` (`application/x-pearkit-ref`), never mixed with files dragged in from the desktop (which go to `onFiles`). `addRef`, `removeRef`, `hasRef` keep the list (`hasRef` keeps the thing's outline on while it waits); `parseRef` reads one back from a drop; `withAbout(text, refs)` writes the `[About: …]` lines the agent reads, in the app's own words if it passes them.

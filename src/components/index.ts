@@ -140,6 +140,7 @@ export * from './feedback/SyncBubble/SyncBubble';
 export * from './files/SpreadMark';
 export * from './input/VoiceInput/VoiceButton';
 export * from './input/VoiceInput/useVoiceInput';
+export * from './input/VoiceInput/askFirst';
 export { appendSpoken, voiceErrorWords, type VoiceState } from './input/VoiceInput/voiceLogic';
 export * from './conversation/AddMenu/AddMenu';
 export * from './conversation/AddMenu/AddStack';
@@ -155,3 +156,23 @@ export {
 } from './conversation/AddMenu/addMenuLogic';
 export * from './buttons/PinButton/PinButton';
 export * from './frame/PinnablePanel/PinnablePanel';
+// Emoji reactions: the one row, add button and box every app uses
+export * from './conversation/EmojiReactions/EmojiReactions';
+export * from './conversation/EmojiReactions/ReactionRow';
+export * from './conversation/EmojiReactions/ReactionBox';
+export {
+  LIKE as REACTION_LIKE,
+  REACTION_SET,
+  isHeart,
+  mergeReactions,
+  pillReactions,
+  reactedByMe,
+  reactionTotal,
+  sendReaction,
+  showReaction,
+  toggleReaction,
+  type Reaction,
+  type ReactionAnchor,
+} from './conversation/EmojiReactions/reactionsLogic';
+// Reply to anything: the right-click menu that fits the thing clicked
+export * from './buttons/ContextMenu/ContextMenu';

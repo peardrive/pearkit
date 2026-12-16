@@ -24,6 +24,8 @@ export const solidIcon: Partial<Record<IconName, IconName>> = {
   document: 'document-solid',
   'document-fill': 'document-solid',
   edit: 'pencil-solid',
+  emoji: 'emoji-solid',
+  'emoji-add': 'emoji-add-solid',
   export: 'export-solid',
   filter: 'funnel-solid',
   folder: 'folder-solid',

@@ -14,6 +14,7 @@ import { cn } from '@/utils/cn';
 import { useTheme } from '@/theme/ThemeProvider';
 import { themeToCssVariables } from '@/theme/createTheme';
 import { renderIcon, type IconSource } from '@/icons/Icon';
+import type { ColorToken } from '@/theme/tokens';
 import { Button, type ButtonSize, type ButtonVariant } from '@/components/buttons/Button/Button';
 import { IconButton, type IconButtonSize, type IconButtonVariant } from '@/components/buttons/IconButton/IconButton';
 import { Text } from '@/components/foundations/Text/Text';
@@ -31,6 +32,10 @@ export type MenuItem =
       disabled?: boolean;
       /** The keyboard shortcut, shown quietly at the right (`⌘C`). */
       shortcut?: string;
+      /** The menu's main action (a context menu's Send to chat or Reply): bold, its icon in the primary colour. */
+      lead?: boolean;
+      /** The icon's colour, when it says something (Use this: `success`). */
+      iconTone?: ColorToken;
       onSelect: () => void;
     }
   | { key: string; separator: true };
@@ -123,9 +128,13 @@ export function Menu({ open, onClose, items, anchor, align = 'left', width = 220
                 )}
                 style={{ height: ROW }}
               >
-                {renderIcon(it.icon, { size: 15, tone: it.danger ? 'danger' : 'icon-strong' })}
+                {renderIcon(it.icon, {
+                  size: 15,
+                  tone: it.danger ? 'danger' : (it.iconTone ?? (it.lead ? 'primary' : 'icon-strong')),
+                })}
                 <Text
                   variant="body-sm"
+                  weight={it.lead ? 'bold' : undefined}
                   tone={it.danger ? 'danger' : 'foreground'}
                   numberOfLines={1}
                   className="min-w-0 flex-1"
