@@ -1,6 +1,6 @@
 {
   "name": "pearkit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Universal, themeable UI kit",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
