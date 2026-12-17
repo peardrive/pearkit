@@ -360,3 +360,47 @@ export const DeleteKinds: Story = {
     await expect(canvas.getByText('Message removed')).toBeInTheDocument();
   },
 };
+
+const NAME_LINE: ChatMessage[] = [
+  { id: 'w1', author: FRIEND, ts: t0, text: 'A person: their mark and name over the run, in their own colour.' },
+  {
+    id: 'w2',
+    author: FRIEND,
+    ts: t0 + 10_000,
+    text: 'The second of the run has no name line, and runs the full width.',
+  },
+  { id: 'w3', author: AGENT, ts: t0 + 30_000, text: 'An agent: its mark, and its name in the primary.' },
+  { id: 'w4', author: ME, ts: t0 + 50_000, text: 'Mine: on the right, no name line.' },
+];
+
+/**
+ * Name line (the owner, 2026-12-16, "More words on the screen"): no avatar column; the first message of a run has a
+ * small line with the author's mark (18) and name in their colour; the bubbles reach the whole width; the words are
+ * 10% bigger (`textScale: 1.1`). Everything under a message is the same set as in every other look.
+ */
+export const NameLine: Story = {
+  render: () => (
+    <View
+      className="overflow-hidden rounded-card border border-overlay/[0.08] bg-background"
+      style={{ width: 420, height: 560 }}
+    >
+      <Chat
+        me={ME}
+        features={{ ...CHAT_ROOM, avatars: 'line', textScale: 1.1 }}
+        messages={NAME_LINE}
+        onSend={() => {}}
+        onReact={() => {}}
+        onAuthorPress={() => {}}
+      />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: "Open A friend's profile" })).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: "Open Opus 5.5's profile" })).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: "Open You's profile" })).toBeNull();
+    await expect(canvas.getAllByText('A friend')).toHaveLength(1); // once for the run of two
+    const words = canvas.getByText('A person: their mark and name over the run, in their own colour.');
+    await expect(getComputedStyle(words).fontSize).toBe('15.4px');
+  },
+};

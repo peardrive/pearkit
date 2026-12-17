@@ -51,6 +51,14 @@ Reply, Copy and Delete are icons (`reply-solid`, `copy-solid`, `trash-solid`); t
 > 3. **One kind, its author and the room's owner** (`onDelete` with `canDelete`).
 > 4. **Nobody** (`features.delete: false`).
 
+> **Where should it show who is talking?**
+>
+> 1. **An avatar column** (`avatars: 'column'`, the default): the picture or the agent's mark beside each run, the
+>    name over its first message.
+> 2. **Name line** (`avatars: 'line'`, `textScale: 1.1`): no column; a small line over the first message of a run
+>    with the author's mark and name in their colour; the bubbles reach the whole width and the words are 10% bigger.
+>    More words on the screen (rKeyChat, the owner's pick, 2026-12-16).
+
 > **Which add button should the message field have?** (the question in `../AddMenu/USING.md`)
 
 Write the answers in the app's own `AGENTS.md`, dated, so the next agent does not ask again. Nothing else here is a
@@ -134,6 +142,10 @@ above the field. Copy copies the message's words. The app keeps the messages and
   - **Lost** (`lost`, every person deleted it for themselves, like a file with no seeders): it keeps its place in the
     conversation, replies and quotes still point at it, it reads "Message lost" in italics, and only Reply stays. The
     app decides when a message is lost; Pearkit only shows it.
+- **Name line** (`avatars="line"` on `MessageList` or `MessageRow`, `features.avatars` on `Chat`): the mark is
+  18 px (the agent's mark for an agent, `Avatar` for a person); an agent's name is in the primary, a person's in a
+  steady colour of their own (`personColor`), never green. Mine has no name line. A press on the mark or the name is
+  `onAuthorPress`. Everything else under and inside the message is the same set as in the column look.
 - **Made things and approvals** (an agent's pictures, its "Use / Not yet" card) carry the set on themselves; the message
   holding them shows no second row.
 
@@ -148,12 +160,14 @@ Each of these happened in a real app. If you are sent back here, find yours, the
 3. **Emoji used as icons or labels** (a smiley emoji for the button, a wastebasket emoji for Delete). The button is the `emoji-add` icon.
 4. **Copies of Pearkit pieces kept in the app** (`pending-pearkit/MessageRow.tsx` and others), because the app's Pearkit
    was an old checkout. Update the app's Pearkit (below); if something really is missing, add it to Pearkit.
-5. **A different set in each place** (one way under messages, another under posts). It is one set everywhere:
+5. **A message row of the app's own for a new look** (rKeyChat, 2026-12-16: `WideRow`, a sketch of the Name line
+   drawn through `renderMessage`). A look the owner picks is added to Pearkit's `MessageRow`; the app passes a prop.
+6. **A different set in each place** (one way under messages, another under posts). It is one set everywhere:
    `MessageActions` wherever a person can react.
 
 ## Before calling it done
 
-- [ ] The owner was asked who may delete and which add button; the answers are in the app's `AGENTS.md`.
+- [ ] The owner was asked who may delete, where it shows who is talking, and which add button; the answers are in the app's `AGENTS.md`.
 - [ ] Under every message, always visible: reactions, emoji button, line, Reply, Copy, Delete (where allowed), in that
       order, and nothing of the app's own in that row.
 - [ ] The emoji button opens the pill above it; a pick reacts and closes it; a second press closes it; "more" opens

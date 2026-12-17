@@ -28,6 +28,8 @@ export type MessageListRowProps = Pick<
   | 'renderText'
   | 'below'
   | 'foldLines'
+  | 'avatars'
+  | 'textScale'
   | 'onDeleteForMe'
   | 'onDeleteForEveryone'
 >;
