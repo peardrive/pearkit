@@ -7,6 +7,8 @@ import { Avatar } from '@/components/people/Avatar/Avatar';
 import { EmojiBar } from '@/components/input/EmojiPicker/EmojiPicker';
 import { IconButton } from '@/components/buttons/IconButton/IconButton';
 import { Text } from '@/components/foundations/Text/Text';
+import { useTheme } from '@/theme/ThemeProvider';
+import type { Theme } from '@/theme/tokens';
 import { SelectionReply } from './SelectionReply';
 import { Attachments } from './Attachments';
 import { MarkdownText } from '@/components/foundations/MarkdownText/MarkdownText';
@@ -26,6 +28,25 @@ import { QUICK_REACTIONS, type ChatAttachment, type ChatAuthor, type ChatMessage
 
 export type ChatLook = 'bubbles' | 'flat';
 
+/**
+ * Where who is talking shows: `column`, the avatar in a column beside every run (the default); `line`, "Name line"
+ * (the owner, 2026-12-16): no column, a small line over the first message of a run with the author's mark and name,
+ * and the bubble the whole width, so more words fit on the screen.
+ */
+export type ChatAvatars = 'column' | 'line';
+
+/** A person's own colour for their name: steady for an id, never the primary (the agents' colour). */
+export function personColor(id: string, theme: Theme): string {
+  // Light on a dark page, deep on a light one, so a name always reads; none of them green.
+  const colors =
+    theme.scheme === 'light'
+      ? ['#b4531a', '#2563c9', '#7c4dcc', '#b8326f', '#0f7a8a', '#9a6a00']
+      : ['#f0a46a', '#6fb6ff', '#b9a3ff', '#e98bd0', '#6fd6d0', '#f0d35b'];
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return colors[(h >>> 0) % colors.length]!;
+}
+
 export interface MessageRowProps {
   message: ChatMessage;
   /** Written by the person using the app: tinted with the primary, and on the right in `bubbles`. */
@@ -40,6 +61,10 @@ export interface MessageRowProps {
   look?: ChatLook;
   /** Tighter spacing and smaller type, for a sidebar. */
   compact?: boolean;
+  /** Where who is talking shows (`ChatAvatars`). Default `column`. */
+  avatars?: ChatAvatars;
+  /** Make the words bigger or smaller: 1.1 is 10% bigger (the Name line look). Default 1. */
+  textScale?: number;
   /** The time under the last message of a group. Default true. */
   showTime?: boolean;
   /** Offered on the action strip and on the reaction pills. Without it there are no reactions to press. */
@@ -121,6 +146,8 @@ export function MessageRow({
   quoted = [],
   look = 'bubbles',
   compact,
+  avatars = 'column',
+  textScale = 1,
   showTime = true,
   onReact,
   onReply,
@@ -155,6 +182,7 @@ export function MessageRow({
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const body = useRef<React.ComponentRef<typeof View>>(null);
+  const theme = useTheme();
   const web = Platform.OS === 'web';
 
   if (m.system) {
@@ -169,7 +197,9 @@ export function MessageRow({
 
   const bubbles = look === 'bubbles';
   const right = !!mine && bubbles;
+  const line = avatars === 'line';
   const avatar = compact ? 22 : 28;
+  const lineMark = compact ? 16 : 18;
   const under = actions === 'under';
   const hasActions = !under && (!!onReact || !!onReply || !!onMore || !m.redacted);
   const reactions = under ? [] : (m.reactions ?? []).filter((r) => r.count > 0);
@@ -185,11 +215,48 @@ export function MessageRow({
   };
 
   const content = (
-    <View ref={body} className={cn(bubbles ? 'max-w-[92%]' : 'min-w-0 flex-1', right ? 'items-end' : 'items-start')}>
+    <View
+      ref={body}
+      className={cn(
+        bubbles ? (line ? 'max-w-full' : 'max-w-[92%]') : 'min-w-0 flex-1',
+        right ? 'items-end' : 'items-start',
+      )}
+    >
       {onReplyToSelection && !m.redacted ? (
         <SelectionReply containerRef={body} onReply={(text) => onReplyToSelection(m, text)} />
       ) : null}
-      {first && !right ? (
+      {first && !right && line ? (
+        // Name line: the mark and the name over the run, in the author's colour.
+        <View className="flex-row items-center gap-2 pb-1">
+          <Pressable
+            onPress={onAuthorPress ? () => onAuthorPress(m.author) : undefined}
+            disabled={!onAuthorPress}
+            hitSlop={6}
+            className="flex-row items-center gap-1.5"
+            accessibilityRole={onAuthorPress ? 'button' : undefined}
+            accessibilityLabel={onAuthorPress ? `Open ${m.author.name}'s profile` : m.author.name}
+          >
+            {m.author.agent ? (
+              <AgentMark size={lineMark} />
+            ) : (
+              <Avatar seed={m.author.id} size={lineMark} label={m.author.name.slice(0, 1)} />
+            )}
+            <Text
+              variant="caption"
+              weight="semibold"
+              tone={m.author.agent ? 'primary-text' : undefined}
+              style={m.author.agent ? undefined : { color: personColor(m.author.id, theme) }}
+            >
+              {m.author.name}
+            </Text>
+          </Pressable>
+          {!bubbles && showTime ? (
+            <Text variant="micro" tone="subtle">
+              {messageTime(m.ts)}
+            </Text>
+          ) : null}
+        </View>
+      ) : first && !right ? (
         <View className="flex-row items-baseline gap-2 pb-0.5">
           <Pressable
             onPress={onAuthorPress ? () => onAuthorPress(m.author) : undefined}
@@ -251,7 +318,10 @@ export function MessageRow({
               variant={compact ? 'body-sm' : 'body'}
               tone="subtle"
               className="italic"
-              style={{ lineHeight: compact ? 18 : 19 }}
+              style={{
+                lineHeight: Math.round((compact ? 18 : 19) * textScale),
+                fontSize: textScale === 1 ? undefined : (compact ? 13.5 : 14) * textScale,
+              }}
               accessibilityLabel="Message lost: nobody has it any more"
             >
               {text}
@@ -262,7 +332,10 @@ export function MessageRow({
               tone="subtle"
               selectable
               className="line-through"
-              style={{ lineHeight: compact ? 18 : 19 }}
+              style={{
+                lineHeight: Math.round((compact ? 18 : 19) * textScale),
+                fontSize: textScale === 1 ? undefined : (compact ? 13.5 : 14) * textScale,
+              }}
             >
               {text}
             </Text>
@@ -278,10 +351,11 @@ export function MessageRow({
                   onLinkPress={onLinkPress}
                   onCopyCode={onCopy}
                   renderText={renderText ? (t) => renderText(t, m) : undefined}
+                  scaleBy={textScale}
                 />
               );
               return foldLines && !m.streaming ? (
-                <MessageFold lines={foldLines} lineHeight={compact ? 18 : 21}>
+                <MessageFold lines={foldLines} lineHeight={Math.round((compact ? 18 : 21) * textScale)}>
                   {words}
                 </MessageFold>
               ) : (
@@ -502,7 +576,7 @@ export function MessageRow({
       // 2 px between the bubbles of a group, 10 px between groups (8 when compact).
       style={[{ paddingTop: first ? (compact ? 8 : 10) : 2 }, style]}
     >
-      {!right ? (
+      {!right && !line ? (
         <View style={{ width: avatar }}>
           {first ? (
             // the picture opens the profile: a bot's settings, a person's devices

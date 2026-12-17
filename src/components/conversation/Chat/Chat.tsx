@@ -132,6 +132,8 @@ export interface ChatProps {
   onDeleteForEveryone?: (messageId: string) => void;
   /** The room's owner: may delete any message for everyone. */
   roomOwnerId?: string;
+  /** An author's mark or name was pressed: open their profile. */
+  onAuthorPress?: (author: ChatAuthor) => void;
   /** A made thing's right-click, when the app wants other items than Reply, Use this and Copy. */
   madeMenu?: (made: ChatMade, message: ChatMessage) => MenuItem[];
   /** Shown above the messages (a load-older line, a notice). */
@@ -201,6 +203,7 @@ export function Chat({
   onDeleteForMe,
   onDeleteForEveryone,
   roomOwnerId,
+  onAuthorPress,
   header,
   className,
   style,
@@ -283,6 +286,8 @@ export function Chat({
         messages={messages}
         currentUserId={me.id}
         look={f.look}
+        avatars={f.avatars}
+        textScale={f.textScale}
         compact={f.compact}
         showDays={f.days}
         showTimes={f.times}
@@ -307,6 +312,7 @@ export function Chat({
         onDeleteForMe={f.delete ? onDeleteForMe : undefined}
         onDeleteForEveryone={f.delete ? onDeleteForEveryone : undefined}
         roomOwnerId={roomOwnerId}
+        onAuthorPress={onAuthorPress}
         emptyState={empty}
         header={header}
         footer={

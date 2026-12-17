@@ -1,3 +1,5 @@
+import type { ChatAvatars } from './MessageRow';
+
 /** The add button's version: `stack` (Dock fan, grid or list by room), `list` (always the list), `menu` (familiar). */
 export type AddLook = 'stack' | 'list' | 'menu';
 
@@ -11,6 +13,13 @@ export interface ChatFeatures {
   look: 'bubbles' | 'flat';
   /** Tighter, for a sidebar. */
   compact: boolean;
+  /**
+   * Where who is talking shows: `column`, an avatar beside every run; `line`, "Name line": the mark and the name over
+   * the run, no column, the bubbles the whole width. The app's builder picks; an agent asks (Chat/USING.md).
+   */
+  avatars: ChatAvatars;
+  /** The words this much bigger: 1.1 is 10% (the Name line look takes it). Default 1. */
+  textScale: number;
   times: boolean;
   /** Lines between days. */
   days: boolean;
@@ -41,6 +50,8 @@ export interface ChatFeatures {
 export const CHAT_SIDEBAR: ChatFeatures = {
   look: 'bubbles',
   compact: true,
+  avatars: 'column',
+  textScale: 1,
   times: false,
   days: false,
   reactions: true,
@@ -58,6 +69,8 @@ export const CHAT_SIDEBAR: ChatFeatures = {
 export const CHAT_ROOM: ChatFeatures = {
   look: 'bubbles',
   compact: false,
+  avatars: 'column',
+  textScale: 1,
   times: true,
   days: true,
   reactions: true,

@@ -69,6 +69,7 @@ pearkit  CardProps
 pearkit  Chat
 pearkit  ChatAttachment
 pearkit  ChatAuthor
+pearkit  ChatAvatars
 pearkit  ChatFeatures
 pearkit  ChatLook
 pearkit  ChatMade
@@ -721,6 +722,7 @@ pearkit  paintWaveform
 pearkit  parseInline
 pearkit  parseMarkdown
 pearkit  parseRef
+pearkit  personColor
 pearkit  pieSlice
 pearkit  pillReactions
 pearkit  pinBallCenterY
