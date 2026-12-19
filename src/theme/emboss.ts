@@ -76,3 +76,18 @@ export function embossPad(theme: Theme, { active, primary }: EmbossPadOptions = 
     boxShadow: `inset 0px 1px 1.5px rgba(255,255,255,${light}), inset 0px -1px 1.5px rgba(0,0,0,${dark}), ${drop}`,
   } as ViewStyle;
 }
+
+/**
+ * The finish of an embossed glyph with a sheen (the owner, 2026-12-13: "embossed, filled, and clean icons … the modern
+ * element … I've liked in the most recent icons", the gilded marks): the emboss, plus a thin rim of the glyph's own
+ * colour darkened, a sheen of white over its top half, and a soft drop shadow. Softer than the gilded look, so it can
+ * be on every icon. Change a number here and every sheened icon of every app follows.
+ */
+export const sheenFinish = {
+  /** The sheen: white at `top` opacity at the top edge, gone by `reach` of the way down, the whole drawn at `opacity`. */
+  sheen: { top: 0.9, reach: 0.55, opacity: 0.34 },
+  /** The rim: the glyph's colour darkened by `darken`, at `opacity`, a `width`th of the glyph's square wide. */
+  rim: { darken: 0.5, opacity: 0.42, width: 1 / 52 },
+  /** The drop shadow at 24 px (scaled with the size): `dy` px down, `blur` px soft, black at `opacity`. */
+  shadow: { dy: 1.2, blur: 1.4, opacity: 0.45 },
+} as const;

@@ -7,6 +7,8 @@ export interface ThemeOverrides {
   colors?: Partial<ThemeColors>;
   fonts?: Partial<ThemeFonts>;
   tones?: Partial<ThemeTones>;
+  /** The light of a chosen thing (`defaultLight`'s numbers this theme changes). */
+  light?: Theme['light'];
 }
 
 /**
@@ -24,6 +26,7 @@ export function createTheme(base: Theme = darkTheme, overrides: ThemeOverrides =
     name: overrides.name ?? `${base.name}-custom`,
     scheme: overrides.scheme ?? base.scheme,
     colors: { ...base.colors, ...overrides.colors },
+    ...(base.light || overrides.light ? { light: { ...base.light, ...overrides.light } } : {}),
     fonts: {
       ...base.fonts,
       ...overrides.fonts,

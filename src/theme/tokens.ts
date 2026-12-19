@@ -94,6 +94,8 @@ export interface Theme {
   fonts: ThemeFonts;
   /** App-wide tone choices; missing ones fall back to `defaultTones`. */
   tones?: Partial<ThemeTones>;
+  /** The light of a chosen thing, where this theme differs from `defaultLight` (see `light.ts`). */
+  light?: Partial<import('./light').LightLook>;
 }
 
 export const fontWeightValue: Record<FontWeightName, '400' | '500' | '600' | '700'> = {

@@ -171,6 +171,7 @@ pearkit  EmptyStateProps
 pearkit  EngineReading
 pearkit  EnterKey
 pearkit  FILE_VIEW_CHOICES
+pearkit  FOCUS_LIGHT_CSS
 pearkit  FileExpandedRow
 pearkit  FileGridCell
 pearkit  FileHeader
@@ -201,6 +202,7 @@ pearkit  FilmstripCell
 pearkit  FilmstripFrame
 pearkit  FilmstripProps
 pearkit  FlowStep
+pearkit  FocusLight
 pearkit  FoldedAsk
 pearkit  FolderTab
 pearkit  FolderTabPage
@@ -267,10 +269,14 @@ pearkit  LIST_THUMB
 pearkit  LOST_MESSAGE_WORDS
 pearkit  LevelMeter
 pearkit  LevelMeterProps
+pearkit  LightLook
 pearkit  LinearGradient
 pearkit  LinearGradientProps
 pearkit  LinkField
 pearkit  LinkFieldProps
+pearkit  LitEdge
+pearkit  LitOptions
+pearkit  LitState
 pearkit  MICROPHONE_REFUSED
 pearkit  MadeTile
 pearkit  MadeTileProps
@@ -639,6 +645,7 @@ pearkit  createUnavailableRecorder
 pearkit  createWebRecorder
 pearkit  darkTheme
 pearkit  dayLabel
+pearkit  defaultLight
 pearkit  defaultTones
 pearkit  deleteKinds
 pearkit  describeShareState
@@ -694,7 +701,13 @@ pearkit  isGalleryItem
 pearkit  isHeart
 pearkit  isWholeRange
 pearkit  joinLines
+pearkit  lightCssVariables
+pearkit  lightOf
+pearkit  lightShadow
 pearkit  lightTheme
+pearkit  lit
+pearkit  litEdgeShadow
+pearkit  litLayer
 pearkit  looksLikeFolder
 pearkit  madeAgo
 pearkit  madeRef
@@ -750,6 +763,7 @@ pearkit  sendFirst
 pearkit  sendLast
 pearkit  sendReaction
 pearkit  setClipboardWriter
+pearkit  setKeysInUse
 pearkit  shade
 pearkit  shareBarColorsFrom
 pearkit  shareBarFill
@@ -758,6 +772,7 @@ pearkit  shareStateToggle
 pearkit  shareStateTone
 pearkit  shareStateWord
 pearkit  shareStatusMeta
+pearkit  sheenFinish
 pearkit  shortPath
 pearkit  showReaction
 pearkit  solidIcon
