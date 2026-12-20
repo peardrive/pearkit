@@ -162,7 +162,7 @@ export function MediaPlayer({
 
   const [reading, setReading] = useState<EngineReading>(EMPTY_READING);
   const [speed, setSpeed] = useState(NORMAL_SPEED);
-  const lines = menuLines(kind, { audioTracks: engineHasAudioTracks(engine) }).filter((l) => !hideLines?.includes(l));
+  const lines = menuLines(kind, { audioTracks: engineHasAudioTracks(engine) }, hideLines);
   const noLoop = !!hideLines?.includes('loop');
   const [menuOpen, setMenuOpen] = useState(defaultMenuOpen && lines.length > 0);
   const menuRise = useRef(new Animated.Value(defaultMenuOpen ? 1 : 0)).current;
