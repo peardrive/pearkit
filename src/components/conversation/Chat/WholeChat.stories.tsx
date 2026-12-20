@@ -5,6 +5,8 @@ import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { toggleReaction, type Reaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
 import { Text } from '@/components/foundations/Text/Text';
 import { Chat, CHAT_ROOM, CHAT_SIDEBAR, type ChatProps } from './Chat';
+import { askWords, HOLD_MS } from './heldLogic';
+import { WorkLine } from './WorkLine';
 import { addRef, removeRef, type ChatRef } from './refsLogic';
 import type { ChatMade } from './madeLogic';
 import type { ChatAuthor, ChatMessage, ChatReaction } from './types';
@@ -144,7 +146,7 @@ const meta: Meta<typeof Chat> = {
     docs: {
       description: {
         component:
-          "**The whole chat**, for an app that wants it without placing the pieces: the messages, each with the reactions given, one emoji button, Reply, Copy and Delete (mine only, asked once) under it (nothing else); an agent's options as buttons; what it made as pictures (`MadeTile`, Use only on the right-click and only with `onUseMade`); its approval ask as a one-line card; and the `Composer` with the references waiting above the field, the add button inside it, the microphone (with `transcribe`; `askMicrophone` asks the system first) and Send, which turns into Stop while `busy`. `features` switches what it shows (`CHAT_SIDEBAR`, `CHAT_ROOM`, or `chatFeatures({...})`). It keeps only what is being written and answered: the messages, the references and the network are the app's.",
+          "**The whole chat**, for an app that wants it without placing the pieces. A message at rest is its words and, on its bottom right edge, the reactions it was given: nothing else. A hold (a touch screen) or a plain click (a pointer) opens it (`HeldMessage`): its author over it, one line of emoji, then a small list: when it was posted, Reply, Copy, Details (a whole page, `MessageDetails`), Delete (asked in the same list). Around the messages: an agent's options as buttons; what it made as pictures (`MadeTile`, Use only on the right-click and only with `onUseMade`); its approval ask as a one-line card; and the `Composer` with the references waiting above the field, what an agent is doing on its top edge (`workLine`, a `WorkLine`), the add button inside it, the microphone (with `transcribe`; `askMicrophone` asks the system first) and Send, which turns into Stop while `busy`. `features` switches what it shows (`CHAT_SIDEBAR`, `CHAT_ROOM`, or `chatFeatures({...})`); `tools: 'under'` is the older way, the tools under every message. It keeps only what is being written and answered: the messages, the references and the network are the app's.",
       },
     },
   },
@@ -197,9 +199,71 @@ export const AConversation: Story = {
   },
 };
 
-/** Delete under my own message only: the first press asks, the second deletes. */
+/** Opens the message that has these words: a click here, a hold on a touch screen. */
+/** Opens a message as the person would: a click with a pointer, a hold where the first pointer is a finger. */
+const hold = async (canvasElement: HTMLElement, words: string | RegExp) => {
+  const page = within(canvasElement.ownerDocument.body);
+  const target = within(canvasElement).getByText(words);
+  if (globalThis.matchMedia?.('(pointer: coarse)').matches) {
+    await userEvent.pointer({ keys: '[MouseLeft>]', target });
+    await new Promise((r) => setTimeout(r, HOLD_MS + 150));
+    await userEvent.pointer({ keys: '[/MouseLeft]', target });
+  } else await userEvent.click(target);
+  await page.findByTestId('held-message');
+  return page;
+};
+const letGo = (canvasElement: HTMLElement) =>
+  waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByTestId('held-message')).toBeNull());
+
+/**
+ * A message at rest has nothing under it. A click (a hold on a touch screen) opens it: an emoji given rests on its
+ * bottom right edge, and a press there takes it back; Reply puts it over the field.
+ */
+export const HeldTools: Story = {
+  render: () => <Live features={CHAT_ROOM} start={START.slice(0, 2)} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // nothing under a message
+    for (const name of ['Reply', 'Copy', 'Delete'])
+      await expect(canvas.queryAllByRole('button', { name })).toHaveLength(0);
+    let page = await hold(canvasElement, 'Draw me a "group" icon, a few ways.');
+    await expect(within(page.getByTestId('held-who')).getByText('You')).toBeInTheDocument();
+    await userEvent.click(page.getByRole('button', { name: 'Heart' }));
+    await letGo(canvasElement);
+    const chip = await canvas.findByRole('button', { name: 'Heart, 1, yours' });
+    await userEvent.click(chip);
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Heart, 1, yours' })).toBeNull());
+    page = await hold(canvasElement, 'Draw me a "group" icon, a few ways.');
+    await userEvent.click(page.getByRole('menuitem', { name: 'Reply' }));
+    await letGo(canvasElement);
+    await expect(canvas.getByText('Replying to You')).toBeInTheDocument();
+  },
+};
+
+/** Delete, one kind (`onDelete`), on my own message only: the list asks once, then it is gone. */
 export const DeleteMine: Story = {
   render: () => <Live />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    let page = await hold(canvasElement, 'Which feel should it have?');
+    await expect(page.queryByRole('menuitem', { name: 'Delete' })).toBeNull(); // not mine
+    await userEvent.click(page.getByRole('button', { name: 'Back' }));
+    await letGo(canvasElement);
+    page = await hold(canvasElement, 'Draw me a "group" icon, a few ways.');
+    await userEvent.click(page.getByRole('menuitem', { name: 'Delete' }));
+    await expect(page.getByText('Delete this message?')).toBeInTheDocument();
+    await expect(canvas.getByText('Draw me a "group" icon, a few ways.')).toBeInTheDocument();
+    await userEvent.click(page.getByRole('menuitem', { name: 'Delete' }));
+    await waitFor(() => expect(canvas.queryByText('Draw me a "group" icon, a few ways.')).toBeNull());
+  },
+};
+
+/**
+ * The older way (`features.tools: 'under'`): the reactions given, one emoji button, Reply, Copy and Delete under
+ * every message. Delete under my own message only: the first press asks, the second deletes.
+ */
+export const ToolsUnder: Story = {
+  render: () => <Live features={{ tools: 'under' }} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getAllByRole('button', { name: 'Delete' })).toHaveLength(1);
@@ -207,6 +271,40 @@ export const DeleteMine: Story = {
     await expect(canvas.getByText('Draw me a "group" icon, a few ways.')).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Press again to delete' }));
     await waitFor(() => expect(canvas.queryByText('Draw me a "group" icon, a few ways.')).toBeNull());
+    await expect(within(canvasElement.ownerDocument.body).queryByTestId('held-message')).toBeNull();
+  },
+};
+
+/**
+ * What an agent is doing rests on the field's top edge (`workLine`): a few words while it works, and when it asks
+ * before it goes on, the question with Refuse and Allow.
+ */
+export const AgentAtWork: Story = {
+  render: () => {
+    const Room = () => {
+      const [asks, setAsks] = useState(true);
+      return (
+        <Live
+          features={CHAT_ROOM}
+          busy
+          onStop={() => {}}
+          workLine={
+            asks ? (
+              <WorkLine words={askWords('Bash')} onRefuse={() => setAsks(false)} onAllow={() => setAsks(false)} />
+            ) : (
+              <WorkLine words="Running tests" />
+            )
+          }
+        />
+      );
+    };
+    return <Room />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Run a command?')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Allow' }));
+    await expect(canvas.getByText('Running tests')).toBeInTheDocument();
   },
 };
 
@@ -350,14 +448,32 @@ export const DeleteKinds: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const page = within(canvasElement.ownerDocument.body);
     await expect(canvas.getAllByText('Message lost').length).toBeGreaterThanOrEqual(2); // in place, and in the quote
-    await expect(canvas.getAllByRole('button', { name: 'Delete…' })).toHaveLength(2); // mine and my agent's
-    await expect(canvas.getAllByRole('button', { name: 'Delete for me' })).toHaveLength(1); // the friend's reply
-    await userEvent.click(canvas.getAllByRole('button', { name: 'Delete…' })[0]!);
-    await userEvent.click(await page.findByRole('menuitem', { name: 'Delete for everyone' }));
+    const kinds = (page: ReturnType<typeof within>) =>
+      page.getAllByRole('menuitem').map((el: HTMLElement) => el.getAttribute('aria-label'));
+    // the friend's reply: for me only
+    let page = await hold(canvasElement, 'Still answering it, though.');
+    await userEvent.click(page.getByRole('menuitem', { name: 'Delete' }));
+    await expect(kinds(page)).toEqual(['For me', 'Keep']);
+    await userEvent.click(page.getByRole('menuitem', { name: 'Keep' }));
+    await userEvent.click(page.getByRole('button', { name: 'Back' }));
+    await letGo(canvasElement);
+    // my agent's counts as mine: both kinds
+    page = await hold(canvasElement, "My agent's: it counts as mine.");
+    await userEvent.click(page.getByRole('menuitem', { name: 'Delete' }));
+    await expect(kinds(page)).toEqual(['For me', 'For everyone', 'Keep']);
+    await userEvent.keyboard('{Escape}');
+    await userEvent.keyboard('{Escape}');
+    await letGo(canvasElement);
+    // mine, for everyone
+    page = await hold(canvasElement, 'Mine: for me, or for everyone.');
+    await userEvent.click(page.getByRole('menuitem', { name: 'Delete' }));
+    await userEvent.click(page.getByRole('menuitem', { name: 'For everyone' }));
     await waitFor(() => expect(canvas.queryByText('Mine: for me, or for everyone.')).toBeNull());
     await expect(canvas.getByText('Message removed')).toBeInTheDocument();
+    // a lost message keeps its place and nothing to delete
+    page = await hold(canvasElement, 'Message removed');
+    await expect(kinds(page)).toEqual(['Reply']);
   },
 };
 
@@ -376,7 +492,7 @@ const NAME_LINE: ChatMessage[] = [
 /**
  * Name line (the owner, 2026-12-16, "More words on the screen"): no avatar column; the first message of a run has a
  * small line with the author's mark (18) and name in their colour; the bubbles reach the whole width; the words are
- * 10% bigger (`textScale: 1.1`). Everything under a message is the same set as in every other look.
+ * 10% bigger (`textScale: 1.1`). A message's tools are the same set as in every other look.
  */
 export const NameLine: Story = {
   render: () => (

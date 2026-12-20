@@ -30,6 +30,13 @@ export interface ChatFeatures {
   copy: boolean;
   /** Delete under a message, where the app allows it (its author, as a rule). */
   delete: boolean;
+  /**
+   * Where a message's tools are (Chat/USING.md). `held`, the rule since 2026-12-20: a message at rest shows its words
+   * and, on its bottom right edge, what it was given; a hold (a touch screen) or a click (a pointer) opens it
+   * (`HeldMessage`): the emoji as one pill, then the time, Reply, Copy, Details, Delete. `under`, the way before: the
+   * reactions, the emoji button, Reply, Copy and Delete always under every message (`MessageActions`).
+   */
+  tools: 'held' | 'under';
   /** The add button inside the field (files, photos and video). */
   attach: boolean;
   /**
@@ -58,6 +65,7 @@ export const CHAT_SIDEBAR: ChatFeatures = {
   replies: true,
   copy: true,
   delete: true,
+  tools: 'held',
   attach: true,
   addLook: 'stack',
   typing: true,
@@ -77,6 +85,7 @@ export const CHAT_ROOM: ChatFeatures = {
   replies: true,
   copy: true,
   delete: true,
+  tools: 'held',
   attach: true,
   addLook: 'stack',
   typing: true,

@@ -79,6 +79,7 @@ pearkit  ChatProps
 pearkit  ChatReaction
 pearkit  ChatRef
 pearkit  ChatSent
+pearkit  ChatStep
 pearkit  Chip
 pearkit  ChipProps
 pearkit  ChoiceCard
@@ -227,6 +228,15 @@ pearkit  GridMetrics
 pearkit  GridSize
 pearkit  GridSizeChoice
 pearkit  GridText
+pearkit  HELD_MIN_WIDTH
+pearkit  HELD_QUICK
+pearkit  HOLD_MS
+pearkit  HeldAct
+pearkit  HeldCan
+pearkit  HeldMessage
+pearkit  HeldMessageProps
+pearkit  HeldPlaceInput
+pearkit  HeldRect
 pearkit  HomeBlock
 pearkit  HomeBlockProps
 pearkit  HomeBlockSize
@@ -300,6 +310,8 @@ pearkit  MenuItem
 pearkit  MenuProps
 pearkit  MessageActions
 pearkit  MessageActionsProps
+pearkit  MessageDetails
+pearkit  MessageDetailsProps
 pearkit  MessageFold
 pearkit  MessageFoldProps
 pearkit  MessageList
@@ -604,6 +616,8 @@ pearkit  WebVideoProps
 pearkit  WhereFn
 pearkit  WindowControls
 pearkit  WindowControlsProps
+pearkit  WorkLine
+pearkit  WorkLineProps
 pearkit  aboutLine
 pearkit  activityKindMeta
 pearkit  addRef
@@ -618,6 +632,7 @@ pearkit  askMicrophoneFirst
 pearkit  askOutcomeLine
 pearkit  askStatus
 pearkit  askTimeLeft
+pearkit  askWords
 pearkit  attachmentAspect
 pearkit  attachmentKind
 pearkit  avatarPalette
@@ -651,6 +666,7 @@ pearkit  embossGradient
 pearkit  embossPad
 pearkit  emojiEntry
 pearkit  enterPressesMain
+pearkit  everyEmoji
 pearkit  fadeColor
 pearkit  fileKindFromName
 pearkit  fileKindMeta
@@ -672,6 +688,7 @@ pearkit  formatEta
 pearkit  formatLikers
 pearkit  formatSpeed
 pearkit  galleryLayout
+pearkit  gaveEmoji
 pearkit  gildedPaint
 pearkit  gridCellHeight
 pearkit  gridColumns
@@ -681,6 +698,9 @@ pearkit  gridText
 pearkit  groupByDay
 pearkit  groupsWith
 pearkit  hasRef
+pearkit  heldActs
+pearkit  heldPlace
+pearkit  heldWords
 pearkit  hexToChannels
 pearkit  hostMarkLayout
 pearkit  iconFor
@@ -723,6 +743,7 @@ pearkit  parseInline
 pearkit  parseMarkdown
 pearkit  parseRef
 pearkit  personColor
+pearkit  phraseOf
 pearkit  pieSlice
 pearkit  pillReactions
 pearkit  pinBallCenterY
@@ -736,6 +757,7 @@ pearkit  playheadCapPoints
 pearkit  plusJakartaSans
 pearkit  prevStepKey
 pearkit  pushRecent
+pearkit  quickEmoji
 pearkit  quotedMessages
 pearkit  reactedByMe
 pearkit  reactionTotal
@@ -770,6 +792,7 @@ pearkit  statusSoftBg
 pearkit  statusText
 pearkit  statusToken
 pearkit  stepLabel
+pearkit  stepParts
 pearkit  syncBubbleLinger
 pearkit  syncProgressLabel
 pearkit  syncStateMeta
@@ -780,6 +803,7 @@ pearkit  themes
 pearkit  toggleLiked
 pearkit  toggleOrder
 pearkit  toggleReaction
+pearkit  tookWords
 pearkit  transferBar
 pearkit  transferState
 pearkit  transferStatus
@@ -814,10 +838,12 @@ pearkit  waveformSpan
 pearkit  webListsAudioTracks
 pearkit  whenLabel
 pearkit  whenModalsSettled
+pearkit  whenWords
 pearkit  whereLabel
 pearkit  wholeRange
 pearkit  withAbout
 pearkit  withAlpha
+pearkit  workWords
 pearkit/electron  CHANNEL_ACTION
 pearkit/electron  CHANNEL_STATE
 pearkit/electron  InstallUpdateOptions

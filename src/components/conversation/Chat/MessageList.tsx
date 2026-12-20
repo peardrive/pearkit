@@ -1,9 +1,12 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Text } from '@/components/foundations/Text/Text';
-import { anchoredScrollY, dayLabel, placeOf, quotedMessages } from './chatLogic';
+import { copyToClipboard } from '@/utils/clipboard';
+import { anchoredScrollY, dayLabel, deleteKinds, placeOf, quotedMessages } from './chatLogic';
+import { HeldMessage } from './HeldMessage';
+import type { HeldRect } from './heldLogic';
 import { MessageRow, type ChatLook, type MessageRowProps } from './MessageRow';
 import type { ChatRef } from './refsLogic';
 import type { ChatAttachment, ChatAuthor, ChatMessage } from './types';
@@ -134,6 +137,9 @@ export function MessageList({
   const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
   const last = messages[messages.length - 1];
   const lastMine = !!last && !!currentUserId && last.author.id === currentUserId;
+  // `actions="hold"`: the message that was held, by its id, so it stays the live one (a reaction arriving shows)
+  const [held, setHeld] = useState<{ id: string; rect: HeldRect } | null>(null);
+  const holds = rowProps.actions === 'hold';
 
   // Older messages put in front: the first message changed, and the old first one is still in the list.
   useLayoutEffect(() => {
@@ -180,106 +186,138 @@ export function MessageList({
 
   // the list's margin: thin, so the words reach near the edges of a phone (2026-11-23, "fit more")
   const pad = compact ? 6 : 8;
+  const heldMessage = held ? byId.get(held.id) : undefined;
+  const heldMine = !!heldMessage && !!currentUserId && heldMessage.author.id === currentUserId;
+  const heldKinds = heldMessage ? deleteKinds(heldMessage, { me: currentUserId, roomOwnerId }) : null;
   return (
-    <ScrollView
-      ref={scroller}
-      className={cn('flex-1', className)}
-      style={style}
-      contentContainerStyle={{ padding: pad, paddingBottom: 4, flexGrow: 1, justifyContent: 'flex-end' }}
-      accessibilityLabel="Messages"
-      scrollEventThrottle={50}
-      onLayout={(e) => {
-        // The box changed height (the keyboard came up or went away, a pane was resized): the whole conversation
-        // slides as one piece so what sat against the bottom edge stays there; nobody loses their place.
-        const h = e.nativeEvent.layout.height;
-        const was = boxHeight.current;
-        boxHeight.current = h;
-        if (!was || was === h) return;
-        const y = anchoredScrollY(scrollY.current, was, h, contentHeight.current);
-        scrollY.current = y;
-        scroller.current?.scrollTo({ y, animated: false });
-      }}
-      onScroll={(e) => {
-        const n = e.nativeEvent;
-        scrollY.current = n.contentOffset.y;
-        atEnd.current = n.contentOffset.y + n.layoutMeasurement.height >= n.contentSize.height - 40;
-        if (onReachTop && n.contentOffset.y <= REACH_TOP_PX && !reachedTop.current) {
-          reachedTop.current = true;
-          onReachTop();
-        }
-      }}
-      onContentSizeChange={(_w, h) => {
-        const grew = h > contentHeight.current;
-        if (prepended.current) {
-          const { y, height } = prepended.current;
-          prepended.current = null;
-          scroller.current?.scrollTo({ y: y + (h - height), animated: false });
-        } else if (atEnd.current) {
-          scroller.current?.scrollToEnd({ animated: false });
-        }
-        if (grew && !growthIsLoadingLine.current) reachedTop.current = false;
-        growthIsLoadingLine.current = false;
-        contentHeight.current = h;
-      }}
-      keyboardShouldPersistTaps="handled"
-    >
-      {loadingOlder ? (
-        <View
-          className="flex-row items-center justify-center gap-2 py-2"
-          accessibilityLiveRegion="polite"
-          accessibilityLabel="Loading older messages"
-        >
-          <ActivityIndicator size="small" color={theme.colors.muted} />
-          <Text variant="micro" tone="muted">
-            Loading older messages…
-          </Text>
-        </View>
+    <>
+      <ScrollView
+        ref={scroller}
+        className={cn('flex-1', className)}
+        style={style}
+        contentContainerStyle={{ padding: pad, paddingBottom: 4, flexGrow: 1, justifyContent: 'flex-end' }}
+        accessibilityLabel="Messages"
+        scrollEventThrottle={50}
+        onLayout={(e) => {
+          // The box changed height (the keyboard came up or went away, a pane was resized): the whole conversation
+          // slides as one piece so what sat against the bottom edge stays there; nobody loses their place.
+          const h = e.nativeEvent.layout.height;
+          const was = boxHeight.current;
+          boxHeight.current = h;
+          if (!was || was === h) return;
+          const y = anchoredScrollY(scrollY.current, was, h, contentHeight.current);
+          scrollY.current = y;
+          scroller.current?.scrollTo({ y, animated: false });
+        }}
+        onScroll={(e) => {
+          const n = e.nativeEvent;
+          scrollY.current = n.contentOffset.y;
+          atEnd.current = n.contentOffset.y + n.layoutMeasurement.height >= n.contentSize.height - 40;
+          if (onReachTop && n.contentOffset.y <= REACH_TOP_PX && !reachedTop.current) {
+            reachedTop.current = true;
+            onReachTop();
+          }
+        }}
+        onContentSizeChange={(_w, h) => {
+          const grew = h > contentHeight.current;
+          if (prepended.current) {
+            const { y, height } = prepended.current;
+            prepended.current = null;
+            scroller.current?.scrollTo({ y: y + (h - height), animated: false });
+          } else if (atEnd.current) {
+            scroller.current?.scrollToEnd({ animated: false });
+          }
+          if (grew && !growthIsLoadingLine.current) reachedTop.current = false;
+          growthIsLoadingLine.current = false;
+          contentHeight.current = h;
+        }}
+        keyboardShouldPersistTaps="handled"
+      >
+        {loadingOlder ? (
+          <View
+            className="flex-row items-center justify-center gap-2 py-2"
+            accessibilityLiveRegion="polite"
+            accessibilityLabel="Loading older messages"
+          >
+            <ActivityIndicator size="small" color={theme.colors.muted} />
+            <Text variant="micro" tone="muted">
+              Loading older messages…
+            </Text>
+          </View>
+        ) : null}
+        {header}
+        {messages.map((m, i) => {
+          const { first, last: lastOfGroup, newDay } = placeOf(messages, i);
+          const custom = renderMessage?.(m); // null or undefined: the app leaves this one to MessageRow
+          return (
+            <React.Fragment key={m.id}>
+              {showDays && newDay ? (
+                <View className="flex-row items-center gap-3 py-2" accessibilityRole="text">
+                  <View className="h-px flex-1 bg-overlay/[0.08]" />
+                  <Text variant="micro" tone="subtle">
+                    {dayLabel(m.ts)}
+                  </Text>
+                  <View className="h-px flex-1 bg-overlay/[0.08]" />
+                </View>
+              ) : null}
+              {custom != null ? (
+                custom
+              ) : (
+                <MessageRow
+                  message={m}
+                  mine={!!currentUserId && m.author.id === currentUserId}
+                  deleteWho={{ me: currentUserId, roomOwnerId }}
+                  first={first}
+                  last={lastOfGroup}
+                  quoted={quotedMessages(m, byId)}
+                  look={look}
+                  compact={compact}
+                  showTime={showTimes}
+                  onReact={onReact}
+                  onReply={onReply}
+                  onOpenAttachment={onOpenAttachment}
+                  onCopy={onCopy}
+                  onLinkPress={onLinkPress}
+                  quickReactions={quickReactions}
+                  onMore={onMore}
+                  onReplyToSelection={onReplyToSelection}
+                  onAuthorPress={onAuthorPress}
+                  onOpenRef={onOpenRef}
+                  {...rowProps}
+                  onHold={holds ? (message, rect) => setHeld({ id: message.id, rect }) : undefined}
+                  held={held?.id === m.id}
+                />
+              )}
+            </React.Fragment>
+          );
+        })}
+        {footer}
+      </ScrollView>
+      {held && heldMessage && heldKinds ? (
+        <HeldMessage
+          message={heldMessage}
+          mine={heldMine}
+          rect={held.rect}
+          quoted={quotedMessages(heldMessage, byId)}
+          favourites={rowProps.recentReactions}
+          can={{
+            react: !!onReact,
+            reply: !!onReply,
+            deleteOne:
+              !!rowProps.onDelete && (rowProps.canDelete ? rowProps.canDelete(heldMessage, heldMine) : heldMine),
+            forMe: !!rowProps.onDeleteForMe && heldKinds.forMe,
+            forEveryone: !!rowProps.onDeleteForEveryone && heldKinds.forEveryone,
+          }}
+          row={{ look, compact, onOpenAttachment, onCopy, onLinkPress, onOpenRef, ...rowProps }}
+          onClose={() => setHeld(null)}
+          onReact={(c) => onReact?.(heldMessage.id, c)}
+          onReply={() => onReply?.(heldMessage.id)}
+          onCopy={() => void copyToClipboard(heldMessage.text).then((ok) => onCopy?.(heldMessage.text, ok))}
+          onDelete={() => rowProps.onDelete?.(heldMessage.id)}
+          onDeleteForMe={() => rowProps.onDeleteForMe?.(heldMessage.id)}
+          onDeleteForEveryone={() => rowProps.onDeleteForEveryone?.(heldMessage.id)}
+        />
       ) : null}
-      {header}
-      {messages.map((m, i) => {
-        const { first, last: lastOfGroup, newDay } = placeOf(messages, i);
-        const custom = renderMessage?.(m); // null or undefined: the app leaves this one to MessageRow
-        return (
-          <React.Fragment key={m.id}>
-            {showDays && newDay ? (
-              <View className="flex-row items-center gap-3 py-2" accessibilityRole="text">
-                <View className="h-px flex-1 bg-overlay/[0.08]" />
-                <Text variant="micro" tone="subtle">
-                  {dayLabel(m.ts)}
-                </Text>
-                <View className="h-px flex-1 bg-overlay/[0.08]" />
-              </View>
-            ) : null}
-            {custom != null ? (
-              custom
-            ) : (
-              <MessageRow
-                message={m}
-                mine={!!currentUserId && m.author.id === currentUserId}
-                deleteWho={{ me: currentUserId, roomOwnerId }}
-                first={first}
-                last={lastOfGroup}
-                quoted={quotedMessages(m, byId)}
-                look={look}
-                compact={compact}
-                showTime={showTimes}
-                onReact={onReact}
-                onReply={onReply}
-                onOpenAttachment={onOpenAttachment}
-                onCopy={onCopy}
-                onLinkPress={onLinkPress}
-                quickReactions={quickReactions}
-                onMore={onMore}
-                onReplyToSelection={onReplyToSelection}
-                onAuthorPress={onAuthorPress}
-                onOpenRef={onOpenRef}
-                {...rowProps}
-              />
-            )}
-          </React.Fragment>
-        );
-      })}
-      {footer}
-    </ScrollView>
+    </>
   );
 }

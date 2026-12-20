@@ -7,6 +7,12 @@ describe('chatFeatures', () => {
     expect(chatFeatures({ times: true }).times).toBe(true);
     expect(chatFeatures({ compact: true }, CHAT_ROOM)).toEqual({ ...CHAT_ROOM, compact: true });
   });
+
+  it('opens a message by a hold, and keeps the tools under it one switch away', () => {
+    expect(CHAT_SIDEBAR.tools).toBe('held');
+    expect(CHAT_ROOM.tools).toBe('held');
+    expect(chatFeatures({ tools: 'under' }).tools).toBe('under');
+  });
 });
 
 describe('typingLine', () => {

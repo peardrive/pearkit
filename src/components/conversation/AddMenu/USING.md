@@ -151,4 +151,4 @@ They are in Pearkit's `develop` from the merge of the chat work (December 2026).
 `AddStack`, or whose `Chat` has no `addLook`, has an old Pearkit: point its `pearkit` dependency at a released version
 or a `develop` commit (never a feature branch, never someone's working folder), then delete the app's own copies.
 
-The other set that travels with the chat, the reactions and actions under every message: `../Chat/USING.md`.
+The other set that travels with the chat, a message with its reactions and the tools a hold opens: `../Chat/USING.md`.

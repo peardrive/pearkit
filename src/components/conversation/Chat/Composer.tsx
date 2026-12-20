@@ -53,6 +53,8 @@ export interface ComposerProps {
   leading?: ReactNode;
   /** Anything else after the field, before Send. */
   trailing?: ReactNode;
+  /** Something resting on the field's top edge: the line that says what an agent is doing (`WorkLine`). */
+  above?: ReactNode;
   /**
    * A microphone right of the field, left of Send: press to talk, press again and the words are written into the
    * field after what is there. Nothing is sent until Send. The app supplies `transcribe` (Pearkit holds no key).
@@ -104,6 +106,7 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
     disabled,
     leading,
     trailing,
+    above,
     voice,
     listeningHint,
     onStop,
@@ -161,6 +164,12 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
         <Text variant="micro" tone="subtle" className="px-3 pt-2" numberOfLines={1} accessibilityLiveRegion="polite">
           {listeningHint}
         </Text>
+      ) : null}
+      {above ? (
+        // on the field's top edge: the row's own padding is taken back
+        <View style={{ paddingHorizontal: compact ? 8 : 10, paddingTop: 6, marginBottom: -(compact ? 8 : 10) }}>
+          {above}
+        </View>
       ) : null}
       <View className="flex-row items-end gap-1.5" style={{ padding: compact ? 8 : 10 }}>
         {leading}

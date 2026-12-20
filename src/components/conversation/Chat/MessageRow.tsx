@@ -14,6 +14,13 @@ import { Attachments } from './Attachments';
 import { MarkdownText } from '@/components/foundations/MarkdownText/MarkdownText';
 import { AgentMark } from './AgentMark';
 import { deleteKinds, LOST_MESSAGE_WORDS, messageTime, type DeleteWho } from './chatLogic';
+import {
+  chipLabel,
+  countLabel,
+  mergeReactions,
+  showReaction,
+} from '@/components/conversation/EmojiReactions/reactionsLogic';
+import { HOLD_MS, type HeldRect } from './heldLogic';
 import { RefChips } from './RefChip';
 import type { ChatRef } from './refsLogic';
 import type { MenuItem } from '@/components/buttons/Menu/Menu';
@@ -45,6 +52,63 @@ export function personColor(id: string, theme: Theme): string {
   let h = 2166136261;
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
   return colors[(h >>> 0) % colors.length]!;
+}
+
+/** One emoji a message was given, resting on its edge (`actions="hold"`): the count only above one, mine lit gold. */
+function EdgeChip({
+  emoji,
+  count,
+  mine,
+  onPress,
+}: {
+  emoji: string;
+  count: number;
+  mine?: boolean;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole="button"
+      accessibilityLabel={chipLabel({ c: emoji, n: count, me: mine })}
+      accessibilityHint={onPress ? (mine ? 'Takes yours back' : 'Adds yours') : undefined}
+      accessibilityState={{ selected: !!mine }}
+      // it lies over the edge of the message, so it has a ground of its own under its tint
+      className={cn('rounded-full bg-pane', Platform.OS === 'web' && onPress && 'cursor-pointer')}
+    >
+      <View
+        className={cn(
+          'flex-row items-center gap-1 rounded-full border',
+          mine ? 'border-gold/60 bg-gold/[0.16]' : 'border-overlay/20 bg-overlay/[0.10]',
+        )}
+        style={{ height: 24, paddingHorizontal: 7 }}
+      >
+        {/* emoji-ok: reaction content */}
+        <Text style={{ fontSize: 13, lineHeight: 20 }}>{showReaction(emoji)}</Text>
+        {count > 1 ? (
+          <Text
+            variant="micro"
+            tone={mine ? 'foreground' : 'muted'}
+            style={{ fontWeight: '600', fontVariant: ['tabular-nums'] }}
+          >
+            {countLabel(count)}
+          </Text>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+/** The message with what it was given on its edge; without any, the message alone. */
+function BubbleEdge({ chips, right, children }: { chips: React.ReactNode; right: boolean; children: React.ReactNode }) {
+  if (!chips) return <>{children}</>;
+  return (
+    <View className={cn('max-w-full', right ? 'items-end' : 'items-start')}>
+      {children}
+      {chips}
+    </View>
+  );
 }
 
 export interface MessageRowProps {
@@ -97,12 +161,21 @@ export interface MessageRowProps {
   /** A double click on one of the message's references: go back to the thing. */
   onOpenRef?: (ref: ChatRef) => void;
   /**
-   * Where the message's actions are. Use `under` (what `Chat` uses): always under it, and nothing else, the set in
-   * `USING.md` here: the reactions given, one emoji button (the reaction pill, `EmojiReactions`), Reply, Copy and
-   * Delete; the heart is sent as '+', the like. `strip` (the default, kept for old callers only): a press on the
-   * message opens the quick emoji, Reply and Copy. New work never uses `strip`.
+   * Where the message's actions are. `hold` (what `Chat` uses, the owner's pick of 2026-12-20): nothing under a message
+   * at rest but the reactions it was given, resting on its bottom right edge; a hold (a touch screen) or a plain click
+   * (a pointer) opens it, `onHold`, and `HeldMessage` shows the emoji and the list. `under` (the way before, still the
+   * rule under a post, a comment, a file): the set always under it, the reactions given, one emoji button, Reply, Copy
+   * and Delete. `strip` (the default, kept for old callers only): a press opens the quick emoji, Reply and Copy. New
+   * work never uses `strip`. The heart is sent as '+', the like, in all three.
    */
-  actions?: 'strip' | 'under';
+  actions?: 'strip' | 'under' | 'hold';
+  /**
+   * `actions="hold"`: the message was held (a touch screen) or clicked (a pointer), with where it is on the screen.
+   * `MessageList` answers by showing `HeldMessage`. Without it the message only rests.
+   */
+  onHold?: (message: ChatMessage, rect: HeldRect) => void;
+  /** This message is held just now: `HeldMessage` draws it, so the row keeps its place and shows nothing. */
+  held?: boolean;
   /** The person's recent emoji, first in the reaction pill (`under`). */
   recentReactions?: readonly string[];
   /** An agent's option was pressed. */
@@ -136,7 +209,8 @@ export interface MessageRowProps {
 /**
  * One message: the author's avatar (or the agent's mark) and name on the first of a group, the text in a bubble
  * or a flat row, what it quotes, its attachments as tiles, its reactions as pills, and the time under the last of
- * a group. A press on the text opens a strip of quick reactions, Reply and Copy.
+ * a group. A press on the text opens a strip of quick reactions, Reply and Copy (`actions="strip"`); `under` keeps
+ * the set under the message; `hold` leaves the message alone at rest and reports a hold or a click (`onHold`).
  */
 export function MessageRow({
   message: m,
@@ -163,6 +237,8 @@ export function MessageRow({
   onAuthorPress,
   onOpenRef,
   actions = 'strip',
+  onHold,
+  held,
   recentReactions,
   onChoose,
   madeMenu,
@@ -182,6 +258,8 @@ export function MessageRow({
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const body = useRef<React.ComponentRef<typeof View>>(null);
+  // how tall the line with the author's name is: a held message is reported from under it
+  const nameHeight = useRef(0);
   const theme = useTheme();
   const web = Platform.OS === 'web';
 
@@ -201,11 +279,62 @@ export function MessageRow({
   const avatar = compact ? 22 : 28;
   const lineMark = compact ? 16 : 18;
   const under = actions === 'under';
-  const hasActions = !under && (!!onReact || !!onReply || !!onMore || !m.redacted);
-  const reactions = under ? [] : (m.reactions ?? []).filter((r) => r.count > 0);
+  const hold = actions === 'hold';
+  const hasActions = !under && !hold && (!!onReact || !!onReply || !!onMore || !m.redacted);
+  const reactions = under || hold ? [] : (m.reactions ?? []).filter((r) => r.count > 0);
+  // A finger holds, a pointer clicks: a phone, or a browser whose first pointer is a finger.
+  const touch =
+    !web ||
+    !!(globalThis as { matchMedia?: (q: string) => { matches: boolean } }).matchMedia?.('(pointer: coarse)').matches;
+  const canHold = hold && !!onHold && !m.streaming;
+  const light = theme.scheme === 'light';
   const text = m.lost ? LOST_MESSAGE_WORDS : m.redacted && !m.text ? 'Message removed' : m.text;
   // Without `deleteWho`, the one known is whether it is mine (a stand-in id that is never the author otherwise).
   const kinds = deleteKinds(m, deleteWho ?? { me: mine ? m.author.id : `not:${m.author.id}` });
+
+  // Where the message is on the screen, from under the line with its author's name.
+  const openHeld = () => {
+    const over = first && !right ? nameHeight.current : 0;
+    body.current?.measureInWindow((x, y, width, height) => {
+      onHold?.(m, { x, y: y + over, width, height: Math.max(0, height - over) });
+    });
+  };
+  const holdPress = () => {
+    // words being selected with the pointer are not a click on the message
+    if (web && (globalThis as { getSelection?: () => { toString(): string } | null }).getSelection?.()?.toString())
+      return;
+    openHeld();
+  };
+  const holdLong = () => {
+    if (web) (globalThis as { navigator?: { vibrate?: (ms: number) => void } }).navigator?.vibrate?.(8);
+    openHeld();
+  };
+
+  // `hold`: what the message was given rests on its bottom right edge; a press gives mine or takes it back.
+  const given =
+    hold && !m.redacted && !m.lost
+      ? mergeReactions((m.reactions ?? []).map((r) => ({ c: r.emoji, n: r.count, me: r.mine })))
+      : [];
+  const chips = given.length ? (
+    <View
+      className="max-w-full flex-row flex-wrap justify-end gap-1 self-end"
+      style={{ marginTop: -9, marginHorizontal: 10, zIndex: 1 }}
+      accessibilityRole="toolbar"
+      accessibilityLabel="Reactions"
+    >
+      {given.map((r) => (
+        <EdgeChip
+          key={r.c}
+          emoji={r.c}
+          count={r.n}
+          mine={r.me}
+          onPress={onReact ? () => onReact(m.id, r.c) : undefined}
+        />
+      ))}
+    </View>
+  ) : null;
+  // on the bubble when nothing follows it; under the last thing of the message otherwise
+  const chipsOnBubble = !(m.attachments?.length || m.options?.length || m.made?.length || m.approval);
 
   const copy = async () => {
     const ok = await copyToClipboard(m.text);
@@ -227,7 +356,12 @@ export function MessageRow({
       ) : null}
       {first && !right && line ? (
         // Name line: the mark and the name over the run, in the author's colour.
-        <View className="flex-row items-center gap-2 pb-1">
+        <View
+          className="flex-row items-center gap-2 pb-1"
+          onLayout={(e) => {
+            nameHeight.current = e.nativeEvent.layout.height;
+          }}
+        >
           <Pressable
             onPress={onAuthorPress ? () => onAuthorPress(m.author) : undefined}
             disabled={!onAuthorPress}
@@ -257,7 +391,12 @@ export function MessageRow({
           ) : null}
         </View>
       ) : first && !right ? (
-        <View className="flex-row items-baseline gap-2 pb-0.5">
+        <View
+          className="flex-row items-baseline gap-2 pb-0.5"
+          onLayout={(e) => {
+            nameHeight.current = e.nativeEvent.layout.height;
+          }}
+        >
           <Pressable
             onPress={onAuthorPress ? () => onAuthorPress(m.author) : undefined}
             disabled={!onAuthorPress}
@@ -276,96 +415,114 @@ export function MessageRow({
         </View>
       ) : null}
 
-      {text || !(m.attachments?.length || m.made?.length || m.approval) ? (
-        <Pressable
-          onPress={hasActions ? () => setOpen((o) => !o) : undefined}
-          accessibilityRole={hasActions ? 'button' : undefined}
-          accessibilityLabel={hasActions ? `${m.author.name}: ${text}. Actions` : undefined}
-          accessibilityState={{ expanded: open }}
-          className={cn(
-            // A word with no spaces (a pasted link, a hash) sets a flex item's minimum width, so without this cap the
-            // bubble grows to the word and runs off the screen (2026-11-23: a pearcore:// link on a phone).
-            'max-w-full',
-            bubbles && (compact ? 'px-2.5 py-1.5' : 'px-3 py-[7px]'),
-            // Like Messages: mine in the brand tint, everyone else on a quiet overlay; no edges.
-            bubbles && (mine ? 'bg-primary/[0.28]' : 'bg-overlay/[0.06]'),
-            web && hasActions && 'cursor-default',
-          )}
-          style={
-            bubbles
-              ? {
-                  borderRadius: 17,
-                  borderBottomRightRadius: right && last ? 5 : 17,
-                  borderBottomLeftRadius: !right && last ? 5 : 17,
-                }
-              : undefined
-          }
-        >
-          <RefChips refs={m.refs} onOpen={onOpenRef} className="mb-1.5" style={{ minWidth: 180 }} />
-          {quoted.map((q) => (
-            <View key={q.id} className="mb-1 border-l-2 border-primary/60 pl-2">
-              <Text variant="micro" weight="semibold" tone="primary-text">
-                {q.author.name}
+      <BubbleEdge chips={chipsOnBubble ? chips : null} right={right}>
+        {text || !(m.attachments?.length || m.made?.length || m.approval) ? (
+          <Pressable
+            onPress={hasActions ? () => setOpen((o) => !o) : canHold && !touch ? holdPress : undefined}
+            onLongPress={canHold && touch ? holdLong : undefined}
+            delayLongPress={HOLD_MS}
+            accessibilityRole={hasActions || canHold ? 'button' : undefined}
+            accessibilityLabel={hasActions || canHold ? `${m.author.name}: ${text}. Actions` : undefined}
+            accessibilityState={hold ? undefined : { expanded: open }}
+            className={cn(
+              // A word with no spaces (a pasted link, a hash) sets a flex item's minimum width, so without this cap the
+              // bubble grows to the word and runs off the screen (2026-11-23: a pearcore:// link on a phone).
+              'max-w-full',
+              bubbles && !hold && (compact ? 'px-2.5 py-1.5' : 'px-3 py-[7px]'),
+              // Like Messages: mine in the brand tint, everyone else on a quiet overlay; no edges.
+              bubbles && !hold && (mine ? 'bg-primary/[0.28]' : 'bg-overlay/[0.06]'),
+              // `hold`: a brighter place for the words to rest, with a hair of an edge, and every corner round.
+              bubbles && hold && (compact ? 'border px-3 py-2' : 'border px-3.5 py-2.5'),
+              bubbles &&
+                hold &&
+                (mine
+                  ? light
+                    ? 'border-primary/[0.36] bg-primary/[0.24]'
+                    : 'border-primary/[0.45] bg-primary/[0.30]'
+                  : light
+                    ? 'border-overlay/[0.10] bg-overlay/[0.055]'
+                    : 'border-overlay/20 bg-overlay/[0.135]'),
+              web && (hasActions || canHold) && 'cursor-default',
+            )}
+            style={
+              bubbles
+                ? hold
+                  ? { borderRadius: 16 }
+                  : {
+                      borderRadius: 17,
+                      borderBottomRightRadius: right && last ? 5 : 17,
+                      borderBottomLeftRadius: !right && last ? 5 : 17,
+                    }
+                : undefined
+            }
+          >
+            <RefChips refs={m.refs} onOpen={onOpenRef} className="mb-1.5" style={{ minWidth: 180 }} />
+            {quoted.map((q) => (
+              <View key={q.id} className="mb-1 border-l-2 border-primary/60 pl-2">
+                <Text variant="micro" weight="semibold" tone="primary-text">
+                  {q.author.name}
+                </Text>
+                <Text variant="micro" tone="muted" numberOfLines={2}>
+                  {q.lost ? LOST_MESSAGE_WORDS : q.redacted ? 'Message removed' : q.text}
+                </Text>
+              </View>
+            ))}
+            {m.lost ? (
+              // Every copy was deleted: its place and its replies stay, its words are gone for good.
+              <Text
+                variant={compact ? 'body-sm' : 'body'}
+                tone="subtle"
+                className="italic"
+                style={{
+                  lineHeight: Math.round((compact ? 18 : 19) * textScale),
+                  fontSize: textScale === 1 ? undefined : (compact ? 13.5 : 14) * textScale,
+                }}
+                accessibilityLabel="Message lost: nobody has it any more"
+              >
+                {text}
               </Text>
-              <Text variant="micro" tone="muted" numberOfLines={2}>
-                {q.lost ? LOST_MESSAGE_WORDS : q.redacted ? 'Message removed' : q.text}
+            ) : m.redacted ? (
+              <Text
+                variant={compact ? 'body-sm' : 'body'}
+                tone="subtle"
+                selectable={!(hold && touch)}
+                className="line-through"
+                style={{
+                  lineHeight: Math.round((compact ? 18 : 19) * textScale),
+                  fontSize: textScale === 1 ? undefined : (compact ? 13.5 : 14) * textScale,
+                }}
+              >
+                {text}
               </Text>
-            </View>
-          ))}
-          {m.lost ? (
-            // Every copy was deleted: its place and its replies stay, its words are gone for good.
-            <Text
-              variant={compact ? 'body-sm' : 'body'}
-              tone="subtle"
-              className="italic"
-              style={{
-                lineHeight: Math.round((compact ? 18 : 19) * textScale),
-                fontSize: textScale === 1 ? undefined : (compact ? 13.5 : 14) * textScale,
-              }}
-              accessibilityLabel="Message lost: nobody has it any more"
-            >
-              {text}
-            </Text>
-          ) : m.redacted ? (
-            <Text
-              variant={compact ? 'body-sm' : 'body'}
-              tone="subtle"
-              selectable
-              className="line-through"
-              style={{
-                lineHeight: Math.round((compact ? 18 : 19) * textScale),
-                fontSize: textScale === 1 ? undefined : (compact ? 13.5 : 14) * textScale,
-              }}
-            >
-              {text}
-            </Text>
-          ) : (
-            // The words as Markdown: bold, code, lists, a fenced block, links. A pending row is lighter as a whole.
-            (() => {
-              const words = (
-                <MarkdownText
-                  text={m.streaming ? `${m.text} ▍` : m.text}
-                  variant={compact ? 'body-sm' : 'body'}
-                  tone="foreground"
-                  selectable
-                  onLinkPress={onLinkPress}
-                  onCopyCode={onCopy}
-                  renderText={renderText ? (t) => renderText(t, m) : undefined}
-                  scaleBy={textScale}
-                />
-              );
-              return foldLines && !m.streaming ? (
-                <MessageFold lines={foldLines} lineHeight={Math.round((compact ? 18 : 21) * textScale)}>
-                  {words}
-                </MessageFold>
-              ) : (
-                words
-              );
-            })()
-          )}
-          {below && !m.redacted ? below(m) : null}
-        </Pressable>
-      ) : null}
+            ) : (
+              // The words as Markdown: bold, code, lists, a fenced block, links. A pending row is lighter as a whole.
+              (() => {
+                const words = (
+                  <MarkdownText
+                    text={m.streaming ? `${m.text} ▍` : m.text}
+                    variant={compact ? 'body-sm' : 'body'}
+                    tone="foreground"
+                    // on a touch screen the hold belongs to the message, not to its words
+                    selectable={!(hold && touch)}
+                    onLinkPress={onLinkPress}
+                    onCopyCode={onCopy}
+                    renderText={renderText ? (t) => renderText(t, m) : undefined}
+                    scaleBy={textScale}
+                  />
+                );
+                return foldLines && !m.streaming ? (
+                  <MessageFold lines={foldLines} lineHeight={Math.round((compact ? 18 : 21) * textScale)}>
+                    {words}
+                  </MessageFold>
+                ) : (
+                  words
+                );
+              })()
+            )}
+            {below && !m.redacted ? below(m) : null}
+          </Pressable>
+        ) : null}
+      </BubbleEdge>
 
       {m.options?.length && !m.streaming ? (
         <View className="w-full gap-1.5 pt-1.5" style={{ maxWidth: 420 }} accessibilityRole="radiogroup">
@@ -457,10 +614,12 @@ export function MessageRow({
             items={m.attachments}
             align={right ? 'right' : 'left'}
             onOpen={onOpenAttachment ? (a) => onOpenAttachment(a, m) : undefined}
-            onActions={hasActions ? () => setOpen((o) => !o) : undefined}
+            onActions={hasActions ? () => setOpen((o) => !o) : canHold ? holdLong : undefined}
           />
         </View>
       ) : null}
+
+      {chipsOnBubble ? null : chips}
 
       {reactions.length ? (
         <View className={cn('flex-row flex-wrap gap-1 pt-1', right && 'justify-end')}>
@@ -562,9 +721,12 @@ export function MessageRow({
         />
       ) : null}
 
-      {(bubbles && showTime && last) || m.pending ? (
+      {/* `hold`: no time at rest (it is the first line of the held message's list); "sending…" stays */}
+      {(bubbles && showTime && last && !hold) || m.pending ? (
         <Text variant="micro" tone="subtle" className="px-1 pt-0.5">
-          {[bubbles && showTime ? messageTime(m.ts) : null, m.pending ? 'sending…' : null].filter(Boolean).join(' · ')}
+          {[bubbles && showTime && !hold ? messageTime(m.ts) : null, m.pending ? 'sending…' : null]
+            .filter(Boolean)
+            .join(' · ')}
         </Text>
       ) : null}
     </View>
@@ -572,7 +734,13 @@ export function MessageRow({
 
   return (
     <View
-      className={cn('flex-row gap-2', right ? 'justify-end' : 'justify-start', m.pending && 'opacity-60', className)}
+      className={cn(
+        'flex-row gap-2',
+        right ? 'justify-end' : 'justify-start',
+        m.pending && 'opacity-60',
+        held && 'opacity-0',
+        className,
+      )}
       // 2 px between the bubbles of a group, 10 px between groups (8 when compact).
       style={[{ paddingTop: first ? (compact ? 8 : 10) : 2 }, style]}
     >

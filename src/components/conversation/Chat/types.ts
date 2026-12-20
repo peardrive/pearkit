@@ -57,6 +57,24 @@ export interface ChatAttachment {
   state?: 'here' | 'away' | 'fetching';
 }
 
+/**
+ * One thing an agent did on the way to an answer: read on the message's Details page, never in the conversation.
+ * `text` reads "<Tool>: <what>" ("Read: src/chat.ts", "Bash: npm test") or is a plain sentence. An `ask` is a
+ * permission it asked for, with how it was answered.
+ */
+export interface ChatStep {
+  id: string;
+  /** Milliseconds since the epoch. */
+  ts: number;
+  text: string;
+  /** `step` (the default), or `ask`: it asked before going on. */
+  kind?: 'step' | 'ask';
+  /** How an ask was answered. Left out: no answer. */
+  status?: 'allowed' | 'refused';
+  /** Who answered it. */
+  by?: string;
+}
+
 export interface ChatMessage {
   id: string;
   author: ChatAuthor;
@@ -84,6 +102,8 @@ export interface ChatMessage {
     answer?: ApprovalChoice | null;
     words?: ApprovalWords;
   };
+  /** What its agent did before it answered, oldest first: shown on the message's Details page (`MessageDetails`). */
+  steps?: ChatStep[];
   /** Sent, not yet confirmed: shown lighter. */
   pending?: boolean;
   /** Taken back: shown struck through and dimmed. */
