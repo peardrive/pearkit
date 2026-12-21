@@ -30,6 +30,7 @@ import {
   JUMP_SECONDS,
   menuBox,
   menuLines,
+  type MenuLine,
   NORMAL_SPEED,
   playerEdges,
   pressJump,
@@ -98,6 +99,11 @@ export type MediaPlayerProps = {
   failedText?: string;
   /** The words on, and spoken for, the share button. */
   shareLabel?: string;
+  /**
+   * Lines the options box leaves out here. A film shown to a room at one time has no Loop (`['loop']`); an app on a
+   * platform that cannot turn the screen leaves out `'orientation'`. A choice left out is not applied either.
+   */
+  hideLines?: readonly MenuLine[];
   /** Open with the menu showing. For previews. */
   defaultMenuOpen?: boolean;
 };
@@ -144,6 +150,7 @@ export function MediaPlayer({
   glass,
   failedText = 'Cannot display this file.',
   shareLabel = 'Open in another app',
+  hideLines,
   defaultMenuOpen = false,
 }: MediaPlayerProps) {
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -155,7 +162,8 @@ export function MediaPlayer({
 
   const [reading, setReading] = useState<EngineReading>(EMPTY_READING);
   const [speed, setSpeed] = useState(NORMAL_SPEED);
-  const lines = menuLines(kind, { audioTracks: engineHasAudioTracks(engine) });
+  const lines = menuLines(kind, { audioTracks: engineHasAudioTracks(engine) }, hideLines);
+  const noLoop = !!hideLines?.includes('loop');
   const [menuOpen, setMenuOpen] = useState(defaultMenuOpen && lines.length > 0);
   const menuRise = useRef(new Animated.Value(defaultMenuOpen ? 1 : 0)).current;
   const [captions, setCaptions] = useState<CaptionChoice[]>([]);
@@ -201,8 +209,8 @@ export function MediaPlayer({
 
   // Loop is the user's standing choice; speed belongs to this file. Both go onto every engine.
   useEffect(() => {
-    applyPlayback(engine, { loop: settings.loop, speed });
-  }, [engine, settings.loop, speed]);
+    applyPlayback(engine, { loop: noLoop ? false : settings.loop, speed });
+  }, [engine, settings.loop, noLoop, speed]);
 
   // A file reached by swiping from one that was playing carries on playing.
   useEffect(() => {
