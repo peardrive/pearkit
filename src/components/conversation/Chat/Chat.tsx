@@ -48,6 +48,10 @@ export * from './AskCard';
 export * from './AskFold';
 export * from './ApprovalCard';
 export * from './features';
+export * from './heldLogic';
+export * from './HeldMessage';
+export * from './MessageDetails';
+export * from './WorkLine';
 
 /** What a sent message carries besides its words. */
 export interface ChatSent {
@@ -138,6 +142,11 @@ export interface ChatProps {
   madeMenu?: (made: ChatMade, message: ChatMessage) => MenuItem[];
   /** Shown above the messages (a load-older line, a notice). */
   header?: ReactNode;
+  /**
+   * What an agent is doing right now, resting on the field's top edge: a `WorkLine`. Nothing of the work is written
+   * into the conversation; its steps are kept on the answer (`ChatMessage.steps`) and read in its Details.
+   */
+  workLine?: ReactNode;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -157,11 +166,12 @@ function ChatAddButton({ look, onAttach }: { look: AddLook; onAttach: (kind: 'fi
 }
 
 /**
- * The whole chat, for any app, built from Pearkit's pieces: the messages (`MessageList`), each with the reactions
- * given, one emoji button, Reply and Copy under it; an agent's options as buttons and what it made as pictures
- * (`MadeTile`); and the `Composer`, with the references waiting above the field, the add button inside it, the
- * microphone and Send. It keeps only what is being written and what is being answered; the messages, the references
- * and the network are the app's.
+ * The whole chat, for any app, built from Pearkit's pieces: the messages (`MessageList`), each at rest with nothing
+ * but its words and what it was given, and opened by a hold or a click (`HeldMessage`: the emoji, Reply, Copy,
+ * Details, Delete; `features.tools: 'under'` keeps them under every message as before); an agent's options as
+ * buttons and what it made as pictures (`MadeTile`); and the `Composer`, with the references waiting above the
+ * field, the add button inside it, the microphone and Send. It keeps only what is being written and what is being
+ * answered; the messages, the references and the network are the app's.
  */
 export function Chat({
   messages,
@@ -205,6 +215,7 @@ export function Chat({
   roomOwnerId,
   onAuthorPress,
   header,
+  workLine,
   className,
   style,
 }: ChatProps) {
@@ -291,7 +302,7 @@ export function Chat({
         compact={f.compact}
         showDays={f.days}
         showTimes={f.times}
-        actions="under"
+        actions={f.tools === 'held' ? 'hold' : 'under'}
         recentReactions={recent}
         onReact={f.reactions && onReact ? react : undefined}
         onReply={f.replies ? setReplyTo : undefined}
@@ -328,6 +339,7 @@ export function Chat({
         onChangeText={setText}
         onSend={() => send(text)}
         placeholder={placeholder}
+        above={workLine}
         compact={f.compact}
         size={composerSize}
         fieldClassName={fieldClassName}
