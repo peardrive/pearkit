@@ -125,6 +125,7 @@ export * from './media/MediaPlayer';
 export * from './media/MediaViewer';
 
 // Files
+export * from './files/DocumentViewer';
 export * from './files/FileViews';
 export * from './files/TreeList';
 

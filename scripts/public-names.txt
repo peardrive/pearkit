@@ -146,6 +146,11 @@ pearkit  DockButton
 pearkit  DockButtonProps
 pearkit  DockItem
 pearkit  DockProps
+pearkit  DocumentKind
+pearkit  DocumentText
+pearkit  DocumentViewer
+pearkit  DocumentViewerItem
+pearkit  DocumentViewerProps
 pearkit  DownloadPie
 pearkit  DownloadPieProps
 pearkit  DragRegion
@@ -667,6 +672,7 @@ pearkit  describeShareState
 pearkit  describeSpread
 pearkit  deviceKind
 pearkit  dockSpace
+pearkit  documentLogic
 pearkit  domPath
 pearkit  downloadPie
 pearkit  embossGradient
@@ -859,6 +865,7 @@ pearkit  wholeRange
 pearkit  withAbout
 pearkit  withAlpha
 pearkit  workWords
+pearkit  zoomLogic
 pearkit/electron  CHANNEL_ACTION
 pearkit/electron  CHANNEL_STATE
 pearkit/electron  InstallUpdateOptions

@@ -66,3 +66,11 @@ In a browser, the engine from `useWebMedia()` has the two calls when the browser
 ```ts
 new BrowserWindow({ webPreferences: { enableBlinkFeatures: 'AudioVideoTracks' } });
 ```
+
+## A close look at a picture
+
+A picture (`kind="image"`) can be pinched, double tapped, dragged, grown with the wheel or a trackpad pinch, stepped
+with the minus and the plus, put back with "Fit" and given a quarter turn. The app does nothing for it; it may pass
+`pictureSize` (the picture's own width and height) so a close picture stops at its real edges, or `zoomable={false}`
+to keep a picture fitted. While a picture is close, a moving finger looks around it and never turns the page or puts
+the player away. The rules are in `zoomLogic.ts` and tested in `zoomLogic.test.ts`.
