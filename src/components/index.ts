@@ -18,6 +18,9 @@ export * from './input/SearchField/SearchField';
 export * from './files/Thumbnail/Thumbnail';
 export * from './people/Avatar/Avatar';
 export * from './people/HostBadge/HostBadge';
+export * from './people/Device/Device';
+export * from './people/Device/deviceKind';
+export * from './people/PeerPicker/PeerPicker';
 export * from './people/HostMark/HostMark';
 export { hostMarkLayout, type HostMarkLayout } from './people/HostMark/hostMarkLayout';
 export * from './people/PeerChip/PeerChip';
@@ -80,8 +83,10 @@ export * from './media/TrimStrip/TrimStrip';
 export * from './buttons/Switch/Switch';
 export * from './frame/QuickSettings/QuickSettings';
 export * from './input/TextField/TextField';
+export * from './input/StepFlow/StepFlow';
 
 export * from './feedback/Dialog/Dialog';
+export * from './feedback/KeyboardSheet/KeyboardSheet';
 export { enterPressesMain, type EnterKey } from './feedback/Dialog/enterKey';
 
 export * from './buttons/Toggle/Toggle';
@@ -133,3 +138,41 @@ export * from './tools/DebugNotesButton/DebugNotesButton';
 // Where one item stands with the other device (a note and the Mac that pulls it)
 export * from './feedback/SyncBubble/SyncBubble';
 export * from './files/SpreadMark';
+export * from './input/VoiceInput/VoiceButton';
+export * from './input/VoiceInput/useVoiceInput';
+export * from './input/VoiceInput/askFirst';
+export { appendSpoken, voiceErrorWords, type VoiceState } from './input/VoiceInput/voiceLogic';
+export * from './conversation/AddMenu/AddMenu';
+export * from './conversation/AddMenu/AddStack';
+export {
+  standardAddItems,
+  stackPlace,
+  type AddAnchor,
+  type AddHandlers,
+  type AddItem,
+  type AddKind,
+  type StackPlace,
+  type StackRoom,
+} from './conversation/AddMenu/addMenuLogic';
+export * from './buttons/PinButton/PinButton';
+export * from './frame/PinnablePanel/PinnablePanel';
+// Emoji reactions: the one row, add button and box every app uses
+export * from './conversation/EmojiReactions/EmojiReactions';
+export * from './conversation/EmojiReactions/ReactionRow';
+export * from './conversation/EmojiReactions/ReactionBox';
+export {
+  LIKE as REACTION_LIKE,
+  REACTION_SET,
+  isHeart,
+  mergeReactions,
+  pillReactions,
+  reactedByMe,
+  reactionTotal,
+  sendReaction,
+  showReaction,
+  toggleReaction,
+  type Reaction,
+  type ReactionAnchor,
+} from './conversation/EmojiReactions/reactionsLogic';
+// Reply to anything: the right-click menu that fits the thing clicked
+export * from './buttons/ContextMenu/ContextMenu';

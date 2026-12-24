@@ -127,6 +127,47 @@ rim, a sheen, a short shadow), `gilded="grey"` for off or offline. The favourite
 gilded gold when favourited and gilded grey when not; never a thin-outline star. The host is shown with the crown:
 `<Avatar mark="host">` (or `host-offline`) on a picture, `HostBadge` on detailed pages and a person's list of Spaces.
 
+## Sets of pieces: read the set's guide first
+
+Many pieces are made to be used together, the same way in every app: a message, the reactions it was given and the
+tools a hold opens (the emoji, Reply, Copy, Details, Delete) are one set; the add button, its fan of cards or its menu,
+and its place inside the message field are another.
+Such a set has a guide, `USING.md`, in its folder. It names every piece in the set, what to **ask** the owner before
+building, the code to apply it, the rules of where things go, the ways it has been got wrong in real apps, and a list to
+check before calling it done. It ships in the package (`node_modules/pearkit/src/components/...`), so an app's agent
+reads the same page.
+
+- **Before using any piece of a set, read its guide, all of it.** Do not put a set together by looking at its pieces
+  one at a time.
+- **Where a guide says Ask, ask the owner**, with the question as written, and record the answer in the app's own
+  `AGENTS.md`. Never pick for them.
+- **An agent sent back to a guide** ("this is what you did wrong") finds its mistake under "Ways it has been got
+  wrong", then applies the set as written.
+- **A new mistake goes into the guide** the same day, under "Ways it has been got wrong": the app, the date, what was
+  done, what is right.
+- A new set gets a guide in the same pull request, listed here.
+
+The guides:
+
+- `src/components/conversation/Chat/USING.md`: a message calm at rest with what it was given on its edge; the held
+  view (the emoji pill, the time, Reply, Copy, Details, Delete), the Details page, and an agent's working line on the
+  field. Also the row of tools under a post, a comment or a file.
+- `src/components/conversation/AddMenu/USING.md`: the add button for files and media, its three versions, and its
+  place inside the message field.
+- `src/components/conversation/EmojiReactions/USING.md`: points to the Chat guide (reactions are part of that set).
+
+## Pieces that come in more than one version
+
+Some pieces exist in two versions on purpose, and the app's builder picks. When someone asks for one of these
+without saying which, **ask which one** before building; never pick for them.
+
+- **The chat's add button** (the owner, 2026-12-09 and 2026-12-16), three versions: `AddStack`, the cards that fan up
+  out of the button like a Dock stack (a grid where there is room, the list on a phone); `AddStack layout="list"`,
+  always the small list; and `AddMenu`, the familiar popover, one row per thing with a line that explains it. All take
+  the same `items` (`standardAddItems(...)`, plus sources connected from a space) and go in the `Composer`'s `add`,
+  inside the field at its right end; `Chat` picks with `features.addLook`. Pearkit Studio uses the Dock stack. The
+  question to ask, word for word: `src/components/conversation/AddMenu/USING.md`.
+
 ## Branches: one road into the library
 
 1. **A piece exists when it is in `develop`.** Work on a branch is a draft.
@@ -145,7 +186,9 @@ gilded gold when favourited and gilded grey when not; never a thin-outline star.
    category comes from the folder), at least one `use/` tag, a `Playground` story and at least one story showing
    the real variants.
 3. React Native primitives only, styled with `className` and theme tokens, icons through `<Icon>`. Works in both
-   built-in themes.
+   built-in themes. A pop-up window is `AppModal` (`import { AppModal as Modal } from '@/utils/AppModal'`), never
+   React Native's `Modal`: on iPhone one pop-up opened from another froze the whole app, and AppModal queues them
+   (`src/modals.test.ts` checks). Apps use Pearkit's `AppModal` too, so there is one queue.
 4. Update the names list (command above) and add a changeset (`npm run changeset`).
 5. Pull request into `develop`, titled `type(Name): subject` with a lowercase subject, for example
    `feat(Scrubber): add chapter marks`.

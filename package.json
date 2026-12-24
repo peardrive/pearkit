@@ -1,6 +1,6 @@
 {
   "name": "pearkit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Universal, themeable UI kit",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
@@ -146,7 +146,7 @@
   "react-native-builder-bob": {
     "source": "src",
     "output": "lib",
-    "exclude": "{**/{__tests__,__fixtures__,__mocks__,stories}/**,**/*.test.ts}",
+    "exclude": "{**/{__tests__,__fixtures__,__mocks__,stories}/**,**/*.test.ts,**/*.test.tsx,**/*.stories.ts,**/*.stories.tsx}",
     "targets": [
       [
         "commonjs",

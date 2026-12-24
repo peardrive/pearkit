@@ -71,3 +71,27 @@ export function anchoredScrollY(scrollY: number, oldHeight: number, newHeight: n
   const max = Math.max(0, contentHeight - newHeight);
   return Math.min(max, Math.max(0, scrollY + (oldHeight - newHeight)));
 }
+
+/** Who is deleting: their id, and the room's owner's id where there is one. */
+export interface DeleteWho {
+  me: string | undefined;
+  roomOwnerId?: string;
+}
+
+/**
+ * The two ways a message can be deleted (the owner, 2026-12-16):
+ * - **for me**: anyone, any message, on this device only. Everyone else still has it.
+ * - **for everyone**: its author, the person an agent works for (`onBehalfOf`), or the room's owner.
+ * A message still sending, already removed, or lost offers neither.
+ */
+export function deleteKinds(message: ChatMessage, who: DeleteWho): { forMe: boolean; forEveryone: boolean } {
+  if (!who.me || message.pending || message.redacted || message.lost || message.system) {
+    return { forMe: false, forEveryone: false };
+  }
+  const a = message.author;
+  const forEveryone = a.id === who.me || a.onBehalfOf === who.me || (!!who.roomOwnerId && who.roomOwnerId === who.me);
+  return { forMe: true, forEveryone };
+}
+
+/** What a lost message says in its place, and in a quote of it. */
+export const LOST_MESSAGE_WORDS = 'Message lost';

@@ -1,3 +1,4 @@
+import type { StatusTone } from './tones';
 /**
  * Design tokens.
  *
@@ -73,6 +74,17 @@ export interface ThemeFonts {
   native?: Partial<Record<FontWeightName, string>>;
 }
 
+/**
+ * Which status tone a kind of mark takes, app-wide. Set in a theme, or patched with `ThemeProvider overrides={{ tones }}`;
+ * a component's own tone prop still wins over it.
+ */
+export interface ThemeTones {
+  /** The count on a dock item (unread, waiting for you). Default `warning`: a light orange that says "come and look". */
+  badge: StatusTone;
+}
+
+export const defaultTones: ThemeTones = { badge: 'warning' };
+
 export interface Theme {
   /** Unique name, handy for persistence & debugging. */
   name: string;
@@ -82,6 +94,8 @@ export interface Theme {
   fonts: ThemeFonts;
   /** The light of a chosen thing, where this theme differs from `defaultLight` (see `light.ts`). */
   light?: Partial<import('./light').LightLook>;
+  /** App-wide tone choices; missing ones fall back to `defaultTones`. */
+  tones?: Partial<ThemeTones>;
 }
 
 export const fontWeightValue: Record<FontWeightName, '400' | '500' | '600' | '700'> = {

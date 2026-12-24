@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { AppModal as Modal } from '@/utils/AppModal';
 import { vars } from 'nativewind';
 import { cn } from '@/utils/cn';
 import { useTheme } from '@/theme/ThemeProvider';
