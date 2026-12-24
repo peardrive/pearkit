@@ -5,6 +5,7 @@ import { cn } from '@/utils/cn';
 import { createTheme, themeToCssVariables, type ThemeOverrides } from './createTheme';
 import { darkTheme, lightTheme } from './themes';
 import type { Theme } from './tokens';
+import { lightCssVariables } from './light';
 
 const ThemeContext = createContext<Theme>(darkTheme);
 
@@ -48,7 +49,11 @@ export function ThemeProvider({
     return overrides ? createTheme(base, { name: base.name, ...overrides }) : base;
   }, [theme, overrides, systemScheme, systemThemes]);
 
-  const cssVars = useMemo(() => vars(themeToCssVariables(resolved)), [resolved]);
+  // the light of a chosen thing travels as CSS variables too (web only: they are whole box-shadows, not colours)
+  const cssVars = useMemo(
+    () => vars({ ...themeToCssVariables(resolved), ...(Platform.OS === 'web' ? lightCssVariables(resolved) : {}) }),
+    [resolved],
+  );
   const webScheme = Platform.OS === 'web' ? ({ colorScheme: resolved.scheme } as ViewStyle) : null;
 
   return (

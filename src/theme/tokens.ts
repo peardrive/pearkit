@@ -92,6 +92,8 @@ export interface Theme {
   scheme: 'light' | 'dark';
   colors: ThemeColors;
   fonts: ThemeFonts;
+  /** The light of a chosen thing, where this theme differs from `defaultLight` (see `light.ts`). */
+  light?: Partial<import('./light').LightLook>;
   /** App-wide tone choices; missing ones fall back to `defaultTones`. */
   tones?: Partial<ThemeTones>;
 }
