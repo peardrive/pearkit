@@ -50,6 +50,26 @@ import {
   type SwipeAction,
   type SwipeAxis,
 } from './playerLogic';
+import {
+  canStep,
+  doubleTapView,
+  dragView,
+  fittedSize,
+  isDoubleTap,
+  isZoomed,
+  nextTurn,
+  pinchView,
+  restView,
+  stepView,
+  turnedSize,
+  wheelView,
+  ZOOM_FIT,
+  zoomLabel,
+  zoomTakesTouch,
+  type ZoomPoint,
+  type ZoomSize,
+  type ZoomView,
+} from './zoomLogic';
 
 /**
  * The media player: one set of controls for video, sound and pictures, the same on iPhone,
@@ -63,6 +83,10 @@ import {
  * It fills the space it is given and never opens a window of its own: the options menu is a
  * layer inside it. Turning the screen is the app's job, because the window that holds the
  * player has to allow it; the player only reports the choice through `onSettingsChange`.
+ *
+ * A picture can be looked at closely: two fingers pinch it bigger and smaller, a double tap goes close and back, a
+ * finger (or the mouse) drags it around while it is close, the wheel and a trackpad pinch grow it about the pointer,
+ * and a row at the bottom has the minus, the plus and a quarter turn. While it is close the swipes are the picture's.
  *
  * Swipes: up puts the player away (`onClose`); left and right ask the app for the next or the
  * previous file (`onNext`, `onPrevious`). The app answers by showing a new player for that file.
@@ -106,6 +130,13 @@ export type MediaPlayerProps = {
   hideLines?: readonly MenuLine[];
   /** Open with the menu showing. For previews. */
   defaultMenuOpen?: boolean;
+  /**
+   * The picture's own size, when the app knows it. With it a close picture stops at its real edges; without it the
+   * whole stage is taken for the picture.
+   */
+  pictureSize?: ZoomSize | null;
+  /** `false`: a picture is only shown fitted, with no pinch, no double tap and no row of zoom buttons. */
+  zoomable?: boolean;
 };
 
 // Animations run on the device's own thread where there is one; a browser has none.
@@ -152,6 +183,8 @@ export function MediaPlayer({
   shareLabel = 'Open in another app',
   hideLines,
   defaultMenuOpen = false,
+  pictureSize = null,
+  zoomable = true,
 }: MediaPlayerProps) {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const sideways = size.width > size.height && size.height > 0;
@@ -249,10 +282,105 @@ export function MediaPlayer({
     return () => clearTimeout(id);
   }, [pinned, mayHide, controlsShown, touches, showControls, hideControls]);
 
-  const onPictureTap = useCallback(() => {
-    if (controlsAfterTap(controlsShown, reading.playing, kind)) showControls();
-    else hideControls();
-  }, [controlsShown, reading.playing, kind, showControls, hideControls]);
+  // ---- A close look at a picture ------------------------------------------------------------
+
+  const zooms = kind === 'image' && zoomable;
+  /** Quarter turns to the right. */
+  const [turns, setTurns] = useState(0);
+  /** The view at rest, for the words and the buttons; `view` is the view right now, under the fingers. */
+  const [zoom, setZoom] = useState<ZoomView>(ZOOM_FIT);
+  const view = useRef<ZoomView>(ZOOM_FIT);
+  const zoomScale = useRef(new Animated.Value(1)).current;
+  const zoomPan = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
+  const rootRef = useRef<React.ElementRef<typeof View>>(null);
+  /** Where the player's top left corner is on the page, so a touch can be placed inside it. */
+  const origin = useRef<ZoomPoint>({ x: 0, y: 0 });
+  const lastTap = useRef<{ at: number; point: ZoomPoint } | null>(null);
+  const fitted = fittedSize(size, pictureSize, turns);
+
+  const showView = useCallback(
+    (next: ZoomView, glide: boolean) => {
+      view.current = next;
+      if (!glide) {
+        zoomScale.setValue(next.scale);
+        zoomPan.setValue({ x: next.x, y: next.y });
+        return;
+      }
+      Animated.parallel([
+        Animated.spring(zoomScale, { toValue: next.scale, bounciness: 0, speed: 22, useNativeDriver: NATIVE }),
+        Animated.spring(zoomPan, {
+          toValue: { x: next.x, y: next.y },
+          bounciness: 0,
+          speed: 22,
+          useNativeDriver: NATIVE,
+        }),
+      ]).start();
+    },
+    [zoomScale, zoomPan],
+  );
+
+  /** The picture comes to rest: the words and the buttons follow. */
+  const restAt = useCallback(
+    (next: ZoomView, glide = true) => {
+      showView(next, glide);
+      setZoom((prev) => (prev.scale === next.scale && prev.x === next.x && prev.y === next.y ? prev : next));
+    },
+    [showView],
+  );
+
+  const onZoomStep = useCallback(
+    (direction: 1 | -1) => {
+      restAt(stepView(view.current, direction, size, fitted));
+      showControls();
+    },
+    [restAt, size, fitted, showControls],
+  );
+
+  const onTurn = useCallback(() => {
+    setTurns(nextTurn);
+    restAt(ZOOM_FIT, false);
+    showControls();
+  }, [restAt, showControls]);
+
+  // The wheel and a trackpad pinch, in a browser: grow about the pointer.
+  useEffect(() => {
+    if (!WEB || !zooms) return;
+    const node = rootRef.current as unknown as HTMLElement | null;
+    if (!node?.addEventListener) return;
+    const onWheel = (e: WheelEvent) => {
+      const now = live.current;
+      if (now.busy) return;
+      e.preventDefault();
+      const box = node.getBoundingClientRect();
+      const point = { x: e.clientX - box.left, y: e.clientY - box.top };
+      // a pinch on a trackpad arrives as a wheel with Control held, in small steps
+      const delta = e.ctrlKey ? e.deltaY * 4 : e.deltaY;
+      restAt(wheelView(view.current, point, delta, now.size, now.fitted), false);
+    };
+    node.addEventListener('wheel', onWheel, { passive: false });
+    return () => node.removeEventListener('wheel', onWheel);
+  }, [zooms, restAt]);
+
+  const onPictureTap = useCallback(
+    (e?: GestureResponderEvent) => {
+      if (controlsAfterTap(controlsShown, reading.playing, kind)) showControls();
+      else hideControls();
+      if (!zooms) return;
+      // The second of two quick taps on one spot: close in on it, or back to the fit. The controls were shown or
+      // hidden by the first and are put back by the second, so a double tap leaves them as they were.
+      const n = e?.nativeEvent;
+      const point = n ? { x: n.pageX - origin.current.x, y: n.pageY - origin.current.y } : null;
+      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return;
+      const tap = { at: Date.now(), point };
+      if (isDoubleTap(lastTap.current, tap)) {
+        lastTap.current = null;
+        restAt(doubleTapView(view.current, point, size, fitted));
+      } else {
+        lastTap.current = tap;
+      }
+    },
+    [controlsShown, reading.playing, kind, showControls, hideControls, zooms, restAt, size, fitted],
+  );
 
   const refresh = useCallback(() => setReading(readEngine(engine)), [engine]);
 
@@ -356,29 +484,92 @@ export function MediaPlayer({
   const live = useRef({
     busy: false,
     size,
+    fitted,
+    zooms,
     playing: false,
     onClose,
     onNext,
     onPrevious,
   });
-  live.current = { busy: menuOpen || scrub !== null, size, playing: reading.playing, onClose, onNext, onPrevious };
+  live.current = {
+    busy: menuOpen || scrub !== null,
+    size,
+    fitted,
+    zooms,
+    playing: reading.playing,
+    onClose,
+    onNext,
+    onPrevious,
+  };
+
+  /** The fingers and the view as a pinch or a drag began; begun again whenever a finger lands or lifts. */
+  const hold = useRef<{ fingers: number; view: ZoomView; a: ZoomPoint; b: ZoomPoint } | null>(null);
+  /** This touch is a look around the picture, not a swipe. */
+  const looking = useRef(false);
+
+  function fingersOf(e: GestureResponderEvent): ZoomPoint[] {
+    const n = e.nativeEvent;
+    const list = n.touches && n.touches.length ? n.touches : [n];
+    return Array.from(list, (t) => ({ x: t.pageX - origin.current.x, y: t.pageY - origin.current.y }));
+  }
+
+  function look(e: GestureResponderEvent) {
+    const now = live.current;
+    const fingers = fingersOf(e);
+    const a = fingers[0];
+    if (!a) return;
+    const b = fingers[1] ?? a;
+    const count = Math.min(2, fingers.length);
+    if (!hold.current || hold.current.fingers !== count) {
+      hold.current = { fingers: count, view: view.current, a, b };
+      return;
+    }
+    const from = hold.current;
+    showView(
+      count === 2
+        ? pinchView(from, { a, b }, now.size)
+        : dragView(from.view, { dx: a.x - from.a.x, dy: a.y - from.a.y }, now.size, now.fitted),
+      false,
+    );
+  }
+
+  function lookEnds() {
+    const now = live.current;
+    looking.current = false;
+    hold.current = null;
+    restAt(restView(view.current, now.size, now.fitted));
+  }
 
   const swipes = useRef(
     PanResponder.create({
       // Asked only once a finger moves, so a tap still reaches the button under it.
       onMoveShouldSetPanResponder: (_e, g) => {
         if (live.current.busy || leaving.current) return false;
+        if (live.current.zooms && zoomTakesTouch(view.current, g.numberActiveTouches)) {
+          // one finger has to travel a little, or a tap on a close picture would never be a tap
+          if (g.numberActiveTouches < 2 && Math.hypot(g.dx, g.dy) < 4) return false;
+          looking.current = true;
+          hold.current = null;
+          return true;
+        }
         const found = swipeAxis(g.dx, g.dy);
         if (!found) return false;
         axis.current = found;
         return true;
       },
       onPanResponderTerminationRequest: () => false,
-      onPanResponderMove: (_e, g) => {
-        slide.setValue(swipeOffset({ axis: axis.current, dx: g.dx, dy: g.dy }, room()));
+      onPanResponderMove: (e, g) => {
+        // a second finger landing on a swipe turns it into a pinch
+        if (!looking.current && live.current.zooms && g.numberActiveTouches >= 2) {
+          looking.current = true;
+          hold.current = null;
+          settle();
+        }
+        if (looking.current) look(e);
+        else slide.setValue(swipeOffset({ axis: axis.current, dx: g.dx, dy: g.dy }, room()));
       },
-      onPanResponderRelease: (_e, g) => finish(g),
-      onPanResponderTerminate: () => settle(),
+      onPanResponderRelease: (_e, g) => (looking.current ? lookEnds() : finish(g)),
+      onPanResponderTerminate: () => (looking.current ? lookEnds() : settle()),
     }),
   ).current;
 
@@ -461,10 +652,14 @@ export function MediaPlayer({
 
   return (
     <View
-      style={[styles.root, WEB_ROOT]}
+      ref={rootRef}
+      style={[styles.root, WEB_ROOT, zooms && WEB_NO_BROWSER_ZOOM]}
       onLayout={(e) => {
         const { width, height } = e.nativeEvent.layout;
         setSize((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
+        rootRef.current?.measureInWindow?.((x: number, y: number) => {
+          if (Number.isFinite(x) && Number.isFinite(y)) origin.current = { x, y };
+        });
       }}
       {...swipes.panHandlers}
     >
@@ -490,7 +685,20 @@ export function MediaPlayer({
           <>
             {/* A file that failed is not drawn at all: iPhone paints its own crossed-out play mark
                 over a picture it cannot play, on top of the message below. */}
-            {!reading.failed && children}
+            {!reading.failed &&
+              (zooms ? (
+                <Animated.View
+                  style={[
+                    styles.fill,
+                    styles.noTouches,
+                    { transform: [...zoomPan.getTranslateTransform(), { scale: zoomScale }] },
+                  ]}
+                >
+                  <View style={[styles.turned, turnedBox(size, turns)]}>{children}</View>
+                </Animated.View>
+              ) : (
+                children
+              ))}
             <Pressable
               style={StyleSheet.absoluteFill}
               onPress={onPictureTap}
@@ -561,8 +769,36 @@ export function MediaPlayer({
             )}
           </View>
 
-          {(kind !== 'image' || !!footer) && (
+          {(kind !== 'image' || zooms || !!footer) && (
             <View style={[styles.bottomBar, sidePad, { paddingBottom: edges.bottom + (sideways ? 8 : 16) }]}>
+              {zooms && (
+                <View style={styles.zoomRow}>
+                  <ZoomButton
+                    icon="minus"
+                    label="Zoom out"
+                    disabled={!canStep(zoom, -1)}
+                    onPress={() => onZoomStep(-1)}
+                  />
+                  <Pressable
+                    style={styles.zoomWords}
+                    onPress={() => {
+                      restAt(ZOOM_FIT);
+                      showControls();
+                    }}
+                    disabled={!isZoomed(zoom)}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      isZoomed(zoom) ? `${zoomLabel(zoom)}. Fit the picture` : 'The picture is fitted'
+                    }
+                    hitSlop={6}
+                  >
+                    <Text style={styles.timeText}>{zoomLabel(zoom)}</Text>
+                  </Pressable>
+                  <ZoomButton icon="plus" label="Zoom in" disabled={!canStep(zoom, 1)} onPress={() => onZoomStep(1)} />
+                  <View style={styles.zoomGap} />
+                  <ZoomButton icon="turn-auto" label="Turn the picture" onPress={onTurn} />
+                </View>
+              )}
               {/* Nothing to play, so no play button or bar: Back and the other apps are what is left. */}
               {!failedVideo && kind !== 'image' && (
                 <View style={styles.barRow}>
@@ -686,8 +922,48 @@ function JumpButton({ direction, onPress }: { direction: 'back' | 'forward'; onP
   );
 }
 
+function ZoomButton({
+  icon,
+  label,
+  disabled = false,
+  onPress,
+}: {
+  icon: 'minus' | 'plus' | 'turn-auto';
+  label: string;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      style={[styles.zoomBtn, disabled && styles.zoomBtnOff]}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      hitSlop={6}
+    >
+      <PlayerIcon name={icon} size={20} />
+    </Pressable>
+  );
+}
+
+/** The box a turned picture is fitted in: the stage, on its side for a quarter turn, about the same middle. */
+function turnedBox(stage: ZoomSize, turns: number): ViewStyle {
+  const box = turnedSize(stage, turns);
+  return {
+    width: box.width,
+    height: box.height,
+    left: (stage.width - box.width) / 2,
+    top: (stage.height - box.height) / 2,
+    transform: [{ rotate: `${turns * 90}deg` }],
+  };
+}
+
 // A mouse dragging across the player must not select its words.
 const WEB_ROOT = (Platform.OS === 'web' ? { userSelect: 'none' } : null) as ViewStyle | null;
+// Two fingers on a picture are the player's pinch, not the browser's zoom of the whole page.
+const WEB_NO_BROWSER_ZOOM = (Platform.OS === 'web' ? { touchAction: 'none' } : null) as ViewStyle | null;
 
 // Newer React Native has no `absoluteFillObject`; this is the same thing on every version.
 const COVER = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 } as const;
@@ -770,6 +1046,12 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     backgroundColor: 'rgba(0,0,0,0.45)',
   },
+  turned: { position: 'absolute' },
+  zoomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  zoomBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  zoomBtnOff: { opacity: 0.35 },
+  zoomWords: { minWidth: 52, height: 44, alignItems: 'center', justifyContent: 'center' },
+  zoomGap: { width: 14 },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   smallPlay: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   timeText: {
