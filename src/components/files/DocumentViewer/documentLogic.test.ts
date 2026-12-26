@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
   DOCUMENT_MAX_BYTES,
   NotTextError,
+  PAGE_FRAME_POLICY,
   PAGE_POLICY,
+  pageFrame,
+  pageKey,
+  pageLinkAllowed,
+  readPageMessage,
   documentFailure,
   documentKindOf,
   pageSource,
@@ -115,5 +120,50 @@ describe('reading a document', () => {
     ).rejects.toThrow('Could not reach the file.');
     expect(documentFailure(410)).toBe('The file has been removed.');
     expect(documentFailure(500)).toBe('Could not open it (500).');
+  });
+});
+
+describe('a page in its frame', () => {
+  it('sits in a frame of ours that lets no frame go anywhere', () => {
+    expect(PAGE_FRAME_POLICY).toContain("frame-src 'none'");
+    expect(PAGE_FRAME_POLICY).toContain("default-src 'none'");
+    const frame = pageFrame('<p title="a &amp; b">"hi"</p>', 'k1');
+    expect(frame.indexOf('Content-Security-Policy')).toBeLessThan(frame.indexOf('<iframe'));
+    expect(frame).toContain('sandbox="allow-scripts"');
+    // the page is carried whole inside one attribute: its own quotes cannot end it
+    const carried = /srcdoc="([^"]*)"/.exec(frame)![1]!;
+    expect(carried.replace(/&quot;/g, '"').replace(/&amp;/g, '&')).toBe(
+      pageSource('<p title="a &amp; b">"hi"</p>', 'k1'),
+    );
+  });
+  it('a key is letters and digits, and a new one each time', () => {
+    expect(pageKey()).toMatch(/^[a-z0-9]{12,}$/);
+    expect(pageKey()).not.toBe(pageKey());
+    // a key that is not one cannot write itself into the page
+    expect(pageSource('', '";alert(1);"')).toContain('var K="alert1";');
+  });
+  it('hears only its own page, and only what it knows', () => {
+    expect(readPageMessage({ pearkitPage: 'k1', open: 'https://example.com/a' }, 'k1')).toEqual({
+      open: 'https://example.com/a',
+    });
+    expect(readPageMessage({ pearkitPage: 'k1', left: true }, 'k1')).toEqual({ left: true });
+    expect(readPageMessage({ pearkitPage: 'other', left: true }, 'k1')).toBeNull();
+    expect(readPageMessage({ pearkitPage: 'k1', open: 'javascript:alert(1)' }, 'k1')).toBeNull();
+    expect(readPageMessage('left', 'k1')).toBeNull();
+    expect(readPageMessage(null, 'k1')).toBeNull();
+  });
+  it('hands on links to the web and mail, nothing else', () => {
+    for (const url of ['https://example.com', 'HTTP://example.com/x', 'mailto:a@example.com'])
+      expect(pageLinkAllowed(url)).toBe(true);
+    for (const url of [
+      'javascript:alert(1)',
+      'file:///etc/passwd',
+      'pearcore://join/abc',
+      'data:text/html,x',
+      '',
+      7,
+      null,
+    ])
+      expect(pageLinkAllowed(url)).toBe(false);
   });
 });
