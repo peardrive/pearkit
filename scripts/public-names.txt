@@ -477,6 +477,7 @@ pearkit  ShareBarColors
 pearkit  ShareBarLook
 pearkit  ShareLinkCard
 pearkit  ShareLinkCardProps
+pearkit  SharePlace
 pearkit  ShareProgressBar
 pearkit  ShareProgressBarProps
 pearkit  ShareRow
@@ -486,6 +487,9 @@ pearkit  ShareStateKind
 pearkit  ShareStateTone
 pearkit  ShareStateView
 pearkit  ShareStatus
+pearkit  ShareTarget
+pearkit  ShareToSheet
+pearkit  ShareToSheetProps
 pearkit  ShareToggle
 pearkit  Sidebar
 pearkit  SidebarContent
@@ -800,6 +804,7 @@ pearkit  shareStateToggle
 pearkit  shareStateTone
 pearkit  shareStateWord
 pearkit  shareStatusMeta
+pearkit  shareToLogic
 pearkit  sheenFinish
 pearkit  shortPath
 pearkit  showReaction

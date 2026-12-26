@@ -8,7 +8,7 @@
  * It fetches the words itself from `url` (the start of a long file, which it says), so the page that opens it only
  * hands over a name and where the file is.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, ScrollView, View } from 'react-native';
 import { vars } from 'nativewind';
 import { AppModal as Modal } from '@/utils/AppModal';
@@ -24,7 +24,9 @@ import {
   NotTextError,
   PAGE_MAX_BYTES,
   documentKindOf,
-  pageSource,
+  pageFrame,
+  pageKey,
+  readPageMessage,
   readDocument,
   type DocumentKind,
   type DocumentText,
@@ -91,7 +93,26 @@ export function DocumentViewer({
   const [attempt, setAttempt] = useState(0);
   // a page opens as the page; its code is one press away, and back
   const [asCode, setAsCode] = useState(false);
-  useEffect(() => setAsCode(false), [key]);
+  // a page that tried to go to another address is put away, and says so over its code
+  const [left, setLeft] = useState(false);
+  useEffect(() => {
+    setAsCode(false);
+    setLeft(false);
+  }, [key]);
+  // what this opening's page says to the viewer is known by a key of its own
+  const pageId = useMemo(() => pageKey(), [key]);
+  const linkRef = useRef<(url: string) => void>(() => {});
+  useEffect(() => {
+    if (!open || Platform.OS !== 'web') return;
+    const onMessage = (e: MessageEvent) => {
+      const said = readPageMessage(e.data, pageId);
+      if (!said) return;
+      if ('left' in said) setLeft(true);
+      else linkRef.current(said.open);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [open, pageId]);
 
   useEffect(() => {
     if (!key || !item || !kind) return;
@@ -139,6 +160,7 @@ export function DocumentViewer({
     ((url: string) => {
       if (Platform.OS === 'web') window.open(url, '_blank');
     });
+  linkRef.current = link;
   const side = { paddingLeft: (insets?.left ?? 0) + 16, paddingRight: (insets?.right ?? 0) + 16 };
 
   // a page too long to be fetched whole is not drawn (half a page is a broken page): its code is
@@ -178,7 +200,7 @@ export function DocumentViewer({
         />
       </Notice>
     );
-  } else if (page && !asCode) {
+  } else if (page && !asCode && !left) {
     body = (
       <View
         className="flex-1 bg-white"
@@ -187,7 +209,7 @@ export function DocumentViewer({
       >
         {React.createElement('iframe', {
           title: item.name,
-          srcDoc: pageSource(now.doc!.text),
+          srcDoc: pageFrame(now.doc!.text, pageId),
           sandbox: 'allow-scripts',
           referrerPolicy: 'no-referrer',
           'data-testid': 'document-page',
@@ -204,6 +226,11 @@ export function DocumentViewer({
         {...({ dataSet: { document: kind } } as object)}
       >
         <View className="w-full self-center" style={{ maxWidth: kind === 'markdown' ? 760 : 1100 }}>
+          {left ? (
+            <Text variant="caption" tone="muted" className="pb-4" testID="document-page-left">
+              This page tried to go to another address, which a shared page may not do here. This is its code.
+            </Text>
+          ) : null}
           {doc.text.trim() === '' ? (
             <Text variant="body-sm" tone="muted">
               This file is empty.
@@ -251,9 +278,12 @@ export function DocumentViewer({
             <Button
               size="sm"
               variant="secondary"
-              label={asCode ? 'Page' : 'Code'}
+              label={asCode || left ? 'Page' : 'Code'}
               testID="document-page-switch"
-              onPress={() => setAsCode((c) => !c)}
+              onPress={() => {
+                setAsCode(left ? false : !asCode);
+                setLeft(false);
+              }}
             />
           ) : null}
           {onSave && readable ? (

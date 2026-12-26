@@ -126,11 +126,74 @@ export const PAGE_MAX_BYTES = 5_000_000;
  * pop-ups, no way out of its frame (DocumentViewer, `sandbox`).
  */
 export const PAGE_POLICY =
-  "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; form-action 'none'; base-uri 'none'";
+  "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; form-action 'none'; base-uri 'none'; webrtc 'block'";
+
+/**
+ * The policy of the frame around the page. A page could otherwise send its own frame to another address, where
+ * PAGE_POLICY no longer holds (found in review, 2026-12-23: a page that left could then call the network). A browser
+ * checks every address a frame goes to against the `frame-src` of the document that holds the frame, so the page
+ * sits in a frame of ours that allows none.
+ */
+export const PAGE_FRAME_POLICY = `${PAGE_POLICY}; frame-src 'none'`;
+
+/** The name the page's messages to the viewer carry, with the key of this one opening. */
+export const PAGE_MESSAGE = 'pearkitPage';
+
+/** What a page's frame tells the viewer: a link to somewhere else was pressed, or the page tried to leave. */
+export type PageMessage = { open: string } | { left: true };
+
+/**
+ * A link out of a page that the viewer will hand to the app: the web and mail, nothing that runs (`javascript:`),
+ * nothing of this device (`file:`), nothing of an app.
+ */
+export function pageLinkAllowed(url: unknown): url is string {
+  return typeof url === 'string' && url.length <= 4000 && /^(https?:\/\/|mailto:)/i.test(url);
+}
+
+/** A message from a page's frame, if it is one of this opening's (`key`) and says something the viewer knows. */
+export function readPageMessage(data: unknown, key: string): PageMessage | null {
+  if (!data || typeof data !== 'object') return null;
+  const m = data as Record<string, unknown>;
+  if (m[PAGE_MESSAGE] !== key) return null;
+  if (m.left === true) return { left: true };
+  return pageLinkAllowed(m.open) ? { open: m.open } : null;
+}
+
+/** A fresh key for one opening of a page. */
+export function pageKey(): string {
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+}
+
+const keyText = (key: string): string => JSON.stringify(String(key).replace(/[^a-z0-9]/gi, ''));
+
+/**
+ * What is put before the page's own words. A page in a frame has no address of its own, so a link to a place on the
+ * same page (`#prices`) was read against the app's address and the app itself opened inside the frame: a black box
+ * where the page was (the owner, 2026-12-25: "rather than jumping to that particular area of the page, it just turns
+ * black"). Here such a link goes to its place on the page; a link to somewhere else is not followed in the frame but
+ * told to the viewer, which hands it to the app. A page that handles its own press is left alone.
+ */
+export function pageGuard(key: string): string {
+  return `<script>(function(){var K=${keyText(key)};
+document.addEventListener("click",function(e){if(e.defaultPrevented)return;var t=e.target;var a=t&&t.closest?t.closest("a[href],area[href]"):null;if(!a)return;var h=a.getAttribute("href")||"";e.preventDefault();
+if(h.charAt(0)==="#"){var id=h.slice(1);try{id=decodeURIComponent(id)}catch(_){}var to=id?document.getElementById(id)||document.getElementsByName(id)[0]:document.documentElement;try{location.hash=h}catch(_){}if(to&&to.scrollIntoView)to.scrollIntoView();return}
+var m={open:String(a.href)};m[${JSON.stringify(PAGE_MESSAGE)}]=K;try{parent.parent.postMessage(m,"*")}catch(_){}},false);
+})();</script>`;
+}
 
 /** The page as it is handed to its frame: its own words, under PAGE_POLICY (first in the document, so it binds all of it). */
-export function pageSource(html: string): string {
-  return `<meta http-equiv="Content-Security-Policy" content="${PAGE_POLICY}"><meta name="viewport" content="width=device-width, initial-scale=1">${html}`;
+export function pageSource(html: string, key = ''): string {
+  return `<meta http-equiv="Content-Security-Policy" content="${PAGE_POLICY}"><meta name="viewport" content="width=device-width, initial-scale=1">${pageGuard(key)}${html}`;
+}
+
+const attribute = (text: string): string => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
+/**
+ * What the viewer's frame is given: a frame of ours, and the page in a frame inside it. The outer one lets no frame
+ * go anywhere (PAGE_FRAME_POLICY) and tells the viewer when the page tried to leave, so the viewer can put it away.
+ */
+export function pageFrame(html: string, key: string): string {
+  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="${PAGE_FRAME_POLICY}"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}iframe{display:block;border:0;width:100%;height:100%}</style><iframe id="page" title="page" sandbox="allow-scripts" referrerpolicy="no-referrer" srcdoc="${attribute(pageSource(html, key))}"></iframe><script>(function(){var n=0;document.getElementById("page").addEventListener("load",function(){if(++n<2)return;var m={left:true};m[${JSON.stringify(PAGE_MESSAGE)}]=${keyText(key)};try{parent.postMessage(m,"*")}catch(_){}})})();</script>`;
 }
 
 export type DocumentText = {

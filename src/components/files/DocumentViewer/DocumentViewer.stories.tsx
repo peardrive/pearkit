@@ -11,10 +11,13 @@ button{font:inherit;padding:10px 18px;border-radius:999px;border:0;background:#5
 output{display:block;font-size:44px;font-weight:700;margin:16px 0}
 </style></head><body>
 <h1>Sync speeds</h1><p>A page somebody shared. It runs here, shut in its frame: press the button.</p>
+<p><a id="jump" href="#end">Jump to the end</a> · <a id="out" href="https://example.com/">A link out</a> · <button id="leave">Try to leave</button></p>
 <output id="n">0</output><button id="b">Count</button>
 <p id="net">The network: not tried.</p>
+<div style="height:1600px"></div><h2 id="end">The end of the page</h2><p><a href="#">Back to the top</a></p>
 <script>
 let n = 0;
+document.getElementById('leave').onclick = () => { location.href = 'https://example.com/?left=1'; };
 document.getElementById('b').onclick = () => { document.getElementById('n').textContent = ++n; };
 fetch('https://example.com').then(() => 'reached (it must not be)', () => 'shut, as it should be')
   .then((t) => { document.getElementById('net').textContent = 'The network: ' + t + '.'; });
@@ -43,6 +46,7 @@ function Demo({ names, pages }: { names: string[]; pages?: boolean }) {
         item={open ? { name: open, size: (WORDS[open] ?? '').length } : null}
         onClose={() => setOpen(null)}
         onSave={(item) => alert(`save ${item.name}`)}
+        onLinkPress={(url) => alert(`open ${url}`)}
         read={read}
         pages={pages}
       />
