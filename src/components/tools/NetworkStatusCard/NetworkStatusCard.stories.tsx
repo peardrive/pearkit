@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { fn } from 'storybook/test';
 import { NetworkStatusCard } from './NetworkStatusCard';
+import { KeyValueRow } from '@/components/frame/KeyValueList/KeyValueList';
 import { SidebarSurface } from '@/stories/helpers';
 
 const meta: Meta<typeof NetworkStatusCard> = {
@@ -56,6 +57,38 @@ export const States: Story = {
 };
 export const Compact: Story = {
   args: { compact: true },
+  decorators: [
+    (Story) => (
+      <View className="w-[52px] items-center">
+        <Story />
+      </View>
+    ),
+  ],
+};
+
+/** Sample details: what an app might keep out of the card until asked for. */
+const sampleDetails = (
+  <View className="w-full">
+    <KeyValueRow label="Received" value="1.4 GB" />
+    <KeyValueRow label="Sent" value="320 MB" />
+    <KeyValueRow label="Network" value="Public DHT" divider={false} />
+  </View>
+);
+
+/** An arrow on the status row unfolds `details` above it. */
+export const Details: Story = {
+  args: { details: sampleDetails },
+};
+
+export const DetailsOpen: Story = {
+  name: 'Details (open)',
+  args: { details: sampleDetails, defaultDetailsOpen: true },
+};
+
+/** In the icon rail, pressing the dot opens the details in a popover beside it. */
+export const CompactDetails: Story = {
+  name: 'Compact with details',
+  args: { compact: true, details: sampleDetails },
   decorators: [
     (Story) => (
       <View className="w-[52px] items-center">
