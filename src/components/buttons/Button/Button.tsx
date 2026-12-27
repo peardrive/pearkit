@@ -14,6 +14,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { withAlpha } from '@/theme/createTheme';
 import type { ColorToken } from '@/theme/tokens';
 import { Text } from '@/components/foundations/Text/Text';
+import { progressWidth } from './buttonLogic';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'subtle' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -70,6 +71,8 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
   /** Soft brand-coloured shadow (used by the sidebar "Send" CTA). Primary only. */
   glow?: boolean;
   loading?: boolean;
+  /** 0–1: a fill grows behind the label, e.g. while a long action works through its items. Clamped. */
+  progress?: number;
   className?: string;
   labelClassName?: string;
   style?: StyleProp<ViewStyle>;
@@ -84,6 +87,7 @@ export const Button = React.forwardRef<React.ComponentRef<typeof View>, ButtonPr
     iconRight,
     fill,
     fullWidth,
+    progress,
     glow,
     loading,
     disabled,
@@ -124,6 +128,15 @@ export const Button = React.forwardRef<React.ComponentRef<typeof View>, ButtonPr
       style={[glowStyle, style]}
       {...rest}
     >
+      {progress != null ? (
+        <View
+          className={cn(
+            'absolute inset-y-0 left-0 bg-primary/25',
+            Platform.OS === 'web' && 'transition-[width] duration-300 ease-out motion-reduce:transition-none',
+          )}
+          style={{ width: progressWidth(progress), pointerEvents: 'none' }}
+        />
+      ) : null}
       {loading ? (
         <ActivityIndicator size="small" color={theme.colors[variantTone[variant]]} />
       ) : (

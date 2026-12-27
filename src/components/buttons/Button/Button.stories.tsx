@@ -69,3 +69,14 @@ export const FillRow: Story = {
     </View>
   ),
 };
+
+/** `progress` (0–1) draws a fill behind the label while a long action works through its items. */
+export const Progress: Story = {
+  render: () => (
+    <View className="w-[212px] gap-2">
+      <Button variant="subtle" size="sm" fullWidth icon="pause" label="Pausing 1 of 5…" progress={0} />
+      <Button variant="subtle" size="sm" fullWidth icon="pause" label="Pausing 3 of 5…" progress={0.4} />
+      <Button variant="subtle" size="sm" fullWidth icon="pause" label="Pausing 5 of 5…" progress={1} />
+    </View>
+  ),
+};

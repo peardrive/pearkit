@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import { Icon, type IconSource } from '@/icons/Icon';
 import type { StatusTone } from '@/theme/tones';
@@ -19,6 +19,18 @@ export const networkStateMeta: Record<NetworkState, { label: string; tone: Statu
   offline: { label: 'Offline', tone: 'neutral' },
 };
 
+/** The card's footer action. */
+export interface NetworkStatusCardAction {
+  label: string;
+  icon?: IconSource;
+  onPress?: () => void;
+  /** Working: presses are ignored and the button is marked busy. */
+  busy?: boolean;
+  /** 0–1 progress, drawn as a fill inside the button (e.g. "Pausing 2 of 5…"). */
+  progress?: number;
+  disabled?: boolean;
+}
+
 export interface NetworkStatusCardProps {
   state?: NetworkState;
   /** Override the state label. */
@@ -28,7 +40,7 @@ export interface NetworkStatusCardProps {
   upload?: number | string;
   download?: number | string;
   /** Footer action. Pass `null` to hide. Default: "Pause all transfers". */
-  action?: { label: string; icon?: IconSource; onPress?: () => void } | null;
+  action?: NetworkStatusCardAction | null;
   /** Shorthand: show Pause / Resume all and call back with the next state. */
   paused?: boolean;
   onPausedChange?: (paused: boolean) => void;
@@ -54,7 +66,7 @@ export function NetworkStatusCard({
 }: NetworkStatusCardProps) {
   const meta = networkStateMeta[state];
   const text = label ?? meta.label;
-  const resolvedAction =
+  const resolvedAction: NetworkStatusCardAction | null =
     action !== undefined
       ? action
       : onPausedChange || paused !== undefined
@@ -116,8 +128,12 @@ export function NetworkStatusCard({
           fullWidth
           label={resolvedAction.label}
           icon={resolvedAction.icon}
-          onPress={resolvedAction.onPress}
-          disabled={state === 'offline'}
+          // Busy keeps full strength so the fill reads; presses are ignored until it is done.
+          onPress={resolvedAction.busy ? undefined : resolvedAction.onPress}
+          progress={resolvedAction.progress}
+          disabled={resolvedAction.disabled || state === 'offline'}
+          aria-busy={!!resolvedAction.busy}
+          className={resolvedAction.busy && Platform.OS === 'web' ? 'cursor-progress' : undefined}
         />
       ) : null}
     </Card>

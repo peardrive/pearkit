@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { fn } from 'storybook/test';
 import { NetworkStatusCard } from './NetworkStatusCard';
@@ -63,4 +63,26 @@ export const Compact: Story = {
       </View>
     ),
   ],
+};
+
+/** Pause all, working through five transfers: the action shows progress and ignores presses until done. */
+export const Pausing: Story = {
+  render: (args) => {
+    const [done, setDone] = useState(0);
+    useEffect(() => {
+      const t = setInterval(() => setDone((d) => (d >= 5 ? 0 : d + 1)), 700);
+      return () => clearInterval(t);
+    }, []);
+    return (
+      <NetworkStatusCard
+        {...args}
+        action={{
+          label: `Pausing ${Math.min(done + 1, 5)} of 5…`,
+          icon: 'pause',
+          busy: true,
+          progress: done / 5,
+        }}
+      />
+    );
+  },
 };

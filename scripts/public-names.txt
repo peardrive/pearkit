@@ -334,6 +334,7 @@ pearkit  MessageRowProps
 pearkit  MicrophoneInfo
 pearkit  NetworkState
 pearkit  NetworkStatusCard
+pearkit  NetworkStatusCardAction
 pearkit  NetworkStatusCardProps
 pearkit  NoteMeta
 pearkit  NoteSink
