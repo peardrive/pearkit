@@ -121,7 +121,7 @@ const [width, setWidth] = useState(() => Number(localStorage.getItem('sidebar'))
   width={width}
   onWidthChange={setWidth}
   onResizeEnd={(w) => localStorage.setItem('sidebar', String(w))}
-  minWidth={200}
+  minWidth={224}
   maxWidth={380}
 >
 ```

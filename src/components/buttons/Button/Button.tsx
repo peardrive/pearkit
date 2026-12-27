@@ -116,7 +116,8 @@ export const Button = React.forwardRef<React.ComponentRef<typeof View>, ButtonPr
         Platform.OS === 'web' && 'cursor-pointer select-none',
         iconOnly ? s.square : s.box,
         variantClass[variant],
-        fill && 'min-w-0 flex-1',
+        // On web a filled button never gets narrower than its label ("Recei…"); native has no max-content.
+        fill && (Platform.OS === 'web' ? 'min-w-max flex-1' : 'min-w-0 flex-1'),
         fullWidth && 'self-stretch',
         (disabled || loading) && 'opacity-50',
         className,

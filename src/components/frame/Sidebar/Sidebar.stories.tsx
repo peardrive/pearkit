@@ -36,7 +36,7 @@ const meta: Meta<typeof Sidebar> = {
       },
     },
   },
-  args: { resizable: true, defaultWidth: 236, minWidth: 200, maxWidth: 380, collapsedWidth: 76 },
+  args: { resizable: true, defaultWidth: 236, minWidth: 224, maxWidth: 380, collapsedWidth: 76 },
   decorators: [
     (Story) => (
       <View style={{ height: 640 }} className="flex-row bg-background">
