@@ -26,7 +26,15 @@ export const iconRegistry = {
     "set": "vuesax",
     "paths": [
       {
-        "d": "M19.9201 8.9502L13.4001 15.4702C12.6301 16.2402 11.3701 16.2402 10.6001 15.4702L4.08008 8.9502",
+        "d": "M18.0702 14.43L12.0002 20.5L5.93018 14.43",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round",
+        "strokeMiterlimit": 10
+      },
+      {
+        "d": "M12 3.5V20.33",
         "stroke": true,
         "strokeWidth": 1.5,
         "strokeLinecap": "round",
