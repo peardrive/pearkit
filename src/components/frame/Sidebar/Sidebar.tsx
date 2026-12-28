@@ -463,7 +463,8 @@ export function SidebarItem({
           </Text>
           {trailing ??
             (badge ? (
-              <CountBadge value={badge.value} tone={badge.tone} />
+              // The pill's 7px side padding would push its number left of the plain counts above and below.
+              <CountBadge value={badge.value} tone={badge.tone} className="-mr-[7px]" />
             ) : count != null ? (
               <CountBadge value={count} />
             ) : null)}
