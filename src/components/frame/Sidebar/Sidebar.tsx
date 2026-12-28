@@ -435,9 +435,13 @@ export function SidebarItem({
 
   const row = (
     <Pressable
-      accessibilityRole={Platform.OS === 'web' ? 'link' : 'button'}
+      // A button, not a link, on the web too: react-native-web leaves Enter on a `role="link"` to the browser,
+      // which does nothing without an href, so the row could be focused but never pressed from the keyboard.
+      accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!selected, disabled: !!disabled }}
+      // The current page, for screen readers on the web (what the link role used to suggest).
+      {...(Platform.OS === 'web' && selected ? ({ 'aria-current': 'page' } as object) : null)}
       disabled={disabled}
       onPress={onPress}
       onLongPress={onLongPress}
