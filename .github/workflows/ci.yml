@@ -76,11 +76,13 @@ jobs:
   changeset:
     name: changeset
     # Feature/fix/design PRs into develop must describe their change for the changelog.
-    # Release PRs consume changesets, so they're exempt; so is anything labelled `no-changeset`.
+    # Release PRs consume changesets, so they're exempt, and `main` is the released branch (nothing to add there);
+    # so is anything labelled `no-changeset`.
     if: >-
       github.event_name == 'pull_request' &&
       github.base_ref == 'develop' &&
       !startsWith(github.head_ref, 'release/') &&
+      github.head_ref != 'main' &&
       !contains(github.event.pull_request.labels.*.name, 'no-changeset')
     runs-on: ubuntu-latest
     steps:
