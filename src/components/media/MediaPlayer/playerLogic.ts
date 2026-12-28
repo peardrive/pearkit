@@ -711,16 +711,23 @@ export type MenuLine = 'speed' | 'loop' | 'orientation' | 'audio' | 'captions';
 
 /**
  * The lines of the menu, top to bottom. Sound has no picture to turn and no captions to show.
- * Audio track is there only when the engine can list sound tracks (`can.audioTracks`).
+ * Audio track is there only when the engine can list sound tracks (`can.audioTracks`). `hide` leaves lines out
+ * where they do not apply: a film shown to a room at one time has no Loop.
  */
-export function menuLines(kind: PlayerKind, can: { audioTracks?: boolean } = {}): MenuLine[] {
-  if (kind === 'video') {
-    return can.audioTracks
-      ? ['speed', 'loop', 'orientation', 'audio', 'captions']
-      : ['speed', 'loop', 'orientation', 'captions'];
-  }
-  if (kind === 'audio') return ['speed', 'loop'];
-  return [];
+export function menuLines(
+  kind: PlayerKind,
+  can: { audioTracks?: boolean } = {},
+  hide: readonly MenuLine[] = [],
+): MenuLine[] {
+  const all: MenuLine[] =
+    kind === 'video'
+      ? can.audioTracks
+        ? ['speed', 'loop', 'orientation', 'audio', 'captions']
+        : ['speed', 'loop', 'orientation', 'captions']
+      : kind === 'audio'
+        ? ['speed', 'loop']
+        : [];
+  return hide.length ? all.filter((line) => !hide.includes(line)) : all;
 }
 
 export const MENU_LINE_HEIGHT = 44;

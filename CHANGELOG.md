@@ -1,5 +1,48 @@
 # pearkit
 
+## 0.5.0
+
+### Minor Changes
+
+- 5dc7261: Button: `progress` (0–1) draws a fill behind the label. NetworkStatusCard: the `action` also takes `busy`, `progress` and `disabled` (new `NetworkStatusCardAction` type), so "Pausing 2 of 5…" can show its progress and ignore repeat presses.
+- 4e60180: Chat: the calm conversation (the owner, 2026-12-20). A message at rest is its words and, on its bottom right edge, the reactions it was given; a hold on a touch screen or a plain click with a pointer opens it (`HeldMessage`): the author over it, one pill of seven emoji and the whole list with a search, then the time, Reply, Copy, Details and Delete. Details is a whole page (`MessageDetails`) with what the agent did on the way (`ChatMessage.steps`, `ChatStep`) and the words to select. An agent at work is one line on the message field (`WorkLine`, `Chat` `workLine`, `Composer` `above`; `phraseOf`, `askWords`), which also carries Allow and Refuse.
+
+  This is now the default of `Chat` (`features.tools: 'held'`) and `actions="hold"` on `MessageList` and `MessageRow` (`onHold`, `held`). An app that moves forward gets it without changing a line; the row of tools under every message is kept as `tools: 'under'` and `actions="under"`. `MessageActions` under posts, comments, files and made things is unchanged. Guide: `Chat/USING.md`.
+
+- 6445f40: What a room's chat needed from the app's own code, now in Pearkit:
+
+  - `Composer` `size` (`COMPOSER_HEIGHTS`: `sm` 34, `md` 40, `lg` 44): the one-line field, the microphone, Stop and Send are one height, the buttons round (they were 32 beside a 40 field). `fieldClassName` for a darker field. `sendable`: Send is ready with no words while files wait. `Chat` takes them as `composerSize`, `fieldClassName`, `sendable`.
+  - `MarkdownText` `renderText`: the app draws each run of plain words (names as buttons, the reader's own in gold); never inside code or a link.
+  - `MessageRow`, `MessageList`, `Chat`: `renderText`, `below` (the app's blocks under the words, inside the bubble) and `foldLines` (a long message folds, "Show more"; `MessageFold`).
+  - `SelectionReply` is exported.
+
+- 3797917: Two kinds of delete under a message: `onDeleteForMe` (anyone, any message, this device only) and `onDeleteForEveryone` (its author, the person an agent works for via `ChatAuthor.onBehalfOf`, or `roomOwnerId`), on `MessageActions`, `MessageRow`, `MessageList` and `Chat`; with both, the trash can opens a menu of the two. The rule is `deleteKinds`. A `lost` message (every person deleted it) keeps its place and its replies and reads "Message lost". A removed message no longer offers reactions.
+- 118aeec: The light: one look for the chosen thing in every app (from PearPlay, 2026-12-13). No outline: light that starts where a line would be and fades out, a small lift and a lit top edge. `lit(theme, { on, hover })` styles anything an app draws itself, `litLayer` keeps a chosen card's light behind its neighbours, `<LitEdge on>` lays the lit edge over a picture, and `<FocusLight />` lights every focusable kit piece on the web through the `--pk-light` variables the `ThemeProvider` now sets. The numbers live in `defaultLight`, and a theme can change them (`createTheme(base, { light: { reach: 40 } })`). `setKeysInUse(true)` keeps the focus lit while a remote or keyboard is in use, where Safari would not show `:focus-visible`.
+
+  Icons: the sheen finish (`<IconLook solid emboss sheen>` or `<Icon emboss sheen>`): the emboss plus a thin rim of the glyph's own colour, a sheen over its top half and a soft shadow, softer than the gilded look (`sheenFinish` holds the numbers). New bold solid chevrons (`chevron-{right,left,up,down}-solid`) are now the solid form of the chevrons, and the player's skip icons are filled, with the 10 inside.
+
+- 5625c37: Chat: the Name line look (`avatars: 'line'`): no avatar column, the author's mark and name over a run in their colour (`personColor`), bubbles the whole width; `textScale` makes the words bigger (`MarkdownText` `scaleBy`). `Chat` passes `onAuthorPress`.
+- b071c8a: A close look at a picture, and shared web pages (the owner, 2026-12-23).
+
+  - `MediaPlayer` (and so `MediaViewer`): a picture can be looked at closely. Two fingers pinch it bigger and smaller, a double tap goes close on that spot and back, a finger or the mouse drags it around while it is close, the wheel and a trackpad pinch grow it about the pointer, and a row at the bottom has the minus, the plus, "Fit" and a quarter turn. While it is close the swipes belong to the picture; fitted, left, right and up work as before. `pictureSize` stops a close picture at its real edges (`MediaViewer` passes an attachment's `width` and `height`); `zoomable={false}` keeps the old fitted picture. The rules are `zoomLogic`.
+  - `DocumentViewer` (new, Files): a shared file opened to be read. Markdown as Markdown, text, code and logs in a fixed-width face, and a web page as the page it is, to look at and press, with a "Code" button for what it is written in. A page runs shut in a frame: its own inline scripts and styles, nothing from the network, no access to the app's page, no forms, no pop-ups (`documentLogic.PAGE_POLICY`); `pages={false}` shows pages as code only. `failureText` takes the app's own words for its server's refusals. The rules are `documentLogic`.
+
+- fe73cbc: MediaPlayer: `hideLines` leaves out options that do not apply where the player is used (no Loop for a film shown to a
+  room at one time; no Orientation where the screen cannot be turned). A line left out is not applied either.
+- bac710e: Sharing a file into another space, and a shared web page whose links work (the owner, 2026-12-25).
+
+  - `ShareToSheet` (new, Files): share a file that is already in one space into another. The app gives its places (spaces, projects, rooms, with the conversations inside them, under their headings); the window has a search, picks at a press, opens a place that has several conversations, shows a place that is closed to this device dimmed with its reason (`SharePlace.closed`), takes a line of words and has one button. What sharing means is the app's (`onShare`, which may throw with words for the person). The rules are `shareToLogic`.
+  - `DocumentViewer`: a link to a place on the same page (`#prices`) now goes there. Before, a page in its frame had no address of its own, the link was read against the app's address and the app opened inside the frame: a black box. A link to somewhere else is no longer followed inside the frame; it is handed to `onLinkPress` (the web and mail only).
+  - `DocumentViewer`: a page can no longer leave. It could send its own frame to another address, where its policy stopped applying. The page now sits in a frame inside a frame of ours whose policy lets no frame go anywhere (`documentLogic.PAGE_FRAME_POLICY`, `pageFrame`), so the browser refuses before anything is asked of the network; the viewer then puts the page away and shows its code with a line saying why. The policy also blocks WebRTC. `pageSource` takes the opening's key as a second argument.
+
+### Patch Changes
+
+- feac47e: Icons: `arrow-down` is now an arrow, the mirror of `arrow-up`, instead of a chevron. Receive buttons and download rates match Send and upload. Use `chevron-down` for a chevron.
+- e7fb3e7: Button: on web, a `fill` button never gets narrower than its label, so Send and Receive no longer cut to "Recei…". Sidebar's default `minWidth` is now 224 (was 200), the narrowest width where both buttons keep their labels.
+- 8d96eee: Add DHT Endpoint to PearDrop Desktop
+- db533d6: SidebarItem: a `badge` number now lines up with the plain `count` numbers in the rows around it.
+- e1cb395: SidebarItem: Enter and Space press a focused row on the web. It is a button there now (it was a link without an address, so the keyboard did nothing), and the selected row is marked as the current page.
+
 ## 0.4.0
 
 ### Minor Changes

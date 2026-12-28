@@ -104,6 +104,10 @@ const items = [
   centred on it. Never make the field taller to fit the button.
 - The row is, left to right: the field (with the add button inside its right end), the microphone, Send. Nothing else
   goes to the left of the field.
+- **One height for the row** (the owner, 2026-12-16): the one-line field, the microphone and Send are the same height,
+  the buttons round, a little smaller than the dock. That is the `Composer`'s `size` (`COMPOSER_HEIGHTS`: `sm` 34, `md`
+  40, `lg` 44; `Chat` `composerSize`). Never size the field or the buttons with the app's own CSS; a darker field is
+  `fieldClassName`.
 - One add button. Not a second paperclip, not a "+" of the app's own, not a separate "attach" bar.
 - The icon is `AddFanIcon` (the default; pass no `icon`). Not the plain plus, not the paperclip.
 
@@ -147,4 +151,4 @@ They are in Pearkit's `develop` from the merge of the chat work (December 2026).
 `AddStack`, or whose `Chat` has no `addLook`, has an old Pearkit: point its `pearkit` dependency at a released version
 or a `develop` commit (never a feature branch, never someone's working folder), then delete the app's own copies.
 
-The other set that travels with the chat, the reactions and actions under every message: `../Chat/USING.md`.
+The other set that travels with the chat, a message with its reactions and the tools a hold opens: `../Chat/USING.md`.

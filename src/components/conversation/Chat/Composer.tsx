@@ -13,6 +13,15 @@ import { appendSpoken } from '@/components/input/VoiceInput/voiceLogic';
 
 const LINE = 21; // one line of the field
 
+/**
+ * The row's one height: the field (one line), the microphone, Stop and Send are all this tall, and the buttons round
+ * (the owner, 2026-12-16: "that text input is one line, and it's the same height as the ... speech-to-text button and
+ * the enter button. That should all be one consistent height ... a little bit smaller than the dock"; the dock's
+ * buttons are 48).
+ */
+export const COMPOSER_HEIGHTS = { sm: 34, md: 40, lg: 44 } as const;
+export type ComposerSize = keyof typeof COMPOSER_HEIGHTS;
+
 export interface ComposerProps {
   value: string;
   onChangeText: (text: string) => void;
@@ -44,6 +53,8 @@ export interface ComposerProps {
   leading?: ReactNode;
   /** Anything else after the field, before Send. */
   trailing?: ReactNode;
+  /** Something resting on the field's top edge: the line that says what an agent is doing (`WorkLine`). */
+  above?: ReactNode;
   /**
    * A microphone right of the field, left of Send: press to talk, press again and the words are written into the
    * field after what is there. Nothing is sent until Send. The app supplies `transcribe` (Pearkit holds no key).
@@ -59,6 +70,12 @@ export interface ComposerProps {
   busy?: boolean;
   /** Tighter, for a sidebar. */
   compact?: boolean;
+  /** The row's one height (`COMPOSER_HEIGHTS`): `sm` 34, `md` 40, `lg` 44. Default `md`, `sm` when `compact`. */
+  size?: ComposerSize;
+  /** Classes for the field itself (its background, its border): a darker field, say. */
+  fieldClassName?: string;
+  /** Something besides words waits to be sent (picked files): Send is ready with the field empty. */
+  sendable?: boolean;
   /** Focus the field when it appears. */
   autoFocus?: boolean;
   className?: string;
@@ -89,11 +106,15 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
     disabled,
     leading,
     trailing,
+    above,
     voice,
     listeningHint,
     onStop,
     busy,
     compact,
+    size,
+    fieldClassName,
+    sendable,
     autoFocus,
     className,
     style,
@@ -112,12 +133,14 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
     !web ||
     !!(globalThis as { matchMedia?: (q: string) => { matches: boolean } }).matchMedia?.('(pointer: coarse)').matches;
   const fontSize = touch ? 16 : compact ? 13 : 14.5;
-  const min = compact ? 34 : 40;
-  const can = !!value.trim() && !sending && !disabled;
+  const min = COMPOSER_HEIGHTS[size ?? (compact ? 'sm' : 'md')];
+  const can = (!!value.trim() || !!sendable) && !sending && !disabled;
+  // The microphone, Stop and Send: exactly the field's one-line height, round.
+  const round: ViewStyle = { width: min, height: min, borderRadius: min / 2 };
   const send = () => {
     if (can) onSend();
   };
-  const buttonSize = compact ? 'sm' : 'md';
+  const buttonSize = min >= 44 ? 'lg' : min >= 40 ? 'md' : 'sm';
 
   return (
     <View className={cn('border-t border-overlay/[0.06] bg-background', className)} style={style}>
@@ -142,6 +165,12 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
           {listeningHint}
         </Text>
       ) : null}
+      {above ? (
+        // on the field's top edge: the row's own padding is taken back
+        <View style={{ paddingHorizontal: compact ? 8 : 10, paddingTop: 6, marginBottom: -(compact ? 8 : 10) }}>
+          {above}
+        </View>
+      ) : null}
       <View className="flex-row items-end gap-1.5" style={{ padding: compact ? 8 : 10 }}>
         {leading}
         <View
@@ -149,6 +178,7 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
             'flex-1 flex-row items-end rounded-[18px] border bg-inset px-[13px]',
             focused ? 'border-primary/60' : 'border-overlay/[0.10]',
             disabled && 'opacity-50',
+            fieldClassName,
           )}
           // The field itself has no padding, so its content height is exactly its lines: the padding is here.
           style={{ minHeight: min, paddingVertical: (min - 2 - LINE) / 2 }}
@@ -232,6 +262,7 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
           <VoiceButton
             {...voice}
             size={buttonSize}
+            style={round}
             onText={(text) => onChangeText(appendSpoken(value, text))}
             onStart={() => {
               setListening(true);
@@ -243,11 +274,12 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
             }}
           />
         ) : null}
-        {busy && onStop && !value.trim() ? (
+        {busy && onStop && !value.trim() && !sendable ? (
           <IconButton
             icon="stop-circle"
             size={buttonSize}
             variant="subtle"
+            style={round}
             accessibilityLabel="Stop"
             tooltip="Stop"
             onPress={onStop}
@@ -257,6 +289,7 @@ export const Composer = React.forwardRef<React.ComponentRef<typeof TextInput>, C
             icon="arrow-up"
             size={buttonSize}
             variant="solid"
+            style={round}
             disabled={!can}
             accessibilityLabel={sending ? 'Sending' : 'Send'}
             accessibilityState={{ disabled: !can, busy: !!sending }}

@@ -37,6 +37,7 @@ import {
   WindowControls,
 } from '@/index';
 import { shareMeta, shares as allShares, type DemoShare } from '@/stories/fixtures/shares';
+import { copyToClipboard } from '@/utils/clipboard';
 
 export interface PearDropDesktopProps {
   /** Draw rounded window chrome (for docs / screenshots). */
@@ -48,6 +49,8 @@ export interface PearDropDesktopProps {
   empty?: boolean;
   /** Show the “Copy link” tooltip like the Figma frame. */
   showTooltip?: boolean;
+  /** Show the DHT endpoint in the network card. Defaults to true. */
+  dht?: boolean;
   height?: number | `${number}%`;
 }
 
@@ -78,7 +81,15 @@ function PrimaryActions() {
   );
 }
 
-function NetworkFooter({ paused, setPaused }: { paused: boolean; setPaused: (p: boolean) => void }) {
+function NetworkFooter({
+  paused,
+  setPaused,
+  dht,
+}: {
+  paused: boolean;
+  setPaused: (p: boolean) => void;
+  dht?: boolean;
+}) {
   const { collapsed } = useSidebar();
   return (
     <SidebarFooter>
@@ -88,6 +99,16 @@ function NetworkFooter({ paused, setPaused }: { paused: boolean; setPaused: (p: 
         peers={3}
         upload="1.2 MB/s"
         download="3.8 MB/s"
+        dht={
+          dht
+            ? {
+                hostname: 'dht.peardrive.org',
+                fallbackCount: 2,
+                onCopy: () => copyToClipboard('dht.peardrive.org'),
+                onSettings: () => {},
+              }
+            : undefined
+        }
         paused={paused}
         onPausedChange={setPaused}
       />
@@ -102,12 +123,14 @@ function AppSidebar({
   setFilter,
   defaultCollapsed,
   resizable,
+  dht,
   counts,
 }: {
   filter: string;
   setFilter: (f: string) => void;
   defaultCollapsed?: boolean;
   resizable?: boolean;
+  dht?: boolean;
   counts: Record<string, number>;
 }) {
   const [paused, setPaused] = useState(false);
@@ -185,7 +208,7 @@ function AppSidebar({
           <SidebarItem icon="folder" iconTone="accent" label="Personal 01" count={2} />
         </SidebarSection>
       </SidebarContent>
-      <NetworkFooter paused={paused} setPaused={setPaused} />
+      <NetworkFooter paused={paused} setPaused={setPaused} dht={dht} />
     </Sidebar>
   );
 }
@@ -378,6 +401,7 @@ export function PearDropDesktop({
   resizable = true,
   empty,
   showTooltip,
+  dht = true,
   height = 738,
 }: PearDropDesktopProps) {
   const [filter, setFilter] = useState('all');
@@ -404,6 +428,7 @@ export function PearDropDesktop({
           setFilter={setFilter}
           defaultCollapsed={defaultCollapsed}
           resizable={resizable}
+          dht={dht}
           counts={counts}
         />
         <ListPane

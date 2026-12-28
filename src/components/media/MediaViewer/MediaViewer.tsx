@@ -38,7 +38,8 @@ const web = Platform.OS === 'web';
 
 /**
  * The viewer: one attachment on a dark full-screen layer, with the shared MediaPlayer's controls (close, share,
- * next and previous by swipe or key), the same on the desktop, the phone and the web. A picture is shown as it is;
+ * next and previous by swipe or key), the same on the desktop, the phone and the web. A picture is shown fitted and
+ * can be looked at closely (pinch, double tap, drag, the wheel, the zoom buttons, a quarter turn: MediaPlayer);
  * a video or sound plays through the player's engine; anything else says it cannot be shown here and offers the
  * share button, so the person always has a way out.
  */
@@ -152,6 +153,11 @@ export function MediaViewer({
             onPrevious={hasPrevious ? () => go(-1) : undefined}
             enterFrom={enterFrom}
             insets={insets}
+            pictureSize={
+              playerKind === 'image' && current.width && current.height
+                ? { width: current.width, height: current.height }
+                : null
+            }
           >
             {picture}
           </MediaPlayer>

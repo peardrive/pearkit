@@ -20,7 +20,7 @@ import { createWebRecorder } from '@/debug/recorder';
 import type { Transcribe, VoiceStopReason } from '@/components/input/VoiceInput/useVoiceInput';
 import { sendReaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
 import { MessageList } from './MessageList';
-import { Composer } from './Composer';
+import { Composer, type ComposerSize } from './Composer';
 import { chatFeatures, typingLine, type AddLook, type ChatFeatures } from './features';
 import { hasRef, type ChatRef } from './refsLogic';
 import { madeRef, type ChatMade } from './madeLogic';
@@ -33,6 +33,8 @@ export * from './RefChip';
 export * from './RefDrag';
 export * from './madeLogic';
 export * from './MessageActions';
+export * from './MessageFold';
+export * from './SelectionReply';
 export * from './MadeTile';
 export * from './FilesGrid';
 export * from './chatLogic';
@@ -46,6 +48,10 @@ export * from './AskCard';
 export * from './AskFold';
 export * from './ApprovalCard';
 export * from './features';
+export * from './heldLogic';
+export * from './HeldMessage';
+export * from './MessageDetails';
+export * from './WorkLine';
 
 /** What a sent message carries besides its words. */
 export interface ChatSent {
@@ -109,10 +115,38 @@ export interface ChatProps {
   onDelete?: (messageId: string) => void;
   /** Who may delete a message. Default: its author (`me`) only. A room's owner passes a rule that includes them. */
   canDelete?: (message: ChatMessage) => boolean;
+  /** Draw a run of plain words yourself: names in a message (`MarkdownText` `renderText`). */
+  renderText?: (text: string, message: ChatMessage) => React.ReactNode | null;
+  /** Blocks under a message's words, inside its bubble (a link's card, an alarm): the app's own. */
+  below?: (message: ChatMessage) => React.ReactNode;
+  /** Fold a long message after this many lines, with "Show more". */
+  foldLines?: number;
+  /** The message field's one height (`COMPOSER_HEIGHTS`): the field, the microphone and Send all this tall. */
+  composerSize?: ComposerSize;
+  /** Classes for the message field itself (a darker field). */
+  fieldClassName?: string;
+  /** Picked files wait to be sent (the app keeps them): Send is ready with no words, and sends ''. */
+  sendable?: boolean;
+  /**
+   * Delete for me: the message goes from this device only (anyone, any message). With `onDeleteForEveryone`, the
+   * trash can offers both. When every person has deleted a message, the app marks it `lost`.
+   */
+  onDeleteForMe?: (messageId: string) => void;
+  /** Delete for everyone: offered to its author, the person an agent works for, and `roomOwnerId`. */
+  onDeleteForEveryone?: (messageId: string) => void;
+  /** The room's owner: may delete any message for everyone. */
+  roomOwnerId?: string;
+  /** An author's mark or name was pressed: open their profile. */
+  onAuthorPress?: (author: ChatAuthor) => void;
   /** A made thing's right-click, when the app wants other items than Reply, Use this and Copy. */
   madeMenu?: (made: ChatMade, message: ChatMessage) => MenuItem[];
   /** Shown above the messages (a load-older line, a notice). */
   header?: ReactNode;
+  /**
+   * What an agent is doing right now, resting on the field's top edge: a `WorkLine`. Nothing of the work is written
+   * into the conversation; its steps are kept on the answer (`ChatMessage.steps`) and read in its Details.
+   */
+  workLine?: ReactNode;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -132,11 +166,12 @@ function ChatAddButton({ look, onAttach }: { look: AddLook; onAttach: (kind: 'fi
 }
 
 /**
- * The whole chat, for any app, built from Pearkit's pieces: the messages (`MessageList`), each with the reactions
- * given, one emoji button, Reply and Copy under it; an agent's options as buttons and what it made as pictures
- * (`MadeTile`); and the `Composer`, with the references waiting above the field, the add button inside it, the
- * microphone and Send. It keeps only what is being written and what is being answered; the messages, the references
- * and the network are the app's.
+ * The whole chat, for any app, built from Pearkit's pieces: the messages (`MessageList`), each at rest with nothing
+ * but its words and what it was given, and opened by a hold or a click (`HeldMessage`: the emoji, Reply, Copy,
+ * Details, Delete; `features.tools: 'under'` keeps them under every message as before); an agent's options as
+ * buttons and what it made as pictures (`MadeTile`); and the `Composer`, with the references waiting above the
+ * field, the add button inside it, the microphone and Send. It keeps only what is being written and what is being
+ * answered; the messages, the references and the network are the app's.
  */
 export function Chat({
   messages,
@@ -169,7 +204,18 @@ export function Chat({
   canApprove,
   onDelete,
   canDelete,
+  renderText,
+  below,
+  foldLines,
+  composerSize,
+  fieldClassName,
+  sendable,
+  onDeleteForMe,
+  onDeleteForEveryone,
+  roomOwnerId,
+  onAuthorPress,
   header,
+  workLine,
   className,
   style,
 }: ChatProps) {
@@ -187,12 +233,12 @@ export function Chat({
   const send = useCallback(
     (words: string) => {
       const t = words.trim();
-      if (!t) return;
+      if (!t && !sendable) return;
       onSend(t, { replyTo: replyTo ?? undefined, refs: [...refs] });
       setText('');
       setReplyTo(null);
     },
-    [onSend, replyTo, refs],
+    [onSend, replyTo, refs, sendable],
   );
   const react = (id: string, c: string) => {
     setRecent((r) => pushRecent(r, sendReaction(c), 8));
@@ -251,10 +297,12 @@ export function Chat({
         messages={messages}
         currentUserId={me.id}
         look={f.look}
+        avatars={f.avatars}
+        textScale={f.textScale}
         compact={f.compact}
         showDays={f.days}
         showTimes={f.times}
-        actions="under"
+        actions={f.tools === 'held' ? 'hold' : 'under'}
         recentReactions={recent}
         onReact={f.reactions && onReact ? react : undefined}
         onReply={f.replies ? setReplyTo : undefined}
@@ -269,6 +317,13 @@ export function Chat({
         canApprove={canApprove}
         onDelete={f.delete ? onDelete : undefined}
         canDelete={canDelete ? (m) => canDelete(m) : undefined}
+        renderText={renderText}
+        below={below}
+        foldLines={foldLines}
+        onDeleteForMe={f.delete ? onDeleteForMe : undefined}
+        onDeleteForEveryone={f.delete ? onDeleteForEveryone : undefined}
+        roomOwnerId={roomOwnerId}
+        onAuthorPress={onAuthorPress}
         emptyState={empty}
         header={header}
         footer={
@@ -284,7 +339,11 @@ export function Chat({
         onChangeText={setText}
         onSend={() => send(text)}
         placeholder={placeholder}
+        above={workLine}
         compact={f.compact}
+        size={composerSize}
+        fieldClassName={fieldClassName}
+        sendable={sendable}
         replyTo={answering ? { name: answering.author.name, text: answering.text } : null}
         onCancelReply={() => setReplyTo(null)}
         refs={refs}

@@ -31,6 +31,14 @@ export interface MarkdownTextProps {
    * (a file being shown, not a message someone typed). Off by default.
    */
   softBreaks?: boolean;
+  /**
+   * Draw a run of plain words yourself (between the Markdown marks; never inside code or a link): return what to show,
+   * or null to leave the words as they are. For names in a message (an @name as a small button, the reader's own in
+   * gold) or anything the app finds in words. It must keep every word it was given.
+   */
+  renderText?: (text: string) => React.ReactNode | null;
+  /** Make every word bigger or smaller by this much: 1.1 is 10% bigger (a chat that wants more words read easily). */
+  scaleBy?: number;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -43,10 +51,38 @@ const MONO = Platform.select({
 
 const scale: Record<
   MarkdownVariant,
-  { text: TextVariant; line: number; code: TextVariant; codeLine: number; h: [TextVariant, TextVariant, TextVariant] }
+  {
+    text: TextVariant;
+    line: number;
+    code: TextVariant;
+    codeLine: number;
+    h: [TextVariant, TextVariant, TextVariant];
+    size?: number;
+    codeSize?: number;
+  }
 > = {
   body: { text: 'body', line: 19, code: 'body-sm', codeLine: 18, h: ['title', 'body-lg', 'body'] },
   'body-sm': { text: 'body-sm', line: 18, code: 'label', codeLine: 17, h: ['body-lg', 'body', 'body-sm'] },
+};
+
+/** The px of the variants the scale uses for words and code (tailwind.preset.js). */
+const PX: Partial<Record<TextVariant, number>> = { body: 14, 'body-sm': 13.5, label: 13 };
+
+function scaled(base: Scale, by: number): Scale {
+  if (by === 1) return base;
+  return {
+    ...base,
+    size: (PX[base.text] ?? 14) * by,
+    codeSize: (PX[base.code] ?? 13) * by,
+    line: Math.round(base.line * by),
+    codeLine: Math.round(base.codeLine * by),
+  };
+}
+
+/** The font size a scaled text carries over its variant's own. */
+const sized = (s: Scale, code = false): TextStyle | undefined => {
+  const n = code ? s.codeSize : s.size;
+  return n ? { fontSize: n } : undefined;
 };
 
 /**
@@ -62,11 +98,13 @@ export function MarkdownText({
   selectable = true,
   onCopyCode,
   softBreaks = false,
+  renderText,
+  scaleBy = 1,
   className,
   style,
 }: MarkdownTextProps) {
   const blocks = useMemo(() => parseMarkdown(text, { softBreaks }), [text, softBreaks]);
-  const s = scale[variant];
+  const s = scaled(scale[variant], scaleBy);
   const open = (href: string) => {
     const safe = safeHref(href);
     if (!safe) return; // a link the parser kept but a host built by hand: never opened
@@ -74,13 +112,18 @@ export function MarkdownText({
     else void Linking.openURL(safe).catch(() => {});
   };
   return (
-    <View className={cn('gap-2', className)} style={style}>
-      {blocks.map((b, i) => (
-        <BlockView key={i} block={b} s={s} tone={tone} selectable={selectable} open={open} onCopyCode={onCopyCode} />
-      ))}
-    </View>
+    <RenderTextContext.Provider value={renderText ?? null}>
+      <View className={cn('gap-2', className)} style={style}>
+        {blocks.map((b, i) => (
+          <BlockView key={i} block={b} s={s} tone={tone} selectable={selectable} open={open} onCopyCode={onCopyCode} />
+        ))}
+      </View>
+    </RenderTextContext.Provider>
   );
 }
+
+/** The app's `renderText`, for every run of plain words however deep it sits. */
+const RenderTextContext = React.createContext<((text: string) => React.ReactNode | null) | null>(null);
 
 type Scale = (typeof scale)[MarkdownVariant];
 
@@ -102,7 +145,7 @@ function BlockView({
   switch (b.type) {
     case 'paragraph':
       return (
-        <Text variant={s.text} tone={tone} selectable={selectable} style={{ lineHeight: s.line }}>
+        <Text variant={s.text} tone={tone} selectable={selectable} style={[{ lineHeight: s.line }, sized(s)]}>
           <Spans nodes={b.children} s={s} tone={tone} open={open} />
         </Text>
       );
@@ -131,7 +174,10 @@ function BlockView({
               <Text
                 variant={s.text}
                 tone={b.ordered ? 'muted' : tone}
-                style={{ lineHeight: s.line, minWidth: b.ordered ? 18 : 10, textAlign: b.ordered ? 'right' : 'center' }}
+                style={[
+                  { lineHeight: s.line, minWidth: b.ordered ? 18 : 10, textAlign: b.ordered ? 'right' : 'center' },
+                  sized(s),
+                ]}
               >
                 {b.ordered ? `${b.start + i}.` : '•'}
               </Text>
@@ -140,7 +186,7 @@ function BlockView({
                 tone={tone}
                 selectable={selectable}
                 className="min-w-0 flex-1"
-                style={{ lineHeight: s.line }}
+                style={[{ lineHeight: s.line }, sized(s)]}
               >
                 <Spans nodes={item} s={s} tone={tone} open={open} />
               </Text>
@@ -240,7 +286,7 @@ function CodeBlock({
         weight="regular"
         tone={tone}
         selectable={selectable}
-        style={{ fontFamily: MONO, lineHeight: s.codeLine } as TextStyle}
+        style={[{ fontFamily: MONO, lineHeight: s.codeLine } as TextStyle, sized(s, true)]}
       >
         {code}
       </Text>
@@ -267,6 +313,7 @@ function Spans({
   open,
   bold,
   italic,
+  plain,
 }: {
   nodes: Inline[];
   s: Scale;
@@ -274,13 +321,17 @@ function Spans({
   open: (href: string) => void;
   bold?: boolean;
   italic?: boolean;
+  /** Inside a link: the words as they are, never the app's `renderText`. */
+  plain?: boolean;
 }) {
+  const ctx = React.useContext(RenderTextContext);
+  const renderText = plain ? null : ctx;
   return (
     <>
       {nodes.map((n, i) => {
         switch (n.type) {
           case 'text':
-            return <React.Fragment key={i}>{n.text}</React.Fragment>;
+            return <React.Fragment key={i}>{renderText?.(n.text) ?? n.text}</React.Fragment>;
           case 'bold':
             return (
               <Text
@@ -288,9 +339,9 @@ function Spans({
                 variant={s.text}
                 weight="bold"
                 tone={tone}
-                style={italic ? { fontStyle: 'italic' } : undefined}
+                style={[italic ? { fontStyle: 'italic' } : undefined, sized(s)]}
               >
-                <Spans nodes={n.children} s={s} tone={tone} open={open} bold italic={italic} />
+                <Spans nodes={n.children} s={s} tone={tone} open={open} bold italic={italic} plain={plain} />
               </Text>
             );
           case 'italic':
@@ -300,9 +351,9 @@ function Spans({
                 variant={s.text}
                 weight={bold ? 'bold' : undefined}
                 tone={tone}
-                style={{ fontStyle: 'italic' }}
+                style={[{ fontStyle: 'italic' }, sized(s)]}
               >
-                <Spans nodes={n.children} s={s} tone={tone} open={open} bold italic />
+                <Spans nodes={n.children} s={s} tone={tone} open={open} bold italic plain={plain} />
               </Text>
             );
           case 'code':
@@ -313,7 +364,7 @@ function Spans({
                 weight="regular"
                 tone={tone}
                 className="rounded-xs bg-overlay/[0.08] px-1"
-                style={{ fontFamily: MONO } as TextStyle}
+                style={[{ fontFamily: MONO } as TextStyle, sized(s, true)]}
               >
                 {n.text}
               </Text>
@@ -328,9 +379,9 @@ function Spans({
                 className="underline"
                 accessibilityRole="link"
                 onPress={() => open(n.href)}
-                style={italic ? { fontStyle: 'italic' } : undefined}
+                style={[italic ? { fontStyle: 'italic' } : undefined, sized(s)]}
               >
-                <Spans nodes={n.children} s={s} tone="primary-text" open={open} bold={bold} italic={italic} />
+                <Spans nodes={n.children} s={s} tone="primary-text" open={open} bold={bold} italic={italic} plain />
               </Text>
             );
         }

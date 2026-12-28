@@ -11,7 +11,7 @@ const meta: Meta<typeof PearDropDesktop> = {
     docs: {
       description: {
         component:
-          'The full PearDrop desktop screen, built only from pearkit components: `Sidebar` (resizable, collapsible), `PaneHeader`, `SearchField`, `ShareRow`, `Toolbar`, `FileHeader`, `TransferCard`, `ShareLinkCard`, `KeyValueList` and `DangerZone`. Everything is interactive — filter from the sidebar, search, select rows, drag the sidebar edge, collapse it with the toggle.',
+          'The full PearDrop desktop screen, built only from pearkit components: `Sidebar` (resizable, collapsible), `PaneHeader`, `SearchField`, `ShareRow`, `Toolbar`, `FileHeader`, `TransferCard`, `ShareLinkCard`, `KeyValueList` and `DangerZone`. The network card shows the DHT endpoint, turned on by default. Everything is interactive — filter from the sidebar, search, select rows, drag the sidebar edge, collapse it with the toggle.',
       },
     },
   },
@@ -31,6 +31,9 @@ type Story = StoryObj<typeof PearDropDesktop>;
 
 /** Matches the Figma frame, including the “Copy link” tooltip. */
 export const Default: Story = { args: { showTooltip: true } };
+
+/** The network card without the DHT endpoint row. */
+export const WithoutDht: Story = { name: 'Without DHT endpoint', args: { dht: false } };
 
 /** Drag the sidebar's right edge (or focus it and use ←/→). Drag far left to collapse; double-click to reset. */
 export const ResizableSidebar: Story = { name: 'Resizable sidebar', args: { resizable: true } };

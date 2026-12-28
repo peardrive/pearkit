@@ -129,8 +129,9 @@ gilded gold when favourited and gilded grey when not; never a thin-outline star.
 
 ## Sets of pieces: read the set's guide first
 
-Many pieces are made to be used together, the same way in every app: the reactions, Reply, Copy and Delete under a
-message are one set; the add button, its fan of cards or its menu, and its place inside the message field are another.
+Many pieces are made to be used together, the same way in every app: a message, the reactions it was given and the
+tools a hold opens (the emoji, Reply, Copy, Details, Delete) are one set; the add button, its fan of cards or its menu,
+and its place inside the message field are another.
 Such a set has a guide, `USING.md`, in its folder. It names every piece in the set, what to **ask** the owner before
 building, the code to apply it, the rules of where things go, the ways it has been got wrong in real apps, and a list to
 check before calling it done. It ships in the package (`node_modules/pearkit/src/components/...`), so an app's agent
@@ -148,8 +149,9 @@ reads the same page.
 
 The guides:
 
-- `src/components/conversation/Chat/USING.md`: under every message, the reactions, Reply, Copy and Delete, and the
-  emoji pill.
+- `src/components/conversation/Chat/USING.md`: a message calm at rest with what it was given on its edge; the held
+  view (the emoji pill, the time, Reply, Copy, Details, Delete), the Details page, and an agent's working line on the
+  field. Also the row of tools under a post, a comment or a file.
 - `src/components/conversation/AddMenu/USING.md`: the add button for files and media, its three versions, and its
   place inside the message field.
 - `src/components/conversation/EmojiReactions/USING.md`: points to the Chat guide (reactions are part of that set).

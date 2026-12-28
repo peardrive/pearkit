@@ -15,6 +15,12 @@ import { withAlpha } from '@/theme/createTheme';
 import type { ColorToken } from '@/theme/tokens';
 import { Text } from '@/components/foundations/Text/Text';
 
+/** Width of a Button's progress fill: `progress` (0–1) as a CSS percentage, clamped. Not a number counts as 0. */
+function progressWidth(progress: number): `${number}%` {
+  const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
+  return `${p * 100}%`;
+}
+
 export type ButtonVariant = 'primary' | 'secondary' | 'subtle' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
@@ -70,6 +76,10 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
   /** Soft brand-coloured shadow (used by the sidebar "Send" CTA). Primary only. */
   glow?: boolean;
   loading?: boolean;
+  /** 0–1: a fill grows behind the label, e.g. while a long action works through its items. Clamped. */
+  progress?: number;
+  /** Colour token of the progress fill. Use `danger` or `rec` for critical work. Defaults to `primary`. */
+  progressTone?: ColorToken;
   className?: string;
   labelClassName?: string;
   style?: StyleProp<ViewStyle>;
@@ -84,6 +94,8 @@ export const Button = React.forwardRef<React.ComponentRef<typeof View>, ButtonPr
     iconRight,
     fill,
     fullWidth,
+    progress,
+    progressTone = 'primary',
     glow,
     loading,
     disabled,
@@ -116,7 +128,8 @@ export const Button = React.forwardRef<React.ComponentRef<typeof View>, ButtonPr
         Platform.OS === 'web' && 'cursor-pointer select-none',
         iconOnly ? s.square : s.box,
         variantClass[variant],
-        fill && 'min-w-0 flex-1',
+        // On web a filled button never gets narrower than its label ("Recei…"); native has no max-content.
+        fill && (Platform.OS === 'web' ? 'min-w-max flex-1' : 'min-w-0 flex-1'),
         fullWidth && 'self-stretch',
         (disabled || loading) && 'opacity-50',
         className,
@@ -124,6 +137,19 @@ export const Button = React.forwardRef<React.ComponentRef<typeof View>, ButtonPr
       style={[glowStyle, style]}
       {...rest}
     >
+      {progress != null ? (
+        <View
+          className={cn(
+            'absolute inset-y-0 left-0',
+            Platform.OS === 'web' && 'transition-[width] duration-300 ease-out motion-reduce:transition-none',
+          )}
+          style={{
+            width: progressWidth(progress),
+            backgroundColor: withAlpha(theme.colors[progressTone], 0.25),
+            pointerEvents: 'none',
+          }}
+        />
+      ) : null}
       {loading ? (
         <ActivityIndicator size="small" color={theme.colors[variantTone[variant]]} />
       ) : (
