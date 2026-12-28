@@ -87,7 +87,11 @@ export function NetworkStatusCard({
           )}
           style={style}
         >
-          <StatusDot tone={meta.tone} glow={state === 'connected'} pulse={state === 'connecting'} />
+          <StatusDot
+            tone={state === 'offline' ? 'danger' : meta.tone}
+            glow={state === 'connected'}
+            pulse={state === 'connecting'}
+          />
         </View>
       </Tooltip>
     );
@@ -117,8 +121,8 @@ export function NetworkStatusCard({
       </View>
       {upload != null || download != null ? (
         <View className="w-full flex-row items-center gap-2.5">
-          {upload != null ? <TransferRate direction="up" value={upload} /> : null}
-          {download != null ? <TransferRate direction="down" value={download} /> : null}
+          {upload != null ? <TransferRate direction="up" value={upload} className="flex-1" /> : null}
+          {download != null ? <TransferRate direction="down" value={download} className="flex-1" /> : null}
         </View>
       ) : null}
       {resolvedAction ? (
@@ -131,6 +135,7 @@ export function NetworkStatusCard({
           // Busy keeps full strength so the fill reads; presses are ignored until it is done.
           onPress={resolvedAction.busy ? undefined : resolvedAction.onPress}
           progress={resolvedAction.progress}
+          progressTone="warning"
           disabled={resolvedAction.disabled || state === 'offline'}
           aria-busy={!!resolvedAction.busy}
           className={resolvedAction.busy && Platform.OS === 'web' ? 'cursor-progress' : undefined}
