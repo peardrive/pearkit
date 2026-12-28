@@ -49,6 +49,7 @@ export interface SidebarProps {
   width?: number;
   /** Uncontrolled initial width. Default 236 (Figma). */
   defaultWidth?: number;
+  /** Default 224: the narrowest width where filled Send / Receive buttons keep their labels. */
   minWidth?: number;
   maxWidth?: number;
   onWidthChange?: (width: number) => void;
@@ -97,7 +98,7 @@ export function Sidebar({
   children,
   width: widthProp,
   defaultWidth = 236,
-  minWidth = 200,
+  minWidth = 224,
   maxWidth = 380,
   onWidthChange,
   onResizeEnd,
