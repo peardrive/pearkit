@@ -332,6 +332,7 @@ pearkit  MessagePlace
 pearkit  MessageRow
 pearkit  MessageRowProps
 pearkit  MicrophoneInfo
+pearkit  NetworkDhtEndpoint
 pearkit  NetworkState
 pearkit  NetworkStatusCard
 pearkit  NetworkStatusCardAction
