@@ -73,6 +73,8 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
   loading?: boolean;
   /** 0–1: a fill grows behind the label, e.g. while a long action works through its items. Clamped. */
   progress?: number;
+  /** Colour token of the progress fill. Use `danger` or `rec` for critical work. Defaults to `primary`. */
+  progressTone?: ColorToken;
   className?: string;
   labelClassName?: string;
   style?: StyleProp<ViewStyle>;
@@ -88,6 +90,7 @@ export const Button = React.forwardRef<React.ComponentRef<typeof View>, ButtonPr
     fill,
     fullWidth,
     progress,
+    progressTone = 'primary',
     glow,
     loading,
     disabled,
@@ -131,10 +134,14 @@ export const Button = React.forwardRef<React.ComponentRef<typeof View>, ButtonPr
       {progress != null ? (
         <View
           className={cn(
-            'absolute inset-y-0 left-0 bg-primary/25',
+            'absolute inset-y-0 left-0',
             Platform.OS === 'web' && 'transition-[width] duration-300 ease-out motion-reduce:transition-none',
           )}
-          style={{ width: progressWidth(progress), pointerEvents: 'none' }}
+          style={{
+            width: progressWidth(progress),
+            backgroundColor: withAlpha(theme.colors[progressTone], 0.25),
+            pointerEvents: 'none',
+          }}
         />
       ) : null}
       {loading ? (
