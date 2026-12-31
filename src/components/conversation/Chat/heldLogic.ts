@@ -2,12 +2,12 @@
  * The rules of a held message (`HeldMessage`, `MessageDetails`, `WorkLine`): the words on its list and its page, the
  * emoji on its one line, what can be done with it, and where it stands on the screen. No React here.
  */
-import { EMOJI_CATEGORIES } from '@/components/input/EmojiPicker/emoji';
-import { pillReactions, showReaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
+import { showReaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
 import type { ChatMessage, ChatStep } from './types';
 
-/** How many emoji stand on the one line of a held message, before the button for the rest. */
-export const HELD_QUICK = 7;
+// The emoji of the pill are the same wherever a person reacts: their rules live with the reactions (`EmojiPill`,
+// `EmojiEvery`). The names stay here too.
+export { HELD_QUICK, everyEmoji, quickEmoji } from '@/components/conversation/EmojiReactions/reactionsLogic';
 
 /** How long a finger rests on a message before it opens (ms). */
 export const HOLD_MS = 350;
@@ -91,38 +91,6 @@ export function stepParts(step: ChatStep, first: number): { at: string; tool: st
   }
   const [, tool = '', what = ''] = TOOL.exec(step.text) ?? [];
   return tool ? { at, tool, what } : { at, tool: 'Step', what: step.text };
-}
-
-/**
- * The emoji on the one line of a held message: the person's most recent or most used first, then the standard set,
- * then the first of the whole list, each once (a heart in any spelling is one heart), `n` of them.
- */
-export function quickEmoji(favourites: readonly string[] = [], n = HELD_QUICK): string[] {
-  const out: string[] = [];
-  const have = new Set<string>();
-  for (const c of [...pillReactions(favourites), ...EMOJI_CATEGORIES[0]!.emojis.map((e) => e.char)]) {
-    const shown = showReaction(c);
-    if (have.has(shown)) continue;
-    have.add(shown);
-    out.push(c);
-    if (out.length >= n) break;
-  }
-  return out;
-}
-
-/** Every emoji, for the list a held message opens: the person's own first, then all of them, each once. */
-export function everyEmoji(favourites: readonly string[] = []): string[] {
-  const out: string[] = [];
-  const have = new Set<string>();
-  for (const c of [
-    ...favourites.map(showReaction),
-    ...EMOJI_CATEGORIES.flatMap((cat) => cat.emojis.map((e) => e.char)),
-  ]) {
-    if (!c || have.has(c)) continue;
-    have.add(c);
-    out.push(c);
-  }
-  return out;
 }
 
 /** What this person may do with a held message. */

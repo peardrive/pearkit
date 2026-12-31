@@ -2,7 +2,7 @@
 
 Conversation is what people say to each other: the reactions underneath a picture, the box that writes a comment, the thread that keeps answers with the comment they answer, and the chat shell itself.
 
-The comment pieces are the `Social` family: a comment is a row (`CommentRow`, in `CommentThread`), a thread is a tree of rows (`CommentThread`), a social bar is a count and a few actions (`SocialBar`), and `CommentBox` writes one. The app supplies the data and the request, while the pieces supply the shape, the wording and the behaviour that makes the interaction feel consistent.
+The comment pieces are the `Social` family: a comment is a row (`CommentRow`, in `CommentThread`), a thread is a tree of rows (`CommentThread`), a social bar is Comment, the emoji reactions and Share under a post or a file (`SocialBar`), and `CommentBox` writes one. The app supplies the data and the request, while the pieces supply the shape, the wording and the behaviour that makes the interaction feel consistent.
 
 The chat shell is the other half. `Chat` is the message list and the composer together: it holds no messages and talks to no network, the app passes `messages`, owns the text and gets `onSend`, `onReact` and `onReply` back. `MessageRow` draws one message, with `AgentMark` for a bot and `Attachments` for what it carries; `MessageList` keeps the newest message in view; `Composer` is the field with its send action. An agent that needs a permission asks with `AskCard`, and `AskFold` when the question is long: the tool, the exact input a tap away, and the answers the person may give. `SelectionReply` quotes the lines a reply is answering. The rules behind them (`chatLogic`, `askLogic`, `attachmentsLogic`) are plain functions with tests.
 

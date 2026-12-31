@@ -13,7 +13,7 @@ import { SelectionReply } from './SelectionReply';
 import { Attachments } from './Attachments';
 import { MarkdownText } from '@/components/foundations/MarkdownText/MarkdownText';
 import { AgentMark } from './AgentMark';
-import { deleteKinds, LOST_MESSAGE_WORDS, messageTime, type DeleteWho } from './chatLogic';
+import { LOST_MESSAGE_WORDS, messageTime, type DeleteWho } from './chatLogic';
 import {
   chipLabel,
   countLabel,
@@ -24,7 +24,6 @@ import { HOLD_MS, type HeldRect } from './heldLogic';
 import { RefChips } from './RefChip';
 import type { ChatRef } from './refsLogic';
 import type { MenuItem } from '@/components/buttons/Menu/Menu';
-import { MessageActions } from './MessageActions';
 import { MessageFold } from './MessageFold';
 import { MadeTile } from './MadeTile';
 import { ApprovalCard } from './ApprovalCard';
@@ -163,12 +162,12 @@ export interface MessageRowProps {
   /**
    * Where the message's actions are. `hold` (what `Chat` uses, the owner's pick of 2026-12-20): nothing under a message
    * at rest but the reactions it was given, resting on its bottom right edge; a hold (a touch screen) or a plain click
-   * (a pointer) opens it, `onHold`, and `HeldMessage` shows the emoji and the list. `under` (the way before, still the
-   * rule under a post, a comment, a file): the set always under it, the reactions given, one emoji button, Reply, Copy
-   * and Delete. `strip` (the default, kept for old callers only): a press opens the quick emoji, Reply and Copy. New
-   * work never uses `strip`. The heart is sent as '+', the like, in all three.
+   * (a pointer) opens it, `onHold`, and `HeldMessage` shows the emoji and the list. `strip` (the default, kept for old
+   * callers only): a press opens the quick emoji, Reply and Copy. New work never uses `strip`. The heart is sent as
+   * '+', the like, in both. The row of tools under a message (`under`) is gone since 2026-12-31: a caller that still
+   * passes it gets `hold`.
    */
-  actions?: 'strip' | 'under' | 'hold';
+  actions?: 'strip' | 'hold';
   /**
    * `actions="hold"`: the message was held (a touch screen) or clicked (a pointer), with where it is on the screen.
    * `MessageList` answers by showing `HeldMessage`. Without it the message only rests.
@@ -176,7 +175,7 @@ export interface MessageRowProps {
   onHold?: (message: ChatMessage, rect: HeldRect) => void;
   /** This message is held just now: `HeldMessage` draws it, so the row keeps its place and shows nothing. */
   held?: boolean;
-  /** The person's recent emoji, first in the reaction pill (`under`). */
+  /** The person's recent emoji, first on the emoji pill of a held message and of a made thing. */
   recentReactions?: readonly string[];
   /** An agent's option was pressed. */
   onChoose?: (id: string, optionId: string) => void;
@@ -192,11 +191,14 @@ export interface MessageRowProps {
   onApprove?: (id: string, choice: ApprovalChoice | null) => void;
   /** Whether this person may Use. Default true. */
   canApprove?: boolean;
-  /** Delete under the message (`actions="under"`), asked once before it goes. Shown only where `canDelete` says. */
+  /**
+   * Delete, one kind, on the held message's list, asked once before it goes. Offered only where `canDelete` says.
+   * The row draws nothing for this and the four after it: `MessageList` reads them for the held message.
+   */
   onDelete?: (id: string) => void;
   /** Who may delete this message. Default: its author only (`mine`). A room's owner passes their own rule. */
   canDelete?: (message: ChatMessage, mine: boolean) => boolean;
-  /** Delete for me (this device only): anyone, any message. With `onDeleteForEveryone`, the trash can offers both. */
+  /** Delete for me (this device only): anyone, any message. With `onDeleteForEveryone`, the list offers both. */
   onDeleteForMe?: (id: string) => void;
   /** Delete for everyone: offered where `deleteKinds` allows it (author, the agent's person, the room's owner). */
   onDeleteForEveryone?: (id: string) => void;
@@ -209,8 +211,8 @@ export interface MessageRowProps {
 /**
  * One message: the author's avatar (or the agent's mark) and name on the first of a group, the text in a bubble
  * or a flat row, what it quotes, its attachments as tiles, its reactions as pills, and the time under the last of
- * a group. A press on the text opens a strip of quick reactions, Reply and Copy (`actions="strip"`); `under` keeps
- * the set under the message; `hold` leaves the message alone at rest and reports a hold or a click (`onHold`).
+ * a group. A press on the text opens a strip of quick reactions, Reply and Copy (`actions="strip"`); `hold` leaves
+ * the message alone at rest and reports a hold or a click (`onHold`).
  */
 export function MessageRow({
   message: m,
@@ -247,11 +249,6 @@ export function MessageRow({
   heldMade,
   onApprove,
   canApprove = true,
-  onDelete,
-  canDelete,
-  onDeleteForMe,
-  onDeleteForEveryone,
-  deleteWho,
   className,
   style,
 }: MessageRowProps) {
@@ -278,10 +275,10 @@ export function MessageRow({
   const line = avatars === 'line';
   const avatar = compact ? 22 : 28;
   const lineMark = compact ? 16 : 18;
-  const under = actions === 'under';
-  const hold = actions === 'hold';
-  const hasActions = !under && !hold && (!!onReact || !!onReply || !!onMore || !m.redacted);
-  const reactions = under || hold ? [] : (m.reactions ?? []).filter((r) => r.count > 0);
+  // anything that is not the strip is a hold: a value this version no longer knows (`under`) included
+  const hold = actions !== 'strip';
+  const hasActions = !hold && (!!onReact || !!onReply || !!onMore || !m.redacted);
+  const reactions = hold ? [] : (m.reactions ?? []).filter((r) => r.count > 0);
   // A finger holds, a pointer clicks: a phone, or a browser whose first pointer is a finger.
   const touch =
     !web ||
@@ -289,8 +286,6 @@ export function MessageRow({
   const canHold = hold && !!onHold && !m.streaming;
   const light = theme.scheme === 'light';
   const text = m.lost ? LOST_MESSAGE_WORDS : m.redacted && !m.text ? 'Message removed' : m.text;
-  // Without `deleteWho`, the one known is whether it is mine (a stand-in id that is never the author otherwise).
-  const kinds = deleteKinds(m, deleteWho ?? { me: mine ? m.author.id : `not:${m.author.id}` });
 
   // Where the message is on the screen, from under the line with its author's name.
   const openHeld = () => {
@@ -696,29 +691,6 @@ export function MessageRow({
             </View>
           ) : null}
         </View>
-      ) : null}
-
-      {/* Made things carry their own; the approval card has Reply on its right-click. */}
-      {under && !m.streaming && !m.made?.length && !m.approval && (onReact || onReply || !m.redacted) ? (
-        <MessageActions
-          className="pt-1"
-          align={right ? 'right' : 'left'}
-          reactions={
-            m.lost || m.redacted ? [] : (m.reactions ?? []).map((r) => ({ c: r.emoji, n: r.count, me: r.mine }))
-          }
-          onReact={onReact && !m.lost && !m.redacted ? (c) => onReact(m.id, c) : undefined}
-          recent={recentReactions}
-          onReply={onReply ? () => onReply(m.id) : undefined}
-          copy={m.redacted || m.lost ? undefined : m.text}
-          onCopied={(ok) => onCopy?.(m.text, ok)}
-          onDelete={
-            onDelete && !m.redacted && !m.lost && !m.pending && (canDelete ? canDelete(m, !!mine) : !!mine)
-              ? () => onDelete(m.id)
-              : undefined
-          }
-          onDeleteForMe={onDeleteForMe && kinds.forMe ? () => onDeleteForMe(m.id) : undefined}
-          onDeleteForEveryone={onDeleteForEveryone && kinds.forEveryone ? () => onDeleteForEveryone(m.id) : undefined}
-        />
       ) : null}
 
       {/* `hold`: no time at rest (it is the first line of the held message's list); "sending…" stays */}

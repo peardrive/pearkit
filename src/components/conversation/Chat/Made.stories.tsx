@@ -21,7 +21,7 @@ const meta: Meta<typeof MadeTile> = {
     docs: {
       description: {
         component:
-          "**What an agent makes is a message with a picture**: its picture and its name, no paragraph. Under it, like any message: the reactions given, one emoji button, **Reply** and **Copy** (`MessageActions`). **No Use button on the tile**: Use is on its right-click (**Use this**), and only where the app has a place for the thing (Studio's proposal, Pearcast's timeline); used, it shows a check. Reply makes it the next reference (`madeRef`), which is how iterating works. Beside Chat, the **Files** tab (`FilesGrid` in `FolderTabs`) is a grid of everything made, newest first, with no buttons: right-click for Send to chat, Show in place, Use this.",
+          "**What an agent makes is a message with a picture**: its picture and its name, no paragraph. Under it: the reactions it was given and the add button (`EmojiReactions`), nothing else. **Reply, Copy and Delete are lines of its right-click menu** (a long press on a phone); Delete asks first. Without a `menu` the tile builds that menu from `onReply`, `copy` and `onDelete`; with one it is used as given. **No Use button on the tile**: Use is on the same menu (**Use this**), and only where the app has a place for the thing (Studio's proposal, Pearcast's timeline); used, it shows a check. Reply makes it the next reference (`madeRef`), which is how iterating works. Beside Chat, the **Files** tab (`FilesGrid` in `FolderTabs`) is a grid of everything made, newest first, with no buttons: right-click for Send to chat, Show in place, Use this.",
       },
     },
   },
@@ -176,7 +176,7 @@ export const NoPlace: Story = {
   render: () => <Scene withPlace={false} />,
 };
 
-/** React with a heart; right-click, Use this: it shows a check; Reply makes it the next reference. */
+/** React with a heart; right-click, Use this: it shows a check; Reply, on the same menu, makes it the next reference. */
 export const ReactUseReply: Story = {
   render: () => <Scene />,
   play: async ({ canvasElement }) => {
@@ -184,15 +184,87 @@ export const ReactUseReply: Story = {
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(canvas.getAllByRole('button', { name: 'React' })[1]!);
     await userEvent.click(
-      within(await page.findByRole('menu', { name: 'React' })).getByRole('menuitem', { name: 'Heart' }),
+      within(await page.findByRole('toolbar', { name: 'React' })).getByRole('button', { name: 'Heart' }),
     );
     await waitFor(() => expect(canvas.getAllByRole('button', { name: 'Heart, 1, yours' })).toHaveLength(1));
+    // under a tile: its reactions and the add button, no row of tools
+    for (const tool of ['Reply', 'Copy', 'Delete'])
+      await expect(canvas.queryByRole('button', { name: tool })).toBeNull();
     fireEvent.contextMenu(canvas.getByLabelText('group · three'), { clientX: 200, clientY: 120 });
     const menu = await page.findByRole('menu');
     await expect(within(menu).queryByRole('menuitem', { name: 'Send to chat' })).toBeNull();
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Use this' }));
     await waitFor(() => expect(canvas.getByLabelText('group · three, used')).toBeInTheDocument());
-    await userEvent.click(canvas.getAllByRole('button', { name: 'Reply' })[0]!);
+    fireEvent.contextMenu(canvas.getByLabelText('group · marbles'), { clientX: 120, clientY: 120 });
+    await userEvent.click(within(await page.findByRole('menu')).getByRole('menuitem', { name: 'Reply' }));
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Take out group · marbles' })).toBeInTheDocument());
+  },
+};
+
+/** Tiles with no `menu` of their own: the tile builds it from `onReply`, `copy` and `onDelete`. */
+function OwnMenu() {
+  const [made, setMade] = useState<ChatMade[]>(START);
+  const [said, setSaid] = useState('');
+  return (
+    <View style={{ gap: 10, padding: 12, minHeight: 320, maxWidth: 600 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+        {made.map((m) => (
+          <MadeTile
+            key={m.id}
+            made={m}
+            onReact={(c) =>
+              setMade((all) =>
+                all.map((x) => (x.id === m.id ? { ...x, reactions: toggleReaction(x.reactions, c) } : x)),
+              )
+            }
+            onReply={() => setSaid(`Reply to ${m.label}`)}
+            copy={() => setSaid(`Copied ${m.label}`)}
+            onDelete={() => setMade((all) => all.filter((x) => x.id !== m.id))}
+          />
+        ))}
+      </View>
+      <Text variant="caption" tone="muted">
+        {said}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * No `menu` passed: the right-click has Reply, Copy and Delete, made from `onReply`, `copy` and `onDelete`. Delete
+ * asks in a window first: Keep leaves the thing, Delete takes it away.
+ */
+export const ReplyCopyDeleteOnTheMenu: Story = {
+  render: () => <OwnMenu />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const menu = async () => {
+      fireEvent.contextMenu(canvas.getByLabelText('group · three'), { clientX: 200, clientY: 120 });
+      return within(await page.findByRole('menu'));
+    };
+    await expect((await menu()).getAllByRole('menuitem').map((el) => el.textContent)).toEqual([
+      'Reply',
+      'Copy',
+      'Delete',
+    ]);
+    await userEvent.click(page.getByRole('menuitem', { name: 'Copy' }));
+    await expect(await canvas.findByText('Copied group · three')).toBeInTheDocument();
+    await waitFor(() => expect(page.queryByRole('menu')).toBeNull());
+    await userEvent.click((await menu()).getByRole('menuitem', { name: 'Reply' }));
+    await expect(await canvas.findByText('Reply to group · three')).toBeInTheDocument();
+    await waitFor(() => expect(page.queryByRole('menu')).toBeNull());
+    // Delete asks first
+    await userEvent.click((await menu()).getByRole('menuitem', { name: 'Delete' }));
+    await expect(await page.findByText('Delete group · three?')).toBeInTheDocument();
+    await expect(canvas.getByLabelText('group · three')).toBeInTheDocument();
+    await userEvent.click(page.getByRole('button', { name: 'Keep' }));
+    await waitFor(() => expect(page.queryByText('Delete group · three?')).toBeNull());
+    await expect(canvas.getByLabelText('group · three')).toBeInTheDocument();
+    await waitFor(() => expect(page.queryByRole('menu')).toBeNull());
+    await userEvent.click((await menu()).getByRole('menuitem', { name: 'Delete' }));
+    await userEvent.click(await page.findByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(canvas.queryByLabelText('group · three')).toBeNull());
+    await expect(canvas.getByLabelText('group · marbles')).toBeInTheDocument();
   },
 };

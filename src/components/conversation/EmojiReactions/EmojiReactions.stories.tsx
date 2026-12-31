@@ -18,15 +18,15 @@ const meta: Meta<typeof EmojiReactions> = {
     docs: {
       description: {
         component:
-          "**Emoji reactions**, the one way every app does them (PearDrive's reaction tool, made a Pearkit piece). **The row:** each emoji given, with its count, yours lit gold; a chip gives that emoji or takes yours back. **The add button** (a filled smiley with a small plus, `emoji-add`) is a toggle: a press opens the box, a press again or a press anywhere else closes it, and nothing is added unless an emoji is picked. **The box** is a pill of the person's 6 to 8 most recent or most used (`recent`, kept by the app), filled from the standard set (heart, laughing, thinking, fire, thumbs up, thumbs down, surprised, sad), with **more** at its right end for the full emoji list. A pick sends it and closes the box; Escape closes it. **The heart is the like:** stored and sent as `'+'`; a heart emoji that came another way is counted with it. Each emoji is given on its own, so a person can give several. Emoji appear only here, as reaction content: never as an icon, a button or a label. The pieces are there one by one for an app that places them apart: `ReactionRow`, `ReactionAddButton`, `ReactionBox`.",
+          "**Emoji reactions**, the one way every app does them, under anything a person can react to: a chat message, a comment, a post, a file. **The row:** each emoji given, with its count, yours lit gold; a chip gives that emoji or takes yours back. **The add button** (a filled smiley with a small plus, `emoji-add`) is a toggle: a press opens the box, a press again or a press anywhere else closes it, and nothing is added unless an emoji is picked. **The box is the one emoji pill** (`EmojiPill`, the same one a held chat message shows): seven emoji, the person's most recent or most used first (`recent`, kept by the app), then the standard set (heart, laughing, thinking, fire, thumbs up, thumbs down, surprised); the ones already given by this person are lit gold. **Its last button** shows every emoji with a search (`EmojiEvery`) in the pill's place, inside the window and above the keyboard. A pick sends it and closes the box; a press outside or Escape steps back, from every emoji to the pill, from the pill to closed. **Sizes:** `sm` and `md` for a pointer, `lg` on a touch screen. **The heart is the like:** stored and sent as `'+'`; a heart emoji that came another way is counted with it. Each emoji is given on its own, so a person can give several. Emoji appear only here, as reaction content: never as an icon, a button or a label. The pieces are there one by one for an app that places them apart: `ReactionRow`, `ReactionAddButton`, `ReactionBox`, `EmojiPill`, `EmojiEvery`. Under a post or a file the bar is `SocialBar`, which holds these reactions between Comment and Share.",
       },
     },
   },
-  args: { size: 'md', align: 'left', add: true, more: true, pillCount: 8 },
+  args: { size: 'md', align: 'left', add: true, more: true },
   argTypes: {
-    size: { control: 'inline-radio', options: ['sm', 'md'] },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
     align: { control: 'inline-radio', options: ['left', 'right'] },
-    pillCount: { control: { type: 'range', min: 6, max: 8, step: 1 } },
+    pillCount: { table: { disable: true } },
   },
 };
 export default meta;
@@ -92,15 +92,82 @@ export const PickOne: Story = {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(canvas.getByRole('button', { name: 'React' }));
-    const box = await page.findByRole('menu', { name: 'React' });
-    await userEvent.click(within(box).getByRole('menuitem', { name: 'Heart' }));
-    await waitFor(() => expect(page.queryByRole('menu', { name: 'React' })).toBeNull());
+    // the one pill: seven emoji and the button for every other
+    const pill = await page.findByRole('toolbar', { name: 'React' });
+    await expect(within(pill).getAllByRole('button')).toHaveLength(8);
+    await expect(within(pill).getByRole('button', { name: '🔥' })).toHaveAttribute('aria-pressed', 'false'); // emoji-ok: reaction content
+    await userEvent.click(within(pill).getByRole('button', { name: 'Heart' }));
+    await waitFor(() => expect(page.queryByRole('toolbar', { name: 'React' })).toBeNull());
     await expect(canvas.getByText('Sent: +')).toBeInTheDocument();
     await expect(canvas.getByRole('button', { name: 'Heart, 1, yours' })).toBeInTheDocument();
     // The chip takes it back.
     await userEvent.click(canvas.getByRole('button', { name: 'Heart, 1, yours' }));
     await waitFor(() => expect(canvas.queryByRole('button', { name: /^Heart/ })).toBeNull());
   },
+};
+
+/**
+ * Every other emoji is behind the pill's last button: the whole list with a search, in the pill's place and inside
+ * the window. Escape (or a press outside) steps back to the pill, then closes. What I gave is lit gold on the pill.
+ */
+export const AnyOtherEmoji: Story = {
+  render: (args) => <Live {...args} start={[{ c: '+', n: 3, me: true }]} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const win = canvasElement.ownerDocument.defaultView!;
+    await userEvent.click(canvas.getByRole('button', { name: 'React' }));
+    const pill = await page.findByTestId('reaction-emoji');
+    await expect(within(pill).getByRole('button', { name: 'Heart' })).toHaveAttribute('aria-pressed', 'true'); // mine
+    await userEvent.click(within(pill).getByRole('button', { name: 'More emoji' }));
+    const all = await page.findByTestId('reaction-emoji-all');
+    await expect(page.queryByTestId('reaction-emoji')).toBeNull(); // in the pill's place, not beside it
+    await waitFor(() => {
+      const box = all.getBoundingClientRect();
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.top).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(win.innerWidth);
+      expect(box.bottom).toBeLessThanOrEqual(win.innerHeight);
+    });
+    // a step back: the pill again, then closed
+    await userEvent.keyboard('{Escape}');
+    await expect(await page.findByTestId('reaction-emoji')).toBeInTheDocument();
+    await expect(page.queryByTestId('reaction-emoji-all')).toBeNull();
+    await userEvent.click(page.getByRole('button', { name: 'More emoji' }));
+    // the search finds one, or says there is none
+    const search = within(await page.findByTestId('reaction-emoji-all')).getByPlaceholderText('Search emoji');
+    await userEvent.type(search, 'zzzz');
+    await expect(await page.findByText('Nothing called "zzzz".')).toBeInTheDocument();
+    await userEvent.clear(search);
+    await userEvent.type(search, 'rocket');
+    await userEvent.click(await page.findByRole('menuitem', { name: '🚀' })); // emoji-ok: reaction content
+    await waitFor(() => expect(page.queryByTestId('reaction-emoji-all')).toBeNull());
+    await expect(canvas.getByText('Sent: 🚀')).toBeInTheDocument(); // emoji-ok: reaction content
+    await expect(canvas.getByRole('button', { name: '🚀, 1, yours' })).toBeInTheDocument(); // emoji-ok: reaction content
+  },
+};
+
+/** On a touch screen (`size="lg"`): chips and the add button a finger can press. */
+export const ForAFinger: Story = {
+  render: (args) => <Live {...args} size="lg" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const chip = canvas.getByRole('button', { name: 'Heart, 5, yours' }).getBoundingClientRect();
+    await expect(Math.round(chip.height)).toBe(30);
+    const add = canvas.getByRole('button', { name: 'React' }).getBoundingClientRect();
+    await expect(Math.round(add.height)).toBe(32);
+  },
+};
+
+/** The three sizes side by side: `sm`, `md` (a pointer) and `lg` (a touch screen). */
+export const Sizes: Story = {
+  render: (args) => (
+    <View style={{ gap: 4 }}>
+      <Live {...args} size="sm" />
+      <Live {...args} size="md" />
+      <Live {...args} size="lg" />
+    </View>
+  ),
 };
 
 /** The new icons: the add button's smiley with a plus, and the plain smiley for a composer's emoji button. */

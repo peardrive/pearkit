@@ -6,7 +6,7 @@ import React from 'react';
 import { Platform, Pressable, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import { Icon } from '@/icons/Icon';
 import { Avatar } from '@/components/people/Avatar/Avatar';
-import { withAlpha } from '@/theme/createTheme';
+import { pillGlass } from '@/components/conversation/EmojiReactions/glass';
 import type { Theme } from '@/theme/tokens';
 import { AgentMark } from './AgentMark';
 import type { ChatAuthor } from './types';
@@ -20,22 +20,8 @@ export function HeldMark({ author, size }: { author: ChatAuthor; size: number })
   );
 }
 
-/**
- * The glass of the dock (`Dock`), for the emoji pill, the list and the way back: the page shows through it, blurred,
- * on the web; a plain pane elsewhere.
- */
-export function heldGlass(theme: Theme): ViewStyle {
-  if (Platform.OS !== 'web') return { backgroundColor: theme.colors.pane };
-  const dark = theme.scheme !== 'light';
-  return {
-    backgroundColor: withAlpha(theme.colors.pane, dark ? 0.78 : 0.9),
-    backdropFilter: 'blur(22px) saturate(1.5)',
-    WebkitBackdropFilter: 'blur(22px) saturate(1.5)',
-    boxShadow: dark
-      ? 'inset 0px 1px 0px rgba(255,255,255,0.1), 0px 14px 34px rgba(0,0,0,0.5)'
-      : '0px 10px 28px rgba(0,0,0,0.16)',
-  } as unknown as ViewStyle;
-}
+/** The glass of the emoji pill, the list and the way back: one glass, kept with the pill (`pillGlass`). */
+export const heldGlass = pillGlass;
 
 /** How far the way back stands from the bottom: 18 above the safe area and the keyboard. */
 export function heldBottom(inset: number | string | undefined, keyboard: number): number | string {

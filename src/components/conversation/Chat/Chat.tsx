@@ -20,6 +20,7 @@ import { createWebRecorder } from '@/debug/recorder';
 import type { Transcribe, VoiceStopReason } from '@/components/input/VoiceInput/useVoiceInput';
 import { sendReaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
 import { MessageList } from './MessageList';
+import type { HeldLine } from './HeldMessage';
 import { Composer, type ComposerSize } from './Composer';
 import { chatFeatures, typingLine, type AddLook, type ChatFeatures } from './features';
 import { hasRef, type ChatRef } from './refsLogic';
@@ -32,7 +33,6 @@ export * from './refsLogic';
 export * from './RefChip';
 export * from './RefDrag';
 export * from './madeLogic';
-export * from './MessageActions';
 export * from './MessageFold';
 export * from './SelectionReply';
 export * from './MadeTile';
@@ -111,7 +111,7 @@ export interface ChatProps {
   onApprove?: (messageId: string, choice: ApprovalChoice | null) => void;
   /** Whether this person may Use (write access to the thing). Default true. */
   canApprove?: boolean;
-  /** Delete a message (Delete under it, asked once). The app removes it or marks it `redacted`. */
+  /** Delete a message (Delete on its held list, asked once). The app removes it or marks it `redacted`. */
   onDelete?: (messageId: string) => void;
   /** Who may delete a message. Default: its author (`me`) only. A room's owner passes a rule that includes them. */
   canDelete?: (message: ChatMessage) => boolean;
@@ -140,6 +140,11 @@ export interface ChatProps {
   onAuthorPress?: (author: ChatAuthor) => void;
   /** A made thing's right-click, when the app wants other items than Reply, Use this and Copy. */
   madeMenu?: (made: ChatMade, message: ChatMessage) => MenuItem[];
+  /**
+   * The app's own lines in a held message's list, after Copy and Details and before Delete (`HeldMessage` `more`):
+   * a file into another place, everything from this person… Never buttons on the message.
+   */
+  heldMore?: (message: ChatMessage, mine: boolean) => readonly HeldLine[] | null | undefined;
   /** Shown above the messages (a load-older line, a notice). */
   header?: ReactNode;
   /**
@@ -168,7 +173,7 @@ function ChatAddButton({ look, onAttach }: { look: AddLook; onAttach: (kind: 'fi
 /**
  * The whole chat, for any app, built from Pearkit's pieces: the messages (`MessageList`), each at rest with nothing
  * but its words and what it was given, and opened by a hold or a click (`HeldMessage`: the emoji, Reply, Copy,
- * Details, Delete; `features.tools: 'under'` keeps them under every message as before); an agent's options as
+ * Details, Delete); an agent's options as
  * buttons and what it made as pictures (`MadeTile`); and the `Composer`, with the references waiting above the
  * field, the add button inside it, the microphone and Send. It keeps only what is being written and what is being
  * answered; the messages, the references and the network are the app's.
@@ -214,6 +219,7 @@ export function Chat({
   onDeleteForEveryone,
   roomOwnerId,
   onAuthorPress,
+  heldMore,
   header,
   workLine,
   className,
@@ -302,7 +308,7 @@ export function Chat({
         compact={f.compact}
         showDays={f.days}
         showTimes={f.times}
-        actions={f.tools === 'held' ? 'hold' : 'under'}
+        actions="hold"
         recentReactions={recent}
         onReact={f.reactions && onReact ? react : undefined}
         onReply={f.replies ? setReplyTo : undefined}
@@ -324,6 +330,7 @@ export function Chat({
         onDeleteForEveryone={f.delete ? onDeleteForEveryone : undefined}
         roomOwnerId={roomOwnerId}
         onAuthorPress={onAuthorPress}
+        heldMore={heldMore}
         emptyState={empty}
         header={header}
         footer={

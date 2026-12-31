@@ -109,7 +109,6 @@ pearkit  DEFAULT_FILE_VIEW
 pearkit  DEFAULT_GRID_COLUMNS
 pearkit  DEFAULT_GRID_SIZE
 pearkit  DEFAULT_QUICK_EMOJI
-pearkit  DELETE_ARMED_MS
 pearkit  DEVICE_ICONS
 pearkit  DOCK_SIZES
 pearkit  DOUBLE_PRESS_MS
@@ -168,8 +167,12 @@ pearkit  EmojiBar
 pearkit  EmojiBarProps
 pearkit  EmojiCategory
 pearkit  EmojiEntry
+pearkit  EmojiEvery
+pearkit  EmojiEveryProps
 pearkit  EmojiPicker
 pearkit  EmojiPickerProps
+pearkit  EmojiPill
+pearkit  EmojiPillProps
 pearkit  EmojiReactions
 pearkit  EmojiReactionsProps
 pearkit  EmptyState
@@ -240,6 +243,7 @@ pearkit  HELD_QUICK
 pearkit  HOLD_MS
 pearkit  HeldAct
 pearkit  HeldCan
+pearkit  HeldLine
 pearkit  HeldMessage
 pearkit  HeldMessageProps
 pearkit  HeldPlaceInput
@@ -319,8 +323,6 @@ pearkit  MenuButtonSize
 pearkit  MenuButtonVariant
 pearkit  MenuItem
 pearkit  MenuProps
-pearkit  MessageActions
-pearkit  MessageActionsProps
 pearkit  MessageDetails
 pearkit  MessageDetailsProps
 pearkit  MessageFold

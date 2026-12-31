@@ -2,11 +2,17 @@ import React, { useCallback, useState } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon } from '@/icons/Icon';
 import { IconButton } from '@/components/buttons/IconButton/IconButton';
-import { EmojiPicker } from '@/components/input/EmojiPicker/EmojiPicker';
 import { useAnchor, type Anchored } from '@/components/conversation/AddMenu/AddShared';
 import { ReactionBox } from './ReactionBox';
 import { ReactionRow, type ReactionSize } from './ReactionRow';
-import { PILL_MAX, sendReaction, type Reaction } from './reactionsLogic';
+import type { Reaction } from './reactionsLogic';
+
+/** The add button at each size: its icon, and the `IconButton` it sits in. */
+const ADD = {
+  sm: { icon: 15, button: 'xs' },
+  md: { icon: 17, button: 'sm' },
+  lg: { icon: 22, button: 'md' },
+} as const;
 
 export interface ReactionAddButtonProps {
   /** The box is open: the button shows pressed, and a press closes it. */
@@ -20,7 +26,7 @@ export interface ReactionAddButtonProps {
 
 /**
  * The add button: a filled, embossed smiley with a small plus (`emoji-add`). It is a toggle: a press opens the box,
- * a press again closes it. Nothing is added unless an emoji is picked.
+ * a press again closes it. Nothing is added unless an emoji is picked. `lg` is the size a finger presses.
  */
 export function ReactionAddButton({
   open = false,
@@ -32,8 +38,8 @@ export function ReactionAddButton({
   return (
     <View ref={anchorRef} collapsable={false}>
       <IconButton
-        icon={<Icon name="emoji-add" solid emboss size={size === 'sm' ? 15 : 17} tone={open ? 'foreground' : 'icon'} />}
-        size={size === 'sm' ? 'xs' : 'sm'}
+        icon={<Icon name="emoji-add" solid emboss size={ADD[size].icon} tone={open ? 'foreground' : 'icon'} />}
+        size={ADD[size].button}
         variant={open ? 'glass' : 'ghost'}
         active={open}
         className="rounded-full"
@@ -53,44 +59,48 @@ export interface EmojiReactionsProps {
   onToggle: (c: string) => void;
   /** The person's most recent or most used emoji, first first: they fill the pill. The app keeps them. */
   recent?: readonly string[];
-  /** How many the pill holds, 6 to 8. Default 8. */
+  /** @deprecated The pill holds seven. This number is not read any more. */
   pillCount?: number;
   /** Show at most this many emoji in the row (the most given). */
   max?: number;
   /** The add button. Default true. */
   add?: boolean;
-  /** The "more" button at the pill's right end, opening the full emoji list. Default true. */
+  /** The `emoji-add` button at the pill's end: every emoji, with a search, in the pill's place. Default true. */
   more?: boolean;
+  /** `sm` and `md` for a pointer, `lg` on a touch screen. Default `md`. */
   size?: ReactionSize;
   /** Which side the row starts from (a message of mine sits right). Default `left`. */
   align?: 'left' | 'right';
+  /** `false`: one line, the chips slide sideways and the add button stays in view (`ReactionRow` `wrap`). */
+  wrap?: boolean;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
 
 /**
- * Emoji reactions, the one way every app does them: the row of what people gave (each emoji, its count, mine lit),
- * the add button (a toggle), and its box (a pill of the person's emoji and "more" for any other). A pick gives that
- * emoji; a chip gives it or takes mine back; each emoji is given on its own, so one person can give several.
+ * Emoji reactions, the one way every app does them, under anything a person can react to: the row of what people
+ * gave (each emoji, its count, mine lit gold), the add button (a toggle), and its box: the one emoji pill (seven, the
+ * person's own first, mine lit), with every other emoji and a search behind the pill's last button. A pick gives that
+ * emoji; a chip gives it or takes mine back; each emoji is given on its own, so one person can give several. How it
+ * is used, and what never to build beside it: `USING.md` in this folder.
  *
  * The pieces are also there one by one, for an app that places them apart: `ReactionRow`, `ReactionAddButton`,
- * `ReactionBox`, and the rules in `reactionsLogic` (`toggleReaction` for showing a press at once).
+ * `ReactionBox`, `EmojiPill`, `EmojiEvery`, and the rules in `reactionsLogic` (`toggleReaction` for showing a press at once).
  */
 export function EmojiReactions({
   reactions,
   onToggle,
   recent,
-  pillCount = PILL_MAX,
   max,
   add = true,
   more = true,
   size = 'md',
   align = 'left',
+  wrap,
   className,
   style,
 }: EmojiReactionsProps) {
   const [open, setOpen] = useState(false);
-  const [picker, setPicker] = useState(false);
   const { ref, anchor, measure } = useAnchor();
 
   const toggleBox = useCallback(() => {
@@ -98,7 +108,6 @@ export function EmojiReactions({
     void measure().then(() => setOpen(true));
   }, [open, measure]);
   const closeBox = useCallback(() => setOpen(false), []);
-  const closePicker = useCallback(() => setPicker(false), []);
 
   return (
     <>
@@ -108,10 +117,11 @@ export function EmojiReactions({
         max={max}
         size={size}
         align={align}
+        wrap={wrap}
         className={className}
         style={style}
       >
-        {add ? <ReactionAddButton anchorRef={ref} open={open || picker} onPress={toggleBox} size={size} /> : null}
+        {add ? <ReactionAddButton anchorRef={ref} open={open} onPress={toggleBox} size={size} /> : null}
       </ReactionRow>
       {add ? (
         <ReactionBox
@@ -120,17 +130,8 @@ export function EmojiReactions({
           onPick={onToggle}
           anchor={anchor}
           recent={recent}
-          count={pillCount}
-          onMore={more ? () => setPicker(true) : undefined}
-        />
-      ) : null}
-      {add && more ? (
-        <EmojiPicker
-          open={picker}
-          onClose={closePicker}
-          onPick={(e) => onToggle(sendReaction(e))}
-          recent={recent ? [...recent] : undefined}
-          anchor={anchor ? { x: anchor.x, y: anchor.y + anchor.height + 4 } : undefined}
+          reactions={reactions}
+          more={more}
         />
       ) : null}
     </>

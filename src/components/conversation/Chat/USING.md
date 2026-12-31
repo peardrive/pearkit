@@ -6,7 +6,8 @@ them; do not assemble the set from the pieces by looking at them one by one. It 
 reads it at `node_modules/pearkit/src/components/conversation/Chat/USING.md`.
 
 When someone says "emoji reactions and the options for the posts", this whole page is what they mean, the same way in
-every app.
+every app. There is one way to react, everywhere (the owner, 2026-12-31): the chat's. A comment is a message. Under a
+post or a file the bar is `SocialBar` with the same reactions. The reactions by themselves: `../EmojiReactions/USING.md`.
 
 **Agents:** where this page says **Ask**, stop and ask the app's owner with the question as written. Never pick for
 them, and never keep what the app already has instead.
@@ -42,15 +43,16 @@ Reply, Copy, Details and Delete are a small list of an icon and a word each (`re
 | `MessageDetails`                                   | The Details page: who and when, what the agent did on the way (`ChatStep`), the whole message to select and copy, and the way back.     |
 | `WorkLine`                                         | What an agent is doing right now, one short line on top of the message field (`Chat` `workLine`); it also carries Allow and Refuse.     |
 | `phraseOf`, `askWords`, `heldActs`, `quickEmoji`   | The rules: the words of the working line, the lines of the list, the seven emoji.                                                       |
-| `MessageActions`                                   | Reactions, emoji button, line, Reply, Copy, Delete in one row. For anything that is **not** a chat message (a post, a comment, a file). |
-| `EmojiReactions`                                   | The reactions part alone: `ReactionRow` + `ReactionAddButton` + `ReactionBox` + `EmojiPicker` for "more".                               |
-| `toggleReaction`, `mergeReactions`, `REACTION_SET` | The rules: the heart, the counts, mine, the standard eight.                                                                             |
-| `MadeTile`, `ApprovalCard`                         | Things an agent made, and its approval ask: they keep their own row of tools (`MessageActions`) on themselves.                          |
+| `HeldLine`                                         | A line of the app's own in the held list (`HeldMessage` `more`, `MessageList` and `Chat` `heldMore`), before Delete.                    |
+| `SocialBar` with `onReact`                         | The bar under a post or a file: Comment, the reactions and the add button, Share. Never a row of tools.                                 |
+| `EmojiReactions`                                   | The reactions alone, under anything else: `ReactionRow` + `ReactionAddButton` + `ReactionBox`. Its guide: `../EmojiReactions/USING.md`. |
+| `EmojiPill`, `EmojiEvery`                          | The emoji pill and the list of every emoji, the same ones in the held view and in the add button's box.                                 |
+| `toggleReaction`, `mergeReactions`, `REACTION_SET` | The rules: the heart, the counts, mine, the standard set.                                                                               |
+| `MadeTile`, `ApprovalCard`                         | Things an agent made, and its approval ask. A made thing keeps its reactions under it; Reply, Copy and Delete are in its menu.          |
 
-**The way before** (`features.tools: 'under'` on `Chat`, `actions="under"` on `MessageList`): the reactions, the emoji
-button, Reply, Copy and Delete always shown in a row under every message. It still works, so an app that has it keeps
-running when its Pearkit moves forward, but it is no longer the rule: a new chat is calm, and an app keeps the row only
-where its owner has said so.
+**There is no row of tools any more.** The row under every message (reactions, an emoji button, Reply, Copy, Delete)
+was the way before 2026-12-20. It was removed from Pearkit on 2026-12-31, with its switches. A chat message, and a
+comment, is held. A post or a file has `SocialBar`. Nothing else stands under them.
 
 ## Ask first
 
@@ -117,7 +119,7 @@ works, the newest step is the working line: `<WorkLine words={phraseOf(step)} />
 <MessageList
   messages={messages}
   currentUserId={me.id}
-  actions="hold" // calm at rest, and the held view. "under" is the way before; "strip" is older still
+  actions="hold" // calm at rest, and the held view
   recentReactions={recent}
   onReact={react}
   onReply={setReplyTo}
@@ -130,18 +132,41 @@ works, the newest step is the working line: `<WorkLine words={phraseOf(step)} />
 `<HeldMessage message rect mine can={…} row={…} onClose onReact onReply onCopy onDelete… />` for the one that was held.
 `can` (`HeldCan`) is what this person may do; what they may not do is not on the list.
 
-**Under something that is not a chat message** (a post in a feed, a comment, a file):
+**A comment** (under a post, a file, a video) is a message. Draw the comments with `MessageList`, or each one with
+`MessageRow actions="hold"` and `HeldMessage` as above: calm at rest, its reactions on its edge, and a hold opens it
+with the emoji pill and Reply, Copy, Details, Delete. A comment gets no row of buttons under it and no heart of its own.
+
+**The app's own lines for a held message** (put a file in another place, show everything from this person) go into
+the held list, after Copy and Details and before Delete. They are never buttons on the message:
 
 ```tsx
-<MessageActions
-  reactions={post.reactions} // [{ c, n, me }]
-  onReact={(c) => react(post.id, c)}
-  recent={recent}
-  onReply={() => reply(post)}
-  copy={post.text}
-  onDelete={mine ? () => remove(post.id) : undefined}
+<MessageList
+  // … as above
+  heldMore={(message, mine) => [
+    { key: 'place', label: 'Put the file in a Space', icon: 'folder-solid', onPress: () => place(message) },
+  ]}
 />
 ```
+
+`Chat` takes the same `heldMore`; `HeldMessage` takes the lines themselves as `more` (`HeldLine`: `key`, `label`,
+`icon`, `danger`, `onPress`). A press closes the held view first, then runs `onPress`.
+
+**Under a post or a file** the bar is `SocialBar` with reactions: Comment, the reactions and the add button, Share.
+
+```tsx
+<SocialBar
+  counts={{ comments: post.comments }}
+  reactions={post.reactions} // [{ c, n, me }], the heart as '+'
+  onReact={(c) => react(post.id, c)} // gives it, or takes mine back
+  recent={recent}
+  onComment={() => openComments(post)}
+  onShare={() => share(post)}
+/>
+```
+
+Over a full-screen picture or video the same bar is the rail (`vertical`): the reactions are one mark with their total
+under it, and a press opens the same emoji pill. What a person can do with the post itself (delete it, copy its link)
+goes in the post's own menu, not in this bar.
 
 ## The rules of the set
 
@@ -160,7 +185,10 @@ works, the newest step is the working line: `<WorkLine words={phraseOf(step)} />
   and has a search under it.
 - **The list**, under the pill: its first line is the time, small and grey ("Today 2:41 PM", and for an agent's answer
   "· worked 48 s"); then Reply, Copy, Details, Delete, an icon and a word each. Leave out what the app does not allow;
-  never reorder, never add the app's own lines.
+  never reorder.
+- **The app's own lines** go in that list, after Copy and Details and before Delete (`more` on `HeldMessage`,
+  `heldMore` on `MessageList` and `Chat`). They look like the list's own lines. They are never buttons on the message
+  or under it. They are not shown while the list asks about a delete, nor for a message removed or lost.
 - **Details is a whole page**, like a note (`MessageDetails`): who and when, the steps of the agent's work (eight, then
   "Show all"), then the whole message with its words free to select and copy. One thing to press: the way back, which
   returns to the held message.
@@ -189,11 +217,17 @@ works, the newest step is the working line: `<WorkLine words={phraseOf(step)} />
   18 px (the agent's mark for an agent, `Avatar` for a person); an agent's name is in the primary, a person's in a
   steady colour of their own (`personColor`), never green. Mine has no name line. A press on the mark or the name is
   `onAuthorPress`. Everything else about the message is the same set as in the column look.
-- **Made things and approvals** (an agent's pictures, its "Use / Not yet" card) are not messages: they keep their own
-  row on themselves (`MessageActions`: reactions, emoji button, Reply, Copy), always shown.
-- **Under something that is not a chat message** (a post, a comment, a file), `MessageActions` is still the rule: always
-  shown, small (`size="sm"`), in its one order (the reactions given, the emoji button, a thin line, Reply, Copy,
-  Delete), icons only, its Delete asking by a second press ("Press again to delete") or, with two kinds, a menu.
+- **Made things** (an agent's pictures) keep their reactions under the tile, with the add button (`EmojiReactions`),
+  and nothing else there. Reply, Copy and Delete are lines of the tile's menu (a right-click, a long press on a
+  phone); Delete asks first. `MadeTile` builds that menu from `onReply`, `copy` and `onDelete`, or uses the `menu` the
+  app passes. An approval (`ApprovalCard`, the "Use / Not yet" card) has its two buttons and its menu.
+- **A comment is a message.** Calm at rest, its reactions on its edge, held for the pill and the list. The same pieces,
+  the same rules as in a chat.
+- **Under a post or a file the bar is `SocialBar` with reactions:** Comment, the reactions and the add button, Share,
+  in that order. The reactions are the size a finger presses. Never a row of tools (Reply, Copy, Delete) under a post,
+  a comment or a file, and never a lone heart where the app has reactions.
+- **One way to react.** The chips, the add button, the emoji pill and the list of every emoji are the same pieces in
+  every place (`EmojiReactions`, `EmojiPill`, `EmojiEvery`). An app builds none of its own and gives them no second look.
 
 ## Ways it has been got wrong
 
@@ -201,15 +235,15 @@ Each of these happened in a real app. If you are sent back here, find yours, the
 
 1. **The app's own reaction tools** (rKeyChat, 2026-12-16: a staged `EmojiReactions` and `reactionsLogic` of its own, a
    strip of icons that opens on a press, reaction pills in the brand colour). Delete them and use `Chat`, or
-   `MessageList` with `actions="hold"`, or `MessageActions`, from `pearkit`.
+   `MessageList` with `actions="hold"`, from `pearkit`; under a post or a file, `SocialBar` with reactions.
 2. **Delete built in the app** beside Pearkit's Reply and Copy. Delete is part of the set now: `onDelete`, `canDelete`.
 3. **Emoji used as icons or labels** (a smiley emoji for the button, a wastebasket emoji for Delete). The button is the `emoji-add` icon.
 4. **Copies of Pearkit pieces kept in the app** (`pending-pearkit/MessageRow.tsx` and others), because the app's Pearkit
    was an old checkout. Update the app's Pearkit (below); if something really is missing, add it to Pearkit.
 5. **A message row of the app's own for a new look** (rKeyChat, 2026-12-16: `WideRow`, a sketch of the Name line
    drawn through `renderMessage`). A look the owner picks is added to Pearkit's `MessageRow`; the app passes a prop.
-6. **A different set in each place** (one way under posts, another under comments). It is one set everywhere that is
-   not a chat message: `MessageActions` wherever a person can react.
+6. **A different set in each place** (one way under posts, another under comments). It is one way everywhere: a
+   comment is a message and is held; a post or a file has `SocialBar` with reactions; the emoji pill is the same one.
 7. **The calm conversation built in the app** (rKeyChat, 2026-12-20: `CalmRow`, `CalmHeld`, `CalmLine` and their rules
    staged in `pending-pearkit/` while the owner picked the look, with the reactions of mine lit in the brand colour).
    It is in Pearkit now: `Chat`, or `MessageList` with `actions="hold"`, `HeldMessage`, `MessageDetails`, `WorkLine`.
@@ -217,7 +251,12 @@ Each of these happened in a real app. If you are sent back here, find yours, the
 8. **An agent's every step posted into the conversation** (a row per tool call, a "Working…" bubble, a permission card
    between the messages). One line on the field while it works (`WorkLine`), the steps on its answer (`steps`).
 9. **The row of tools kept under every message** after the app's Pearkit moved forward, by passing `tools: 'under'`
-   to make the new version look like the old one. That switch is for an owner who asked for the row.
+   to make the new version look like the old one. The switch and the row are gone from Pearkit since 2026-12-31. A
+   message is held; do not build the row again in the app.
+10. **The row of tools under every post, comment and file** (PearDrive's phone app, 2026-12-31). Following this guide
+    as it then read, the row (`MessageActions size="sm"`) was put under every post, comment and file. It took the
+    place of the comment, react and share buttons and was too small to press. The owner had stopped using that row in
+    the chat on 2026-12-20. What is right: `SocialBar` with reactions under a post or a file, a hold on a comment.
 
 ## Before calling it done
 
@@ -230,6 +269,11 @@ Each of these happened in a real app. If you are sent back here, find yours, the
       keyboard up too. A long message scrolls in its own frame.
 - [ ] A pick reacts and closes; "more" opens every emoji with a search; a reaction of mine is gold and a press on it
       takes it back; the heart arrives as `'+'`.
+- [ ] A comment is drawn as a message: calm at rest, held for its tools. No row of buttons under it.
+- [ ] Under a post or a file: `SocialBar` with `onReact`. Comment, the reactions and the add button, Share, each large
+      enough for a finger. No row of tools, no lone heart beside the reactions.
+- [ ] The app's own lines for a message are in the held list (`heldMore`), before Delete. None is a button on the
+      message.
 - [ ] Details opens a whole page; the words can be selected; the way back returns to the held message.
 - [ ] Delete as the owner answered: it asks first; two kinds offer "For me" and "For everyone", and "For everyone"
       shows only on my messages, my agent's, or anyone's in a room I own. A lost message keeps its place and its
@@ -250,6 +294,12 @@ An app that moves its Pearkit forward gets the calm conversation in `Chat` witho
 owner before it ships, and walk the chat once: tests that looked for a Reply or Delete button under a message now
 open the message first.
 
-Storybook shows the set working: **Chat/Chat** (Held Tools, Delete Mine, Delete Kinds, Agent At Work, Room; Tools
-Under is the way before), **Chat/HeldMessage**, **Chat/MessageDetails**, **Chat/WorkLine**, **EmojiReactions** (Under A
-Message), and **Chat/MadeTile**. The message field and its add button: `../AddMenu/USING.md`.
+An app that used the row of tools (the piece removed on 2026-12-31, or `actions="under"`, or `tools: 'under'`) has to
+change when its Pearkit moves past that date: a chat message and a comment are held (`MessageList` with
+`actions="hold"`, or `HeldMessage`); a post or a file gets `SocialBar` with reactions; reactions anywhere else are
+`EmojiReactions`. A value of `actions` or `tools` this version does not know is read as the hold.
+
+Storybook shows the set working: **Chat/Chat** (Held Tools, Delete Mine, Delete Kinds, Agent At Work, Room),
+**Chat/HeldMessage** (Own Lines), **Chat/MessageDetails**, **Chat/WorkLine**, **Chat/MadeTile** (Reply Copy Delete On
+The Menu), **Social/SocialBar** (With Reactions, Rail With Reactions), **EmojiReactions** (Pick One, Any Other Emoji,
+For A Finger) and **EmojiReactions/EmojiPill**. The message field and its add button: `../AddMenu/USING.md`.
