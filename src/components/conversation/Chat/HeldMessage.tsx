@@ -61,6 +61,8 @@ export interface HeldMessageProps {
   row?: Partial<MessageRowProps>;
   /** The safe-area inset under the way back: px, or on the web a CSS length. Default on the web: the device's own. */
   inset?: number | string;
+  /** The safe-area inset over the Details page (`MessageDetails` `insetTop`): an app that knows its insets passes the top one. */
+  insetTop?: number | string;
   /** The way back, the page behind, Escape. */
   onClose: () => void;
   /** An emoji was picked (a heart is '+', the like). The held view closes by itself. */
@@ -107,6 +109,7 @@ export function HeldMessage({
   can,
   row,
   inset,
+  insetTop,
   onClose,
   onReact,
   onReply,
@@ -239,6 +242,7 @@ export function HeldMessage({
             onOpenAttachment={row?.onOpenAttachment}
             textScale={row?.textScale}
             inset={inset}
+            insetTop={insetTop}
             onBack={() => setDetails(false)}
           />
         ) : (

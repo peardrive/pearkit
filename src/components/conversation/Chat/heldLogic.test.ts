@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   askWords,
+  detailsTop,
   everyEmoji,
   gaveEmoji,
   heldActs,
@@ -8,6 +9,7 @@ import {
   heldWords,
   HELD_MIN_WIDTH,
   HELD_QUICK,
+  HELD_TOP,
   phraseOf,
   quickEmoji,
   stepParts,
@@ -206,5 +208,24 @@ describe('heldPlace', () => {
       height: 300,
     });
     expect(p.top + 300).toBeLessThanOrEqual(844 - 300 - 10);
+  });
+});
+
+// issue 91 (2026-12-31): the Details page stands in a full-screen modal drawn under the status bar. With 20 from the
+// top and nothing else, the author's line was under the clock on Android and beside the camera on an iPhone.
+describe('detailsTop', () => {
+  it('starts 20 under what the app says the status area takes', () => {
+    expect(detailsTop(47, 'ios')).toBe(67);
+    expect(detailsTop(0, 'android', 40)).toBe(20);
+    expect(detailsTop(-4, 'ios')).toBe(20);
+  });
+  it('is never 20 alone on a phone when the app says nothing', () => {
+    expect(detailsTop(undefined, 'android', 40)).toBe(60);
+    expect(detailsTop(undefined, 'android', null)).toBe(44);
+    expect(detailsTop(undefined, 'ios')).toBe(20 + HELD_TOP);
+  });
+  it('asks the device on the web, or takes the length it is given', () => {
+    expect(detailsTop(undefined, 'web')).toBe('calc(20px + env(safe-area-inset-top, 0px))');
+    expect(detailsTop('12px', 'web')).toBe('calc(20px + 12px)');
   });
 });
