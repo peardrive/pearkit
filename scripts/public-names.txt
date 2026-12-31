@@ -240,6 +240,7 @@ pearkit  GridSizeChoice
 pearkit  GridText
 pearkit  HELD_MIN_WIDTH
 pearkit  HELD_QUICK
+pearkit  HELD_TOP
 pearkit  HOLD_MS
 pearkit  HeldAct
 pearkit  HeldCan
@@ -681,6 +682,7 @@ pearkit  defaultTones
 pearkit  deleteKinds
 pearkit  describeShareState
 pearkit  describeSpread
+pearkit  detailsTop
 pearkit  deviceKind
 pearkit  dockSpace
 pearkit  documentLogic
