@@ -192,6 +192,9 @@ goes in the post's own menu, not in this bar.
 - **Details is a whole page**, like a note (`MessageDetails`): who and when, the steps of the agent's work (eight, then
   "Show all"), then the whole message with its words free to select and copy. One thing to press: the way back, which
   returns to the held message.
+  The page starts under the phone's status area, never under the clock: an app that knows its safe-area insets hands
+  the top one over (`insetTop` on `HeldMessage` and `MessageDetails`); one that says nothing gets Android's status
+  bar height, and on an iPhone the tallest there is.
 - **The way back** is one round button at the bottom left, the same on the held view and on the Details page. A press
   on the page behind, and Escape, also step back: from every emoji or the delete question to the list, from Details to
   the held message, from the held message to the conversation.

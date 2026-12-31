@@ -165,6 +165,21 @@ export interface HeldPlaceInput {
   height: number;
 }
 
+/** The tallest a phone's status area is (an iPhone with the island): what the Details page clears when nobody says. */
+export const HELD_TOP = 59;
+
+/**
+ * Where the Details page starts: 20 under the status area. The page stands in a full-screen modal that is drawn under
+ * the status bar, so 20 alone put the author's line under the clock (issue 91, 2026-12-31). The app's own `insetTop`
+ * wins; without one the web asks the device, Android gives its status bar's height (`bar`), an iPhone gets the tallest
+ * there is.
+ */
+export function detailsTop(insetTop: number | string | undefined, os: string, bar?: number | null): number | string {
+  if (typeof insetTop === 'number') return 20 + Math.max(0, insetTop);
+  if (os === 'web') return `calc(20px + ${insetTop ?? 'env(safe-area-inset-top, 0px)'})`;
+  return 20 + (os === 'android' ? (bar ?? 24) : HELD_TOP);
+}
+
 /** The narrowest the column of a held message is, so the emoji line and the list fit under a short message. */
 export const HELD_MIN_WIDTH = 332;
 

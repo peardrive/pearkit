@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, StatusBar, View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import { Text } from '@/components/foundations/Text/Text';
 import { MarkdownText } from '@/components/foundations/MarkdownText/MarkdownText';
@@ -7,7 +7,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { useKeyboardInset } from '@/components/feedback/KeyboardSheet/KeyboardSheet';
 import { Attachments } from './Attachments';
 import { LOST_MESSAGE_WORDS } from './chatLogic';
-import { stepParts, whenWords, workWords } from './heldLogic';
+import { detailsTop, stepParts, whenWords, workWords } from './heldLogic';
 import { HeldBack, heldBottom, HeldMark } from './heldParts';
 import type { ChatAttachment, ChatMessage } from './types';
 
@@ -40,6 +40,12 @@ export interface MessageDetailsProps {
   textScale?: number;
   /** The safe-area inset under the way back: px, or on the web a CSS length. Default on the web: the device's own. */
   inset?: number | string;
+  /**
+   * The safe-area inset over the page: px, or on the web a CSS length. Default: on the web the device's own, on
+   * Android the status bar's height, on an iPhone the tallest there is (`HELD_TOP`). An app that knows its insets
+   * passes its own; a page already placed under the status area passes 0.
+   */
+  insetTop?: number | string;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -62,6 +68,7 @@ export function MessageDetails({
   onOpenAttachment,
   textScale = 1,
   inset,
+  insetTop,
   className,
   style,
 }: MessageDetailsProps) {
@@ -83,7 +90,8 @@ export function MessageDetails({
           {
             alignItems: 'center',
             paddingHorizontal: 20,
-            paddingTop: web ? 'calc(20px + env(safe-area-inset-top, 0px))' : 20,
+            // under the status area, never under the clock (issue 91)
+            paddingTop: detailsTop(insetTop, Platform.OS, StatusBar.currentHeight),
             // clear of the way back
             paddingBottom: 110,
           } as unknown as ViewStyle
