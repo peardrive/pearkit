@@ -49,6 +49,7 @@ export interface SidebarProps {
   width?: number;
   /** Uncontrolled initial width. Default 236 (Figma). */
   defaultWidth?: number;
+  /** Default 224: the narrowest width where filled Send / Receive buttons keep their labels. */
   minWidth?: number;
   maxWidth?: number;
   onWidthChange?: (width: number) => void;
@@ -97,7 +98,7 @@ export function Sidebar({
   children,
   width: widthProp,
   defaultWidth = 236,
-  minWidth = 200,
+  minWidth = 224,
   maxWidth = 380,
   onWidthChange,
   onResizeEnd,
@@ -435,9 +436,13 @@ export function SidebarItem({
 
   const row = (
     <Pressable
-      accessibilityRole={Platform.OS === 'web' ? 'link' : 'button'}
+      // A button, not a link, on the web too: react-native-web leaves Enter on a `role="link"` to the browser,
+      // which does nothing without an href, so the row could be focused but never pressed from the keyboard.
+      accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!selected, disabled: !!disabled }}
+      // The current page, for screen readers on the web (what the link role used to suggest).
+      {...(Platform.OS === 'web' && selected ? ({ 'aria-current': 'page' } as object) : null)}
       disabled={disabled}
       onPress={onPress}
       onLongPress={onLongPress}
@@ -459,7 +464,8 @@ export function SidebarItem({
           </Text>
           {trailing ??
             (badge ? (
-              <CountBadge value={badge.value} tone={badge.tone} />
+              // The pill's 7px side padding would push its number left of the plain counts above and below.
+              <CountBadge value={badge.value} tone={badge.tone} className="-mr-[7px]" />
             ) : count != null ? (
               <CountBadge value={count} />
             ) : null)}

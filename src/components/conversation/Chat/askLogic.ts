@@ -95,3 +95,55 @@ export function askFoldLine(asks: FoldedAsk[], steps = 0): string {
   if (steps) parts.push(plural(steps, 'step'));
   return parts.join(' · ');
 }
+
+/**
+ * The agent's other ask: approval ("reply to anything", the owner, 2026-12-09). When a person reacts well or says
+ * "that's the one", the agent asks once, in the app's words ("Submit to the group icon proposal?"), with two answers:
+ * Use and Not yet. It is the `request_approval(made, question)` tool, answered by the press.
+ */
+export type ApprovalChoice = 'use' | 'not_yet';
+
+export interface ApprovalWords {
+  /** The yes. Default "Use". */
+  use?: string;
+  /** The not now. Default "Not yet". */
+  notYet?: string;
+  /** Said once used, in the app's words ("Submitted to the group icon proposal"). Default "Used". */
+  done?: string;
+  /** Said after Not yet. Default "Kept as a try". */
+  kept?: string;
+  /** Takes back a Use. Default "Undo". */
+  undo?: string;
+  /** Asks again after Not yet. Default "Ask again". */
+  askAgain?: string;
+}
+
+export const APPROVAL_WORDS: Required<ApprovalWords> = {
+  use: 'Use',
+  notYet: 'Not yet',
+  done: 'Used',
+  kept: 'Kept as a try',
+  undo: 'Undo',
+  askAgain: 'Ask again',
+};
+
+/** The words of an approval, the app's over the defaults (an empty one keeps the default). */
+export function approvalWords(words: ApprovalWords = {}): Required<ApprovalWords> {
+  const out = { ...APPROVAL_WORDS };
+  for (const k of Object.keys(out) as (keyof ApprovalWords)[]) {
+    const w = words[k];
+    if (typeof w === 'string' && w.trim()) out[k] = w.trim();
+  }
+  return out;
+}
+
+/** The line an answered approval leaves, and the press that takes it back. */
+export function approvalOutcome(
+  answer: ApprovalChoice,
+  words: ApprovalWords = {},
+): { line: string; again: string; used: boolean } {
+  const w = approvalWords(words);
+  return answer === 'use'
+    ? { line: w.done, again: w.undo, used: true }
+    : { line: w.kept, again: w.askAgain, used: false };
+}

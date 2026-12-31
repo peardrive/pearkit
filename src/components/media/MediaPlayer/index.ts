@@ -11,6 +11,8 @@ export {
 } from './web/WebMedia';
 // The rules, under one name so their short names cannot clash with the rest of the library.
 export * as playerLogic from './playerLogic';
+// The rules of looking closely at a picture (pinch, double tap, drag, the wheel, a quarter turn).
+export * as zoomLogic from './zoomLogic';
 export type {
   CaptionTrack,
   MediaAudioTrack,

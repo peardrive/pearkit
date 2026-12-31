@@ -5,7 +5,7 @@ import { fn } from 'storybook/test';
 import { Composer } from './Composer';
 import { MessageList } from './MessageList';
 import { MessageRow } from './MessageRow';
-import type { ChatAuthor, ChatMessage } from './types';
+import { QUICK_REACTIONS, type ChatAuthor, type ChatMessage } from './types';
 import { Button } from '@/components/buttons/Button/Button';
 import { EmojiPicker, pushRecent } from '@/components/input/EmojiPicker/EmojiPicker';
 import { EmptyState } from '@/components/feedback/EmptyState/EmptyState';
@@ -32,7 +32,7 @@ const ROOM: ChatMessage[] = [
     author: ANA,
     text: 'New drag bar is in the library. Bolder, 75% of the gap.',
     ts: yesterday,
-    reactions: [{ emoji: '🎉', count: 2, mine: true }],
+    reactions: [{ emoji: '🎉', count: 2, mine: true }], // emoji-ok: reaction and message content
   },
   {
     id: 'r2',
@@ -45,7 +45,7 @@ const ROOM: ChatMessage[] = [
     author: TOMAS,
     text: 'One thing: it disappears on the light theme.',
     ts: yesterday + 2.4 * min,
-    reactions: [{ emoji: '👀', count: 1 }],
+    reactions: [{ emoji: '👀', count: 1 }], // emoji-ok: reaction and message content
   },
   {
     id: 'r4',
@@ -61,7 +61,7 @@ const ROOM: ChatMessage[] = [
     author: ME,
     text: 'Same messages, same composer. The sidebar just switches most of it off.',
     ts: earlier + 1.3 * min,
-    reactions: [{ emoji: '👍', count: 1 }],
+    reactions: [{ emoji: '👍', count: 1 }], // emoji-ok: reaction and message content
   },
   {
     id: 'r8',
@@ -95,7 +95,7 @@ const LINES = [
   'I like the compact one for sidebars.',
   'Replies need to show who is being answered.',
   'ok, trying it now',
-  'That works for me 🍐',
+  'That works for me 🍐', // emoji-ok: reaction and message content
 ];
 
 const meta: Meta<typeof MessageList> = {
@@ -278,7 +278,7 @@ export const Conversation: Story = {
     const [replyTo, setReplyTo] = useState<string | null>(null);
     const [quoteText, setQuoteText] = useState<string | null>(null);
     const [more, setMore] = useState<ChatMessage | null>(null);
-    const [recent, setRecent] = useState<string[]>(['🍐', '✅']);
+    const [recent, setRecent] = useState<string[]>(['🍐', '✅']); // emoji-ok: reaction and message content
     const quoted = replyTo ? messages.find((m) => m.id === replyTo) : undefined;
     const send = () => {
       const id = `m${Date.now()}`;
@@ -348,10 +348,7 @@ export const Conversation: Story = {
             setQuoteText(text);
           }}
           onMore={setMore}
-          quickReactions={[...recent, ...['👍', '❤️', '😂', '🎉', '🤔', '👀'].filter((e) => !recent.includes(e))].slice(
-            0,
-            6,
-          )}
+          quickReactions={[...recent, ...QUICK_REACTIONS.filter((e) => !recent.includes(e))].slice(0, 6)}
           onOpenAttachment={fn()}
         />
         <Composer

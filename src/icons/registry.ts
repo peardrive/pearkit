@@ -26,7 +26,15 @@ export const iconRegistry = {
     "set": "vuesax",
     "paths": [
       {
-        "d": "M19.9201 8.9502L13.4001 15.4702C12.6301 16.2402 11.3701 16.2402 10.6001 15.4702L4.08008 8.9502",
+        "d": "M18.0702 14.43L12.0002 20.5L5.93018 14.43",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round",
+        "strokeMiterlimit": 10
+      },
+      {
+        "d": "M12 3.5V20.33",
         "stroke": true,
         "strokeWidth": 1.5,
         "strokeLinecap": "round",
@@ -671,6 +679,16 @@ export const iconRegistry = {
       }
     ]
   },
+  "chevron-down-solid": {
+    "set": "pearkit",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M220.73 108.73L140.73 188.73A18 18 0 0 1 115.27 188.73L35.27 108.73A18 18 0 0 1 60.73 83.27L128.00 150.54L195.27 83.27A18 18 0 0 1 220.73 108.73Z",
+        "fill": true
+      }
+    ]
+  },
   "chevron-down": {
     "set": "pearkit",
     "paths": [
@@ -681,6 +699,16 @@ export const iconRegistry = {
         "strokeLinecap": "round",
         "strokeLinejoin": "round",
         "strokeMiterlimit": 10
+      }
+    ]
+  },
+  "chevron-left-solid": {
+    "set": "pearkit",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M147.27 220.73L67.27 140.73A18 18 0 0 1 67.27 115.27L147.27 35.27A18 18 0 0 1 172.73 60.73L105.46 128.00L172.73 195.27A18 18 0 0 1 147.27 220.73Z",
+        "fill": true
       }
     ]
   },
@@ -697,6 +725,16 @@ export const iconRegistry = {
       }
     ]
   },
+  "chevron-right-solid": {
+    "set": "pearkit",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M108.73 35.27L188.73 115.27A18 18 0 0 1 188.73 140.73L108.73 220.73A18 18 0 0 1 83.27 195.27L150.54 128.00L83.27 60.73A18 18 0 0 1 108.73 35.27Z",
+        "fill": true
+      }
+    ]
+  },
   "chevron-right": {
     "set": "pearkit",
     "paths": [
@@ -707,6 +745,16 @@ export const iconRegistry = {
         "strokeLinecap": "round",
         "strokeLinejoin": "round",
         "strokeMiterlimit": 10
+      }
+    ]
+  },
+  "chevron-up-solid": {
+    "set": "pearkit",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M35.27 147.27L115.27 67.27A18 18 0 0 1 140.73 67.27L220.73 147.27A18 18 0 0 1 195.27 172.73L128.00 105.46L60.73 172.73A18 18 0 0 1 35.27 147.27Z",
+        "fill": true
       }
     ]
   },
@@ -826,12 +874,99 @@ export const iconRegistry = {
       }
     ]
   },
+  "emoji-add-solid": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M10 6a8 8 0 1 1 0 16 8 8 0 1 1 0-16ZM7.5 11a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 1 0 0-2.3Zm5 0a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 1 0 0-2.3Zm-6.2 4a.6.6 0 0 0-.6.7 4.35 4.35 0 0 0 8.6 0 .6.6 0 0 0-.6-.7H6.3Z",
+        "fill": true,
+        "evenodd": true
+      },
+      {
+        "d": "M19 1.6c.66 0 1.2.54 1.2 1.2v1h1c.66 0 1.2.54 1.2 1.2s-.54 1.2-1.2 1.2h-1v1c0 .66-.54 1.2-1.2 1.2s-1.2-.54-1.2-1.2v-1h-1c-.66 0-1.2-.54-1.2-1.2s.54-1.2 1.2-1.2h1v-1c0-.66.54-1.2 1.2-1.2Z",
+        "fill": true
+      }
+    ]
+  },
+  "emoji-add": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M17.6 11.4a7.6 7.6 0 1 1-7.1-5",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round"
+      },
+      {
+        "d": "M6.8 15.6s1.2 1.8 3.2 1.8 3.2-1.8 3.2-1.8",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M7.6 12h.01M12.4 12h.01",
+        "stroke": true,
+        "strokeWidth": 2.3,
+        "strokeLinecap": "round"
+      },
+      {
+        "d": "M19 2.6v4.8M16.6 5h4.8",
+        "stroke": true,
+        "strokeWidth": 1.6,
+        "strokeLinecap": "round"
+      }
+    ]
+  },
+  "emoji-solid": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20Zm-3.1 6.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 1 0 0-2.8Zm6.2 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 1 0 0-2.8ZM7.3 13.3a.7.7 0 0 0-.7.8 5.45 5.45 0 0 0 10.8 0 .7.7 0 0 0-.7-.8H7.3Z",
+        "fill": true,
+        "evenodd": true
+      }
+    ]
+  },
+  "emoji": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M12 21.25a9.25 9.25 0 1 0 0-18.5 9.25 9.25 0 0 0 0 18.5Z",
+        "stroke": true,
+        "strokeWidth": 1.5
+      },
+      {
+        "d": "M8 14.2s1.5 2.3 4 2.3 4-2.3 4-2.3",
+        "stroke": true,
+        "strokeWidth": 1.5,
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      {
+        "d": "M9 9.5h.01M15 9.5h.01",
+        "stroke": true,
+        "strokeWidth": 2.4,
+        "strokeLinecap": "round"
+      }
+    ]
+  },
   "folder-fill": {
     "set": "pearkit",
     "paths": [
       {
         "d": "M4.6 4.5H9.2L11.4 7H19.4A2.1 2.1 0 0 1 21.5 9.1V17.4A2.1 2.1 0 0 1 19.4 19.5H4.6A2.1 2.1 0 0 1 2.5 17.4V6.6A2.1 2.1 0 0 1 4.6 4.5Z",
         "fill": true
+      }
+    ]
+  },
+  "gif-solid": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm4.2 4.6c-1.9 0-3.2 1.4-3.2 3.4s1.3 3.4 3.1 3.4c1 0 1.8-.4 2.3-1V11.6H9v1.4h1v.7c-.2.2-.5.3-.9.3-.9 0-1.5-.8-1.5-2s.6-2 1.6-2c.5 0 .9.2 1.2.6l1.1-1c-.5-.7-1.3-1-2.3-1Zm3.6.1v6.6h1.6V8.7h-1.6Zm2.6 0v6.6H17v-2.5h2.3v-1.4H17v-1.3h2.6V8.7h-4.2Z",
+        "fill": true,
+        "evenodd": true
       }
     ]
   },
@@ -930,6 +1065,16 @@ export const iconRegistry = {
         "strokeWidth": 1.5,
         "strokeLinecap": "round",
         "strokeLinejoin": "round"
+      }
+    ]
+  },
+  "locate-solid": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M12 2a1 1 0 0 1 1 1v1.1A8 8 0 0 1 19.9 11H21a1 1 0 1 1 0 2h-1.1A8 8 0 0 1 13 19.9V21a1 1 0 1 1-2 0v-1.1A8 8 0 0 1 4.1 13H3a1 1 0 1 1 0-2h1.1A8 8 0 0 1 11 4.1V3a1 1 0 0 1 1-1Zm0 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z",
+        "fill": true,
+        "evenodd": true
       }
     ]
   },
@@ -1216,6 +1361,15 @@ export const iconRegistry = {
         "strokeWidth": 1.5,
         "strokeLinecap": "round",
         "strokeLinejoin": "round"
+      }
+    ]
+  },
+  "send-to-chat-solid": {
+    "set": "pearkit",
+    "paths": [
+      {
+        "d": "M13.3 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 0 1-1.4-1.4l4.3-4.3H4a1 1 0 1 1 0-2h13.6l-4.3-4.3a1 1 0 0 1 0-1.4Z",
+        "fill": true
       }
     ]
   },
@@ -1681,6 +1835,16 @@ export const iconRegistry = {
       }
     ]
   },
+  "laptop-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M232,168h-8V72a24,24,0,0,0-24-24H56A24,24,0,0,0,32,72v96H24a8,8,0,0,0-8,8v16a24,24,0,0,0,24,24H216a24,24,0,0,0,24-24V176A8,8,0,0,0,232,168ZM112,72h32a8,8,0,0,1,0,16H112a8,8,0,0,1,0-16ZM224,192a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8v-8H224Z",
+        "fill": true
+      }
+    ]
+  },
   "lightning-solid": {
     "set": "phosphor",
     "box": 256,
@@ -1801,6 +1965,16 @@ export const iconRegistry = {
       }
     ]
   },
+  "phone-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM80,32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z",
+        "fill": true
+      }
+    ]
+  },
   "pin-solid": {
     "set": "phosphor",
     "box": 256,
@@ -1897,6 +2071,20 @@ export const iconRegistry = {
     "paths": [
       {
         "d": "M231.4,44.34s0,.1,0,.15l-58.2,191.94a15.88,15.88,0,0,1-14,11.51q-.69.06-1.38.06a15.86,15.86,0,0,1-14.42-9.15L107,164.15a4,4,0,0,1,.77-4.58l57.92-57.92a8,8,0,0,0-11.31-11.31L96.43,148.26a4,4,0,0,1-4.58.77L17.08,112.64a16,16,0,0,1,2.49-29.8l191.94-58.2.15,0A16,16,0,0,1,231.4,44.34Z",
+        "fill": true
+      }
+    ]
+  },
+  "server-solid": {
+    "set": "phosphor",
+    "box": 256,
+    "paths": [
+      {
+        "d": "M208,40H48A16,16,0,0,0,32,56v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40ZM180,92a12,12,0,1,1,12-12A12,12,0,0,1,180,92Z",
+        "fill": true
+      },
+      {
+        "d": "M208,136H48a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm-28,52a12,12,0,1,1,12-12A12,12,0,0,1,180,188Z",
         "fill": true
       }
     ]
@@ -2236,14 +2424,21 @@ export const iconRegistry = {
     "box": 48,
     "paths": [
       {
-        "d": "M14.15 11.39A16 16 0 1 0 26.23 8.16",
-        "stroke": true,
-        "strokeWidth": 3,
-        "strokeLinecap": "round"
+        "d": "M12.61 10.42A18.5 18.5 0 1 0 25.29 6.55L24.95 11.43A13.6 13.6 0 1 1 15.63 14.28Z",
+        "fill": true
       },
       {
-        "d": "M25.72 13.14L27.29 3.26L19.86 8.55Z",
+        "d": "M26.32 1.39L26.32 16.59L16.72 8.99Z",
         "fill": true
+      },
+      {
+        "d": "M17.4 19.6h2.9v11.4h-2.9z",
+        "fill": true
+      },
+      {
+        "d": "M26.3 19.4c-2.9 0-4.4 2.2-4.4 5.9s1.5 5.9 4.4 5.9 4.4-2.2 4.4-5.9-1.5-5.9-4.4-5.9zm0 2.5c1 0 1.5 1.1 1.5 3.4s-.5 3.4-1.5 3.4-1.5-1.1-1.5-3.4.5-3.4 1.5-3.4z",
+        "fill": true,
+        "evenodd": true
       }
     ]
   },
@@ -2252,14 +2447,21 @@ export const iconRegistry = {
     "box": 48,
     "paths": [
       {
-        "d": "M33.85 11.39A16 16 0 1 1 21.77 8.16",
-        "stroke": true,
-        "strokeWidth": 3,
-        "strokeLinecap": "round"
+        "d": "M35.39 10.42A18.5 18.5 0 1 1 22.71 6.55L23.05 11.43A13.6 13.6 0 1 0 32.37 14.28Z",
+        "fill": true
       },
       {
-        "d": "M22.28 13.14L20.71 3.26L28.14 8.55Z",
+        "d": "M21.68 1.39L21.68 16.59L31.28 8.99Z",
         "fill": true
+      },
+      {
+        "d": "M17.4 19.6h2.9v11.4h-2.9z",
+        "fill": true
+      },
+      {
+        "d": "M26.3 19.4c-2.9 0-4.4 2.2-4.4 5.9s1.5 5.9 4.4 5.9 4.4-2.2 4.4-5.9-1.5-5.9-4.4-5.9zm0 2.5c1 0 1.5 1.1 1.5 3.4s-.5 3.4-1.5 3.4-1.5-1.1-1.5-3.4.5-3.4 1.5-3.4z",
+        "fill": true,
+        "evenodd": true
       }
     ]
   },
@@ -2425,4 +2627,4 @@ export const iconRegistry = {
 
 export type IconName = keyof typeof iconRegistry;
 
-export const iconNames = ["arrow-down","arrow-up","clock","copy","export","filter","folder-open","folder","grid-1","import","info-circle","more","pause","people","scan-barcode","search-normal","setting-2-bold","sidebar-left","sort","star-bold","star","stop-circle","add","alert-circle","bell-fill","bell","bolt","chevron-down","chevron-left","chevron-right","close","crown-solid","crown","document-fill","document","edit","folder-fill","globe","group","heart-bold","heart","home","image","link","menu","message-fill","message","microphone-slash","microphone","moon","more-fill","music","paperclip","play","refresh","reply","robot","screen","settings","share","sun","tick","video","wifi-slash","arrow-down-solid","arrow-up-solid","bell-solid","camera-solid","caret-down-solid","caret-left-solid","caret-right-solid","caret-up-solid","chat-solid","check-circle-solid","check-solid","clock-solid","copy-solid","devices-solid","document-solid","dots-solid","download-bold-solid","download-solid","export-solid","eye-off-solid","eye-solid","files-solid","folder-open-solid","folder-plus-solid","folder-solid","funnel-solid","gear-solid","globe-solid","grid-solid","heart-solid","house-solid","image-solid","info-solid","key-solid","lightning-solid","link-solid","list-solid","mic-off-solid","mic-solid","monitor-solid","moon-solid","music-solid","open-solid","paperclip-solid","pause-solid","pencil-solid","pin-solid","play-solid","plus-solid","qr-solid","refresh-solid","reply-solid","robot-solid","rows-solid","search-solid","send-solid","sidebar-solid","sign-out-solid","sliders-solid","sort-desc-solid","sort-solid","star-solid","stop-solid","sun-solid","trash-solid","upload-solid","user-plus-solid","user-solid","users-solid","users-three-solid","video-solid","warning-solid","wifi-off-solid","x-solid","player-audio-track","player-back","player-captions","player-caret-down","player-check","player-close","player-image","player-loop","player-minus","player-music","player-options","player-pause","player-play","player-plus","player-share","player-skip-back","player-skip-forward","player-speed","player-turn-auto","player-turn-landscape","player-turn-portrait","file-caret","file-kind-audio","file-kind-document","file-kind-file","file-kind-folder","file-kind-image","file-kind-video","file-more","file-tick","file-view-expanded","file-view-grid","file-view-list"] as IconName[];
+export const iconNames = ["arrow-down","arrow-up","clock","copy","export","filter","folder-open","folder","grid-1","import","info-circle","more","pause","people","scan-barcode","search-normal","setting-2-bold","sidebar-left","sort","star-bold","star","stop-circle","add","alert-circle","bell-fill","bell","bolt","chevron-down-solid","chevron-down","chevron-left-solid","chevron-left","chevron-right-solid","chevron-right","chevron-up-solid","close","crown-solid","crown","document-fill","document","edit","emoji-add-solid","emoji-add","emoji-solid","emoji","folder-fill","gif-solid","globe","group","heart-bold","heart","home","image","link","locate-solid","menu","message-fill","message","microphone-slash","microphone","moon","more-fill","music","paperclip","play","refresh","reply","robot","screen","send-to-chat-solid","settings","share","sun","tick","video","wifi-slash","arrow-down-solid","arrow-up-solid","bell-solid","camera-solid","caret-down-solid","caret-left-solid","caret-right-solid","caret-up-solid","chat-solid","check-circle-solid","check-solid","clock-solid","copy-solid","devices-solid","document-solid","dots-solid","download-bold-solid","download-solid","export-solid","eye-off-solid","eye-solid","files-solid","folder-open-solid","folder-plus-solid","folder-solid","funnel-solid","gear-solid","globe-solid","grid-solid","heart-solid","house-solid","image-solid","info-solid","key-solid","laptop-solid","lightning-solid","link-solid","list-solid","mic-off-solid","mic-solid","monitor-solid","moon-solid","music-solid","open-solid","paperclip-solid","pause-solid","pencil-solid","phone-solid","pin-solid","play-solid","plus-solid","qr-solid","refresh-solid","reply-solid","robot-solid","rows-solid","search-solid","send-solid","server-solid","sidebar-solid","sign-out-solid","sliders-solid","sort-desc-solid","sort-solid","star-solid","stop-solid","sun-solid","trash-solid","upload-solid","user-plus-solid","user-solid","users-solid","users-three-solid","video-solid","warning-solid","wifi-off-solid","x-solid","player-audio-track","player-back","player-captions","player-caret-down","player-check","player-close","player-image","player-loop","player-minus","player-music","player-options","player-pause","player-play","player-plus","player-share","player-skip-back","player-skip-forward","player-speed","player-turn-auto","player-turn-landscape","player-turn-portrait","file-caret","file-kind-audio","file-kind-document","file-kind-file","file-kind-folder","file-kind-image","file-kind-video","file-more","file-tick","file-view-expanded","file-view-grid","file-view-list"] as IconName[];

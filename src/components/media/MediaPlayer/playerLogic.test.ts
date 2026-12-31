@@ -776,6 +776,12 @@ describe('the options menu is small and sits under its button', () => {
     expect(menuLines('video')).toEqual(['speed', 'loop', 'orientation', 'captions']);
   });
 
+  test('an app leaves out the lines that do not apply where it shows the player', () => {
+    expect(menuLines('video', {}, ['loop'])).toEqual(['speed', 'orientation', 'captions']);
+    expect(menuLines('video', { audioTracks: true }, ['loop', 'orientation'])).toEqual(['speed', 'audio', 'captions']);
+    expect(menuLines('audio', {}, ['loop', 'speed'])).toEqual([]);
+  });
+
   test('sound has only the two that apply; a picture has no menu', () => {
     expect(menuLines('audio')).toEqual(['speed', 'loop']);
     expect(menuLines('image')).toEqual([]);

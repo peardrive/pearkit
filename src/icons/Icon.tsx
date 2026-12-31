@@ -2,7 +2,7 @@ import React, { createContext, useContext, useId, type ReactNode } from 'react';
 import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { embossGradient } from '@/theme/emboss';
+import { embossGradient, shade, sheenFinish } from '@/theme/emboss';
 import { gildedPaint, gildedRimWidth, gildedShadow, type GildedLook } from '@/theme/gilded';
 import type { ColorToken } from '@/theme/tokens';
 import { iconRegistry, type IconName } from './registry';
@@ -24,6 +24,11 @@ export interface IconProps {
    * the filled icons (`home`, `bell-fill`, `folder-fill`…); an outline icon only gets the gradient.
    */
   emboss?: boolean;
+  /**
+   * With the emboss, the finish of the newest marks, softer than the gilded one: a thin rim of the glyph's own colour,
+   * a sheen over its top half and a soft drop shadow (`sheenFinish`). Left out, `IconLook` decides.
+   */
+  sheen?: boolean;
   /** Draw the icon's solid form (`solidIcon`) where it has one. Left out, `IconLook` decides. */
   solid?: boolean;
   /**
@@ -56,12 +61,15 @@ export interface IconLookValue {
   solid?: boolean;
   /** Emboss every filled glyph: lit from above, a tiny shadow under it. Outline glyphs stay flat. */
   emboss?: boolean;
+  /** With `emboss`: every embossed glyph also gets the sheen finish (a rim, a sheen, a soft shadow). */
+  sheen?: boolean;
 }
 const IconLookContext = createContext<IconLookValue>({});
 
 /**
  * The look of every icon of an app, set once around it: `<IconLook solid emboss>`. The phone app uses it so every
  * icon of the kit, in every piece, is the solid, embossed one (the owner, 2026-12-05), without each piece asking.
+ * `<IconLook solid emboss sheen>` adds the finish of the newest marks (2026-12-13).
  */
 export function IconLook({ children, ...look }: IconLookValue & { children?: ReactNode }) {
   return <IconLookContext.Provider value={look}>{children}</IconLookContext.Provider>;
@@ -78,6 +86,7 @@ export function Icon({
   color,
   strokeWidth,
   emboss: embossAsked,
+  sheen: sheenAsked,
   solid,
   gilded,
   className,
@@ -100,8 +109,17 @@ export function Icon({
   const c = color ?? theme.colors[tone];
   const paint = gild ? `url(#pk-gild-${id})` : emboss ? `url(#pk-emboss-${id})` : c;
   const gradient = emboss ? embossGradient(c) : null;
+  const sheen = emboss && (sheenAsked ?? !!look.sheen);
   // The rim: a fill-only glyph gets a thin darker outline of its own shape. Stroked glyphs keep their stroke.
-  const rim = gild ? { color: gild.rim, opacity: gild.rimOpacity, width: gildedRimWidth(box) } : null;
+  const rim = gild
+    ? { color: gild.rim, opacity: gild.rimOpacity, width: gildedRimWidth(box) }
+    : sheen
+      ? {
+          color: shade(c, -sheenFinish.rim.darken),
+          opacity: sheenFinish.rim.opacity,
+          width: box * sheenFinish.rim.width,
+        }
+      : null;
   const paths = (fillWith: string, strokeWith: string, withRim = false) =>
     (def.paths as readonly PathDef[]).map((sp, i) => (
       <Path
@@ -119,7 +137,15 @@ export function Icon({
     ));
   // The drop shadow: blurred on the web (a CSS filter follows the glyph's shape); elsewhere a soft copy of the
   // glyph set just below it, since a native view cannot blur.
-  const shadow = gild ? gildedShadow(size) : null;
+  const k = size / 24;
+  const shadow = gild
+    ? gildedShadow(size)
+    : sheen
+      ? {
+          dy: +(sheenFinish.shadow.dy * k).toFixed(2),
+          css: `drop-shadow(0px ${+(sheenFinish.shadow.dy * k).toFixed(2)}px ${+(sheenFinish.shadow.blur * k).toFixed(2)}px rgba(0,0,0,${sheenFinish.shadow.opacity}))`,
+        }
+      : null;
   const web = Platform.OS === 'web';
   // The emboss lifts the glyph by 0.6 of a grid unit: a shadow copy sits that far below it and a highlight copy
   // that far above, each showing along one edge only. Enough to be felt at 20 px, not enough to be seen.
@@ -163,6 +189,12 @@ export function Icon({
               <Stop offset="0" stopColor={gradient.top} />
               <Stop offset="1" stopColor={gradient.bottom} />
             </LinearGradient>
+            {sheen ? (
+              <LinearGradient id={`pk-sheen-${id}`} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor="#ffffff" stopOpacity={sheenFinish.sheen.top} />
+                <Stop offset={String(sheenFinish.sheen.reach)} stopColor="#ffffff" stopOpacity={0} />
+              </LinearGradient>
+            ) : null}
           </Defs>
         ) : null}
         {emboss ? (
@@ -175,8 +207,11 @@ export function Icon({
             {paths('#ffffff', '#ffffff')}
           </G>
         ) : null}
-        {paths(paint, paint, !!gild)}
+        {paths(paint, paint, !!rim)}
         {gild ? <G opacity={0.55}>{paths(`url(#pk-sheen-${id})`, `url(#pk-sheen-${id})`)}</G> : null}
+        {sheen ? (
+          <G opacity={sheenFinish.sheen.opacity}>{paths(`url(#pk-sheen-${id})`, `url(#pk-sheen-${id})`)}</G>
+        ) : null}
       </Svg>
     </View>
   );

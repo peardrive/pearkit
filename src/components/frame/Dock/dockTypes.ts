@@ -1,5 +1,6 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { IconSource } from '@/icons/Icon';
+import type { StatusTone } from '@/theme/tones';
 
 export interface DockItem {
   key: string;
@@ -7,6 +8,8 @@ export interface DockItem {
   label: string;
   /** A count on the icon's corner (unread, pending). Hidden at 0. */
   badge?: number;
+  /** The tone of the count. Default: the theme's `tones.badge` (`warning`; it was always `danger`, and a dark red count looked alarming for things that only want a look). */
+  badgeTone?: StatusTone;
 }
 
 export interface DockProps {
