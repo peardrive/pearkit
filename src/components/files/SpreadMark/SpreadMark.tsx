@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { vars } from 'nativewind';
 import {
-  Modal,
   Pressable,
   Text,
   View,
@@ -13,6 +12,7 @@ import {
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Icon } from '@/icons/Icon';
+import { AppModal as Modal } from '@/utils/AppModal';
 import { pieSlice } from '../FileViews/fileViewLogic';
 import { menuCenter, menuPlace, type MenuAnchor } from '@/components/buttons/Menu/menuLogic';
 import { useTheme } from '@/theme/ThemeProvider';
