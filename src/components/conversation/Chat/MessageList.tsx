@@ -5,7 +5,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Text } from '@/components/foundations/Text/Text';
 import { copyToClipboard } from '@/utils/clipboard';
 import { anchoredScrollY, dayLabel, deleteKinds, placeOf, quotedMessages } from './chatLogic';
-import { HeldMessage } from './HeldMessage';
+import { HeldMessage, type HeldLine } from './HeldMessage';
 import type { HeldRect } from './heldLogic';
 import { MessageRow, type ChatLook, type MessageRowProps } from './MessageRow';
 import type { ChatRef } from './refsLogic';
@@ -14,7 +14,7 @@ import type { ChatAttachment, ChatAuthor, ChatMessage } from './types';
 /** How close to the top (px) counts as reaching it. */
 export const REACH_TOP_PX = 80;
 
-/** What the list passes on to each row as it is ("reply to anything": the actions under, options, made things). */
+/** What the list passes on to each row as it is ("reply to anything": how a message opens, options, made things). */
 export type MessageListRowProps = Pick<
   MessageRowProps,
   | 'actions'
@@ -83,6 +83,11 @@ export interface MessageListProps extends MessageListRowProps {
   loadingOlder?: boolean;
   /** Under the messages, inside the scroll (a typing line, say). */
   footer?: ReactNode;
+  /**
+   * The app's own lines in a held message's list (`HeldMessage` `more`), after Copy and Details and before Delete: a
+   * file into another place, everything from this person… Asked when a message is held.
+   */
+  heldMore?: (message: ChatMessage, mine: boolean) => readonly HeldLine[] | null | undefined;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -115,6 +120,7 @@ export function MessageList({
   onReachTop,
   loadingOlder,
   footer,
+  heldMore,
   className,
   style,
   roomOwnerId,
@@ -139,7 +145,8 @@ export function MessageList({
   const lastMine = !!last && !!currentUserId && last.author.id === currentUserId;
   // `actions="hold"`: the message that was held, by its id, so it stays the live one (a reaction arriving shows)
   const [held, setHeld] = useState<{ id: string; rect: HeldRect } | null>(null);
-  const holds = rowProps.actions === 'hold';
+  // anything that is not the strip opens by a hold: a value this version no longer knows (`under`) included
+  const holds = rowProps.actions !== undefined && rowProps.actions !== 'strip';
 
   // Older messages put in front: the first message changed, and the old first one is still in the list.
   useLayoutEffect(() => {
@@ -316,6 +323,7 @@ export function MessageList({
           onDelete={() => rowProps.onDelete?.(heldMessage.id)}
           onDeleteForMe={() => rowProps.onDeleteForMe?.(heldMessage.id)}
           onDeleteForEveryone={() => rowProps.onDeleteForEveryone?.(heldMessage.id)}
+          more={heldMore?.(heldMessage, heldMine) ?? undefined}
         />
       ) : null}
     </>

@@ -18,27 +18,16 @@ import { themeToCssVariables, withAlpha } from '@/theme/createTheme';
 import { Icon } from '@/icons/Icon';
 import type { IconName } from '@/icons/registry';
 import { Text } from '@/components/foundations/Text/Text';
-import { SearchField } from '@/components/input/SearchField/SearchField';
-import { searchEmoji } from '@/components/input/EmojiPicker/emoji';
 import { useKeyboardInset } from '@/components/feedback/KeyboardSheet/KeyboardSheet';
-import { isHeart, sendReaction, showReaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
-import {
-  everyEmoji,
-  gaveEmoji,
-  heldActs,
-  heldPlace,
-  heldWords,
-  quickEmoji,
-  type HeldAct,
-  type HeldCan,
-  type HeldRect,
-} from './heldLogic';
+import { EmojiEvery, EmojiPill } from '@/components/conversation/EmojiReactions/EmojiPill';
+import { sendReaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
+import { gaveEmoji, heldActs, heldPlace, heldWords, type HeldAct, type HeldCan, type HeldRect } from './heldLogic';
 import { HeldBack, heldBottom, heldGlass, HeldMark } from './heldParts';
 import { MessageDetails } from './MessageDetails';
 import { MessageRow, type MessageRowProps } from './MessageRow';
 import type { ChatMessage } from './types';
 
-/** How many emoji stand side by side in the whole list. */
+/** How many squares the pill's one line holds: seven emoji and the button for the rest. */
 const COLUMNS = 8;
 
 const ACT: Record<HeldAct, { label: string; icon: IconName; danger?: boolean }> = {
@@ -82,6 +71,20 @@ export interface HeldMessageProps {
   onDelete?: () => void;
   onDeleteForMe?: () => void;
   onDeleteForEveryone?: () => void;
+  /** The app's own lines, after Copy and Details and before Delete (a file into another place, everything from this person…). */
+  more?: readonly HeldLine[];
+}
+
+/**
+ * A line of the app's own in a held message's list, drawn as the list's own lines are. A press closes the held view,
+ * then runs `onPress`. `danger`: in the danger colour, as Delete is.
+ */
+export interface HeldLine {
+  key: string;
+  label: string;
+  icon: IconName;
+  danger?: boolean;
+  onPress: () => void;
 }
 
 /**
@@ -89,7 +92,8 @@ export interface HeldMessageProps {
  * author over it, under it one line of emoji as a pill (seven and a button for all of them, with a search), then a
  * small list: when it was posted, Reply, Copy, Details, Delete. Details is a whole page (`MessageDetails`). One round
  * button at the bottom left is the way back, at every step. Everything stays on the screen: a long message scrolls
- * inside its own frame.
+ * inside its own frame. The pill and the whole emoji list are `EmojiPill` and `EmojiEvery`, the same ones every other
+ * place reacts with. An app's own lines (`more`) stand in the list before Delete, never as buttons on the message.
  *
  * `MessageList` shows it by itself for `actions="hold"`; an app that draws its own list answers `MessageRow` `onHold`
  * with it.
@@ -110,6 +114,7 @@ export function HeldMessage({
   onDelete,
   onDeleteForMe,
   onDeleteForEveryone,
+  more,
 }: HeldMessageProps) {
   const theme = useTheme();
   const themeVars = useMemo(() => vars(themeToCssVariables(theme)), [theme]);
@@ -121,10 +126,9 @@ export function HeldMessage({
     !web ||
     !!(globalThis as { matchMedia?: (q: string) => { matches: boolean } }).matchMedia?.('(pointer: coarse)').matches;
 
-  const [more, setMore] = useState(false);
+  const [every, setEvery] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [details, setDetails] = useState(false);
-  const [asked, setAsked] = useState('');
   // what was measured: the column's height, the author line's, the top of the way back
   const [height, setHeight] = useState<number | null>(null);
   const [over, setOver] = useState(0);
@@ -145,7 +149,7 @@ export function HeldMessage({
 
   const gone = !!m.redacted || !!m.lost;
   const stepBack = () =>
-    details ? setDetails(false) : more ? setMore(false) : deleting ? setDeleting(false) : onClose();
+    details ? setDetails(false) : every ? setEvery(false) : deleting ? setDeleting(false) : onClose();
   const then = (what?: () => void) => {
     what?.();
     onClose();
@@ -179,10 +183,46 @@ export function HeldMessage({
   });
   const cell = Math.min(36, Math.floor((place.width - 14) / COLUMNS));
   const panel = Math.min(332, place.width);
-  const gridCell = Math.floor((panel - 16) / COLUMNS);
-  const found = asked.trim() ? searchEmoji(asked) : everyEmoji(favourites);
   const acts = heldActs(m, can, deleting);
   const emoji = !!can.react && !!onReact && !gone && !deleting;
+  // the app's own lines: not while a delete is asked about, not on a message that is gone
+  const own = deleting || gone ? [] : (more ?? []);
+  // one line of the list, the list's own and the app's alike
+  const line = (
+    key: string,
+    { label, icon, danger }: { label: string; icon: IconName; danger?: boolean },
+    testID: string,
+    onPress: () => void,
+  ) => (
+    <Pressable
+      key={key}
+      onPress={onPress}
+      accessibilityRole="menuitem"
+      accessibilityLabel={label}
+      testID={testID}
+      className={cn(
+        'flex-row items-center gap-3 border-t border-overlay/[0.08] px-3.5',
+        'hover:bg-overlay/[0.08] active:bg-overlay/[0.12]',
+        web && 'cursor-pointer',
+      )}
+      style={{ height: 42 }}
+    >
+      <Icon name={icon} solid size={19} tone={danger ? 'danger' : 'foreground'} />
+      <Text
+        weight="semibold"
+        tone={danger ? 'danger' : 'foreground'}
+        numberOfLines={1}
+        style={{ fontSize: 15.5, lineHeight: 20, flexShrink: 1 }}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+  const ownLine = (l: HeldLine) =>
+    line(l.key, l, `held-more-${l.key}`, () => {
+      onClose();
+      l.onPress();
+    });
 
   return (
     <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={stepBack}>
@@ -298,146 +338,44 @@ export function HeldMessage({
                 />
               </ScrollView>
 
-              {emoji && !more ? (
-                <View
-                  accessibilityRole="toolbar"
-                  accessibilityLabel="React"
-                  testID="held-emoji"
-                  className="flex-row items-center rounded-full border border-overlay/[0.16]"
-                  style={[heldGlass(theme), { paddingVertical: 5, paddingHorizontal: 6 }]}
-                >
-                  {quickEmoji(favourites).map((c, i) => {
-                    const gave = gaveEmoji(m, c);
-                    return (
-                      <Pressable
-                        key={c}
-                        onPress={() => pick(c)}
-                        accessibilityRole="button"
-                        accessibilityLabel={isHeart(c) ? 'Heart' : c}
-                        accessibilityState={{ selected: gave }}
-                        aria-pressed={gave}
-                        testID={`held-quick-${i}`}
-                        className={cn(
-                          'items-center justify-center rounded-full border',
-                          gave
-                            ? 'border-gold/60 bg-gold/[0.16]'
-                            : 'border-transparent hover:bg-overlay/[0.10] active:bg-overlay/[0.14]',
-                          web && 'cursor-pointer',
-                        )}
-                        style={{ width: cell, height: cell }}
-                      >
-                        {/* emoji-ok: reaction content */}
-                        <Text style={{ fontSize: Math.round(cell * 0.64), lineHeight: cell - 4 }}>
-                          {showReaction(c)}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                  <Pressable
-                    onPress={() => setMore(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel="More emoji"
-                    testID="held-emoji-more"
-                    className={cn(
-                      'items-center justify-center rounded-full hover:bg-overlay/[0.10] active:bg-overlay/[0.14]',
-                      web && 'cursor-pointer',
-                    )}
-                    style={{ width: cell, height: cell }}
-                  >
-                    <Icon name="emoji-add" solid size={22} tone="muted" />
-                  </Pressable>
-                </View>
+              {emoji && !every ? (
+                <EmojiPill
+                  favourites={favourites}
+                  gave={(c) => gaveEmoji(m, c)}
+                  onPick={pick}
+                  onMore={() => setEvery(true)}
+                  cell={cell}
+                  testIDPrefix="held"
+                />
               ) : null}
 
-              {emoji && more ? (
-                <View
-                  accessibilityRole="menu"
-                  accessibilityLabel="Emoji"
-                  testID="held-emoji-all"
-                  className="overflow-hidden border border-overlay/[0.16]"
-                  style={[heldGlass(theme), { width: panel, borderRadius: 22 }]}
-                >
-                  <ScrollView
-                    style={{ height: 196 }}
-                    contentContainerStyle={{ padding: 8 }}
-                    keyboardShouldPersistTaps="handled"
-                  >
-                    {found.length ? (
-                      <View className="flex-row flex-wrap">
-                        {found.map((c) => (
-                          <Pressable
-                            key={c}
-                            onPress={() => pick(c)}
-                            accessibilityRole="menuitem"
-                            accessibilityLabel={isHeart(c) ? 'Heart' : c}
-                            className={cn(
-                              'items-center justify-center rounded-md hover:bg-overlay/[0.10] active:bg-overlay/[0.14]',
-                              web && 'cursor-pointer',
-                            )}
-                            style={{ width: gridCell, height: gridCell }}
-                          >
-                            {/* emoji-ok: reaction content */}
-                            <Text style={{ fontSize: Math.round(gridCell * 0.6), lineHeight: gridCell - 6 }}>{c}</Text>
-                          </Pressable>
-                        ))}
-                      </View>
-                    ) : (
-                      <Text variant="caption" tone="muted" className="px-1 py-3">
-                        Nothing called "{asked.trim()}".
-                      </Text>
-                    )}
-                  </ScrollView>
-                  <View className="border-t border-overlay/[0.10] p-2">
-                    <SearchField
-                      value={asked}
-                      onChangeText={setAsked}
-                      placeholder="Search emoji"
-                      // 16: a phone's browser does not zoom into a field whose words are that large
-                      inputStyle={{ fontSize: 16 }}
-                      testID="held-emoji-search"
-                    />
-                  </View>
-                </View>
+              {emoji && every ? (
+                <EmojiEvery favourites={favourites} onPick={pick} width={panel} testIDPrefix="held" />
               ) : null}
 
-              {more ? null : (
+              {every ? null : (
                 <View
                   accessibilityRole="menu"
                   accessibilityLabel="Message"
                   testID="held-list"
                   className="overflow-hidden border border-overlay/[0.16]"
-                  style={[heldGlass(theme), { width: 224, borderRadius: 16 }]}
+                  // the app's own lines may say more than the list's own: it widens for them, up to the column
+                  style={[
+                    heldGlass(theme),
+                    { borderRadius: 16 },
+                    own.length ? { minWidth: 224, maxWidth: place.width } : { width: 224 },
+                  ]}
                 >
                   <Text variant="micro" tone="muted" numberOfLines={1} className="px-3.5 py-2" testID="held-when">
                     {deleting ? 'Delete this message?' : heldWords(m.ts, m.steps)}
                   </Text>
-                  {acts.map((a) => {
-                    const { label, icon, danger } = ACT[a];
-                    return (
-                      <Pressable
-                        key={a}
-                        onPress={() => act(a)}
-                        accessibilityRole="menuitem"
-                        accessibilityLabel={label}
-                        testID={`held-act-${a}`}
-                        className={cn(
-                          'flex-row items-center gap-3 border-t border-overlay/[0.08] px-3.5',
-                          'hover:bg-overlay/[0.08] active:bg-overlay/[0.12]',
-                          web && 'cursor-pointer',
-                        )}
-                        style={{ height: 42 }}
-                      >
-                        <Icon name={icon} solid size={19} tone={danger ? 'danger' : 'foreground'} />
-                        <Text
-                          weight="semibold"
-                          tone={danger ? 'danger' : 'foreground'}
-                          style={{ fontSize: 15.5, lineHeight: 20 }}
-                        >
-                          {label}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
+                  {acts.map((a) => (
+                    <React.Fragment key={a}>
+                      {a === 'delete' ? own.map(ownLine) : null}
+                      {line(a, ACT[a], `held-act-${a}`, () => act(a))}
+                    </React.Fragment>
+                  ))}
+                  {acts.includes('delete') ? null : own.map(ownLine)}
                 </View>
               )}
             </View>

@@ -1,12 +1,16 @@
-import React, { type ReactNode } from 'react';
+import React, { useState, type ReactNode } from 'react';
 import { Image, View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import { Icon } from '@/icons/Icon';
 import type { IconName } from '@/icons/registry';
 import type { MenuItem } from '@/components/buttons/Menu/Menu';
-import { ContextMenu } from '@/components/buttons/ContextMenu/ContextMenu';
+import { Button } from '@/components/buttons/Button/Button';
+import { ContextMenu, referenceItems } from '@/components/buttons/ContextMenu/ContextMenu';
+import { EmojiReactions } from '@/components/conversation/EmojiReactions/EmojiReactions';
+import type { ReactionSize } from '@/components/conversation/EmojiReactions/ReactionRow';
+import { Dialog } from '@/components/feedback/Dialog/Dialog';
 import { Text } from '@/components/foundations/Text/Text';
-import { MessageActions, type MessageActionsProps } from './MessageActions';
+import { copyToClipboard } from '@/utils/clipboard';
 import type { ChatMade } from './madeLogic';
 
 const KIND_ICON: Record<string, IconName> = {
@@ -17,10 +21,29 @@ const KIND_ICON: Record<string, IconName> = {
   image: 'image-solid',
 };
 
-export interface MadeTileProps extends Omit<MessageActionsProps, 'reactions' | 'className' | 'style'> {
+export interface MadeTileProps {
   made: ChatMade;
-  /** Its right-click menu (`referenceItems`: Reply, Use this where the app has a place, Copy). */
+  /**
+   * Its right-click menu (a long press on a phone), used as given (`referenceItems`: Reply, Use this where the app has
+   * a place, Copy). Left out: the menu is made from `onReply`, `copy` and `onDelete`.
+   */
   menu?: MenuItem[] | (() => MenuItem[]);
+  /** Give an emoji, or take mine back (the heart is '+'). Without it, no reactions and no add button under the tile. */
+  onReact?: (c: string) => void;
+  /** The person's recent emoji, first on the emoji pill. */
+  recent?: readonly string[];
+  /** Reply, a line of its menu: the made thing becomes what the next message is about. */
+  onReply?: () => void;
+  /** Copy, a line of its menu: what it copies (the made thing's name or text), or a function that copies it itself. */
+  copy?: string | (() => void);
+  /** Told after Copy, with whether it worked. */
+  onCopied?: (ok: boolean) => void;
+  /** Delete, the last line of its menu, where the app allows it. A window asks first. */
+  onDelete?: () => void;
+  /** The size of the reactions under it: `lg` on a touch screen. Default `sm`. */
+  size?: ReactionSize;
+  /** Which side the reactions start from. Default `left`. */
+  align?: 'left' | 'right';
   /** It waits above the field as a reference: its outline stays on. */
   held?: boolean;
   /** A double click: open it, or go to where it is used. */
@@ -36,9 +59,10 @@ export interface MadeTileProps extends Omit<MessageActionsProps, 'reactions' | '
 }
 
 /**
- * A thing an agent made, as a message: its picture and its name, and under it what any message has (reactions,
- * one emoji button, Reply, Copy). No Use button: Use is on its right-click, where the app has a place. Once used it
- * shows a check.
+ * A thing an agent made, as a message: its picture and its name, and under it the reactions it was given and the add
+ * button (`EmojiReactions`), nothing else. Reply, Copy and Delete are lines of its right-click menu (a long press on
+ * a phone); Delete asks first. No Use button: Use is on that menu too, where the app has a place. Once used it shows
+ * a check.
  */
 export function MadeTile({
   made,
@@ -48,15 +72,42 @@ export function MadeTile({
   width = 168,
   pictureHeight = 80,
   picture,
+  onReact,
+  recent,
+  onReply,
+  copy,
+  onCopied,
+  onDelete,
+  size = 'sm',
+  align = 'left',
   className,
   style,
-  ...actions
 }: MadeTileProps) {
-  const hasActions = !!(actions.onReact || actions.onReply || actions.copy != null);
+  // Delete was chosen on the menu: a window asks before anything goes
+  const [asking, setAsking] = useState(false);
+  const doCopy =
+    copy == null
+      ? undefined
+      : () => {
+          if (typeof copy === 'function') {
+            copy();
+            onCopied?.(true);
+          } else void copyToClipboard(copy).then((ok) => onCopied?.(ok));
+        };
+  // the app's menu as given; without one, the menu any made thing has
+  const own = (): MenuItem[] =>
+    referenceItems({
+      where: 'chat',
+      onRefer: onReply,
+      onCopy: doCopy,
+      extra: onDelete
+        ? [{ key: 'delete', label: 'Delete', icon: 'trash-solid', danger: true, onSelect: () => setAsking(true) }]
+        : [],
+    });
   return (
     <View className={cn('gap-1', className)} style={[{ width }, style]}>
       <ContextMenu
-        items={menu ?? []}
+        items={menu ?? own}
         held={held}
         onDoublePress={onDoublePress}
         radius={14}
@@ -94,7 +145,32 @@ export function MadeTile({
           </Text>
         ) : null}
       </ContextMenu>
-      {hasActions ? <MessageActions reactions={made.reactions} {...actions} /> : null}
+      {onReact ? (
+        <EmojiReactions reactions={made.reactions} onToggle={onReact} recent={recent} size={size} align={align} />
+      ) : null}
+      {onDelete ? (
+        <Dialog
+          open={asking}
+          onClose={() => setAsking(false)}
+          icon="trash-solid"
+          title={`Delete ${made.label}?`}
+          destructive
+          actions={
+            <>
+              <Button label="Keep" variant="ghost" onPress={() => setAsking(false)} />
+              <Button
+                label="Delete"
+                variant="danger"
+                icon="trash-solid"
+                onPress={() => {
+                  setAsking(false);
+                  onDelete();
+                }}
+              />
+            </>
+          }
+        />
+      ) : null}
     </View>
   );
 }

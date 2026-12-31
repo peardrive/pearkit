@@ -8,10 +8,11 @@ describe('chatFeatures', () => {
     expect(chatFeatures({ compact: true }, CHAT_ROOM)).toEqual({ ...CHAT_ROOM, compact: true });
   });
 
-  it('opens a message by a hold, and keeps the tools under it one switch away', () => {
+  it('opens a message by a hold: there is no other way to its tools (the row under a message is gone)', () => {
     expect(CHAT_SIDEBAR.tools).toBe('held');
     expect(CHAT_ROOM.tools).toBe('held');
-    expect(chatFeatures({ tools: 'under' }).tools).toBe('under');
+    expect(chatFeatures().tools).toBe('held');
+    expect(chatFeatures({ compact: true }, CHAT_ROOM).tools).toBe('held');
   });
 });
 

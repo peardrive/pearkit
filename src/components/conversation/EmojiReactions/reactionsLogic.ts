@@ -10,6 +10,8 @@
  * Emoji appear only as reaction content (here, the row and the pill): never as an icon, a button or a label.
  */
 
+import { EMOJI_CATEGORIES } from '@/components/input/EmojiPicker/emoji';
+
 /** One emoji given to something: the emoji (`c`), how many gave it (`n`), and whether I am one of them (`me`). */
 export interface Reaction {
   c: string;
@@ -114,6 +116,41 @@ export function pillReactions(recent: readonly string[] = [], max = PILL_MAX): s
     const key = sendReaction(c.trim());
     if (!out.includes(key)) out.push(key);
     if (out.length >= size) break;
+  }
+  return out;
+}
+
+/** How many emoji stand on the one line of the pill, before the button for the rest. */
+export const HELD_QUICK = 7;
+
+/**
+ * The emoji on the one line of the pill (`EmojiPill`): the person's most recent or most used first, then the standard set,
+ * then the first of the whole list, each once (a heart in any spelling is one heart), `n` of them.
+ */
+export function quickEmoji(favourites: readonly string[] = [], n = HELD_QUICK): string[] {
+  const out: string[] = [];
+  const have = new Set<string>();
+  for (const c of [...pillReactions(favourites), ...EMOJI_CATEGORIES[0]!.emojis.map((e) => e.char)]) {
+    const shown = showReaction(c);
+    if (have.has(shown)) continue;
+    have.add(shown);
+    out.push(c);
+    if (out.length >= n) break;
+  }
+  return out;
+}
+
+/** Every emoji, for the list behind the pill's last button (`EmojiEvery`): the person's own first, then all of them, each once. */
+export function everyEmoji(favourites: readonly string[] = []): string[] {
+  const out: string[] = [];
+  const have = new Set<string>();
+  for (const c of [
+    ...favourites.map(showReaction),
+    ...EMOJI_CATEGORIES.flatMap((cat) => cat.emojis.map((e) => e.char)),
+  ]) {
+    if (!c || have.has(c)) continue;
+    have.add(c);
+    out.push(c);
   }
   return out;
 }

@@ -1,20 +1,39 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import { formatCount, type SocialCounts } from '@/utils/social';
 import { Icon, type IconName } from '@/icons';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Text } from '@/components/foundations/Text/Text';
+import { useAnchor } from '@/components/conversation/AddMenu/AddShared';
+import { EmojiReactions } from '@/components/conversation/EmojiReactions/EmojiReactions';
+import { ReactionBox } from '@/components/conversation/EmojiReactions/ReactionBox';
+import { reactedByMe, reactionTotal, type Reaction } from '@/components/conversation/EmojiReactions/reactionsLogic';
 
 export interface SocialBarProps {
   /**
    * The numbers beside the marks. `null`: there is nothing to like or comment on (a notice, a card of
-   * several things), so only Share is drawn. Left out: the marks with no numbers.
+   * several things), so only Share is drawn (and the reactions, if the app still passes `onReact`). Left out: the
+   * marks with no numbers. With `onReact`, `likes` and `liked` are not read: the reactions carry their own counts.
    */
   counts?: SocialCounts | null;
   /** A column of larger marks, for the rail over a full-screen picture or video. */
   vertical?: boolean;
+  /** The lone heart was pressed. Not read when `onReact` is given: the reactions stand in the heart's place. */
   onLike?: () => void;
+  /**
+   * What people gave: `{ c, n, me }`, the heart as '+'. Drawn when `onReact` is given: in the row as chips (emoji and
+   * count, mine gold) followed by the add button; on the rail as one mark with their total under it.
+   */
+  reactions?: readonly Reaction[] | null;
+  /**
+   * Give an emoji, or take mine back (the heart is '+'). With it the bar is Comment, the reactions, Share: the emoji
+   * reactions every app has (`EmojiReactions`), in place of the lone heart. The app sends it and passes the new
+   * `reactions`.
+   */
+  onReact?: (c: string) => void;
+  /** The person's recent emoji, first on the emoji pill. The app keeps them. */
+  recent?: readonly string[];
   onComment?: () => void;
   /** Left out: no Share mark. */
   onShare?: () => void;
@@ -29,13 +48,19 @@ export interface SocialBarProps {
 }
 
 /**
- * Like, comment and share under a post: icons alone, each with its number once there is one, the heart
- * filled in the primary colour when it is yours. The same bar is the vertical rail over a full-screen picture.
+ * The bar under a post or a file. With `onReact` (the owner, 2026-12-31): Comment with its number, the reactions as
+ * chips with the add button (`EmojiReactions`, the size a finger presses), then Share. On the rail over a full-screen
+ * picture (`vertical`) the reactions are one mark, the add icon with their total under it, gold when one is mine; a
+ * press opens the same emoji pill. Without `onReact` it is the bar as it was: the heart (filled in the primary colour
+ * when it is yours), Comment, Share.
  */
 export function SocialBar({
   counts,
   vertical = false,
   onLike,
+  reactions,
+  onReact,
+  recent,
   onComment,
   onShare,
   extra,
@@ -47,6 +72,9 @@ export function SocialBar({
   const theme = useTheme();
   const rest = color ?? theme.colors['icon-strong'];
   const liked = !!counts?.liked;
+  // the rail's one mark for the reactions, and the pill it opens
+  const { ref: reactRef, anchor, measure } = useAnchor();
+  const [reacting, setReacting] = useState(false);
   const size = vertical ? 28 : 20;
   // on the web a shadow set this way is drawn around the mark's box, so there it is a filter on what is drawn
   const lift: ViewStyle | null = !shadow
@@ -91,14 +119,74 @@ export function SocialBar({
     );
   };
 
+  const comment = counts !== null ? mark('message', 'Comment', onComment, counts?.comments) : null;
+  const share = onShare ? mark('share', 'Share', onShare) : null;
+  const root = cn(vertical ? 'items-center gap-6' : 'flex-row items-center gap-1', className);
+
+  // The bar as it was: the heart, Comment, Share.
+  if (!onReact)
+    return (
+      <View className={root} style={style}>
+        {counts !== null
+          ? mark(liked ? 'heart-bold' : 'heart', liked ? 'Liked' : 'Like', onLike, counts?.likes, liked)
+          : null}
+        {comment}
+        {share}
+        {extra}
+      </View>
+    );
+
+  if (!vertical)
+    return (
+      <View className={root} style={style}>
+        {comment}
+        {/* in a box of their own: many chips fold onto a second line inside it, and the pill's window adds no gap */}
+        <View className="shrink px-1">
+          <EmojiReactions reactions={reactions} onToggle={onReact} recent={recent} size="lg" />
+        </View>
+        {share}
+        {extra}
+      </View>
+    );
+
+  const total = formatCount(reactionTotal(reactions));
+  const mine = reactedByMe(reactions);
+  const tint = mine ? theme.colors.gold : rest;
   return (
-    <View className={cn(vertical ? 'items-center gap-6' : 'flex-row items-center gap-1', className)} style={style}>
-      {counts !== null
-        ? mark(liked ? 'heart-bold' : 'heart', liked ? 'Liked' : 'Like', onLike, counts?.likes, liked)
-        : null}
-      {counts !== null ? mark('message', 'Comment', onComment, counts?.comments) : null}
-      {onShare ? mark('share', 'Share', onShare) : null}
-      {extra}
-    </View>
+    <>
+      <View className={root} style={style}>
+        {comment}
+        <View ref={reactRef} collapsable={false}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={total ? `React, ${total}` : 'React'}
+            accessibilityState={{ selected: mine, expanded: reacting }}
+            // what a browser reads: one of the reactions is mine
+            aria-pressed={mine}
+            hitSlop={10}
+            onPress={() => (reacting ? setReacting(false) : void measure().then(() => setReacting(true)))}
+            className={cn('items-center gap-0.5', Platform.OS === 'web' && 'cursor-pointer')}
+            style={lift}
+          >
+            <Icon name="emoji-add" solid size={size} color={tint} />
+            {total ? (
+              <Text variant="caption" weight="semibold" style={{ color: tint, fontVariant: ['tabular-nums'] }}>
+                {total}
+              </Text>
+            ) : null}
+          </Pressable>
+        </View>
+        {share}
+        {extra}
+      </View>
+      <ReactionBox
+        open={reacting}
+        onClose={() => setReacting(false)}
+        onPick={onReact}
+        anchor={anchor}
+        recent={recent}
+        reactions={reactions}
+      />
+    </>
   );
 }

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { HeldMessage, type HeldMessageProps } from './HeldMessage';
+import { HeldMessage, type HeldLine, type HeldMessageProps } from './HeldMessage';
 import { MessageRow } from './MessageRow';
 import { ANSWER, LONG, MINE, REMOVED, THEIRS } from '@/stories/fixtures/held';
 import { HOLD_MS, type HeldCan, type HeldRect } from './heldLogic';
@@ -18,7 +18,13 @@ function Stage({
   quoted,
   favourites,
   height = 420,
-}: Pick<HeldMessageProps, 'message' | 'mine' | 'quoted' | 'favourites'> & { can?: HeldCan; height?: number }) {
+  own,
+}: Pick<HeldMessageProps, 'message' | 'mine' | 'quoted' | 'favourites'> & {
+  can?: HeldCan;
+  height?: number;
+  /** The app's own lines (`more`), by what each says it did. */
+  own?: Omit<HeldLine, 'onPress'>[];
+}) {
   const [held, setHeld] = useState<HeldRect | null>(null);
   const [said, setSaid] = useState('');
   const [reactions, setReactions] = useState(message.reactions);
@@ -53,6 +59,7 @@ function Stage({
           quoted={quoted}
           favourites={favourites}
           can={can}
+          more={own?.map((l) => ({ ...l, onPress: () => setSaid(`Done: ${l.label}`) }))}
           row={{ onLinkPress: (url) => setSaid(`Link: ${url}`) }}
           onClose={() => setHeld(null)}
           onReact={(c) => {
@@ -78,13 +85,19 @@ const meta: Meta<typeof HeldMessage> = {
     docs: {
       description: {
         component:
-          '**A message that was held.** At rest a message is its words and, on its bottom right edge, the reactions it was given. A hold (a touch screen) or a plain click (a pointer) opens it: the page behind dimmed, the message where it was with its author over it, one line of emoji as a pill (seven, then a button for all of them with a search), then a small list: when it was posted, Reply, Copy, Details, Delete. Delete asks first, in the same list. Details is a whole page (`MessageDetails`). One round button at the bottom left is the way back at every step, and so is Escape. Everything stays on the screen: a long message scrolls inside its own frame. `MessageList` and `Chat` show it by themselves (`actions="hold"`, `features.tools: \'held\'`). In these stories, click the message.',
+          '**A message that was held.** At rest a message is its words and, on its bottom right edge, the reactions it was given. A hold (a touch screen) or a plain click (a pointer) opens it: the page behind dimmed, the message where it was with its author over it, one line of emoji as a pill (seven, then a button for all of them with a search), then a small list: when it was posted, Reply, Copy, Details, Delete. Delete asks first, in the same list. Details is a whole page (`MessageDetails`). The lines an app adds (`more`: a file into another place, everything from this person) stand in that list before Delete, never as buttons on the message. One round button at the bottom left is the way back at every step, and so is Escape. Everything stays on the screen: a long message scrolls inside its own frame. `MessageList` and `Chat` show it by themselves (`actions="hold"`, `features.tools: \'held\'`). In these stories, click the message.',
       },
     },
   },
 };
 export default meta;
 type Story = StoryObj<typeof HeldMessage>;
+
+/** Two lines of an app's own, as PearDrive would add them under a post's comment. */
+const OWN: Omit<HeldLine, 'onPress'>[] = [
+  { key: 'place', label: 'Put the file in a Space', icon: 'folder-solid' },
+  { key: 'person', label: 'Everything from this person', icon: 'user-solid' },
+];
 
 /** Opens a message as the person would: a click with a pointer, a hold where the first pointer is a finger. */
 const open = async (canvasElement: HTMLElement, words: string | RegExp) => {
@@ -197,9 +210,47 @@ export const DetailsAndBack: Story = {
   },
 };
 
-/** A message removed keeps Reply only: no emoji, nothing to copy, no page. */
+/**
+ * The app's own lines (`more`): after Copy and Details and before Delete, drawn as the list's own. A press closes the
+ * held message first, then does the thing. They are not there while the list asks about a delete.
+ */
+export const OwnLines: Story = {
+  render: () => <Stage message={MINE} mine quoted={[THEIRS]} own={OWN} />,
+  play: async ({ canvasElement }) => {
+    let page = await open(canvasElement, /Good catch/);
+    const names = () => page.getAllByRole('menuitem').map((el) => el.getAttribute('aria-label'));
+    await expect(names()).toEqual([
+      'Reply',
+      'Copy',
+      'Details',
+      'Put the file in a Space',
+      'Everything from this person',
+      'Delete',
+    ]);
+    // as tall as the list's own lines
+    const mine = page.getByTestId('held-more-place').getBoundingClientRect();
+    const theirs = page.getByRole('menuitem', { name: 'Copy' }).getBoundingClientRect();
+    await expect(Math.round(mine.height)).toBe(Math.round(theirs.height));
+    // the list asks about a delete: the app's lines step aside, and come back with Keep
+    await userEvent.click(page.getByRole('menuitem', { name: 'Delete' }));
+    await expect(page.queryByTestId('held-more-place')).toBeNull();
+    await expect(page.queryByTestId('held-more-person')).toBeNull();
+    await userEvent.click(page.getByRole('menuitem', { name: 'Keep' }));
+    await expect(page.getByTestId('held-more-person')).toBeInTheDocument();
+    // a press closes the held message, then does the thing
+    await userEvent.click(page.getByTestId('held-more-place'));
+    await closed(canvasElement);
+    await expect(within(canvasElement).getByText('Done: Put the file in a Space')).toBeInTheDocument();
+    page = await open(canvasElement, /Good catch/);
+    await userEvent.click(page.getByRole('button', { name: 'Back' }));
+    await closed(canvasElement);
+    await expect(within(canvasElement).getByText('Done: Put the file in a Space')).toBeInTheDocument();
+  },
+};
+
+/** A message removed keeps Reply only: no emoji, nothing to copy, no page, and none of the app's own lines. */
 export const Removed: Story = {
-  render: () => <Stage message={REMOVED} />,
+  render: () => <Stage message={REMOVED} own={OWN} />,
   play: async ({ canvasElement }) => {
     const page = await open(canvasElement, 'Message removed');
     await expect(page.queryByTestId('held-emoji')).toBeNull();

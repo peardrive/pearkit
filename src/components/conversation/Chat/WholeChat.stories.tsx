@@ -146,7 +146,7 @@ const meta: Meta<typeof Chat> = {
     docs: {
       description: {
         component:
-          "**The whole chat**, for an app that wants it without placing the pieces. A message at rest is its words and, on its bottom right edge, the reactions it was given: nothing else. A hold (a touch screen) or a plain click (a pointer) opens it (`HeldMessage`): its author over it, one line of emoji, then a small list: when it was posted, Reply, Copy, Details (a whole page, `MessageDetails`), Delete (asked in the same list). Around the messages: an agent's options as buttons; what it made as pictures (`MadeTile`, Use only on the right-click and only with `onUseMade`); its approval ask as a one-line card; and the `Composer` with the references waiting above the field, what an agent is doing on its top edge (`workLine`, a `WorkLine`), the add button inside it, the microphone (with `transcribe`; `askMicrophone` asks the system first) and Send, which turns into Stop while `busy`. `features` switches what it shows (`CHAT_SIDEBAR`, `CHAT_ROOM`, or `chatFeatures({...})`); `tools: 'under'` is the older way, the tools under every message. It keeps only what is being written and answered: the messages, the references and the network are the app's.",
+          "**The whole chat**, for an app that wants it without placing the pieces. A message at rest is its words and, on its bottom right edge, the reactions it was given: nothing else. A hold (a touch screen) or a plain click (a pointer) opens it (`HeldMessage`): its author over it, one line of emoji, then a small list: when it was posted, Reply, Copy, Details (a whole page, `MessageDetails`), Delete (asked in the same list). Around the messages: an agent's options as buttons; what it made as pictures (`MadeTile`, Use only on the right-click and only with `onUseMade`); its approval ask as a one-line card; and the `Composer` with the references waiting above the field, what an agent is doing on its top edge (`workLine`, a `WorkLine`), the add button inside it, the microphone (with `transcribe`; `askMicrophone` asks the system first) and Send, which turns into Stop while `busy`. `features` switches what it shows (`CHAT_SIDEBAR`, `CHAT_ROOM`, or `chatFeatures({...})`). It keeps only what is being written and answered: the messages, the references and the network are the app's.",
       },
     },
   },
@@ -255,23 +255,6 @@ export const DeleteMine: Story = {
     await expect(canvas.getByText('Draw me a "group" icon, a few ways.')).toBeInTheDocument();
     await userEvent.click(page.getByRole('menuitem', { name: 'Delete' }));
     await waitFor(() => expect(canvas.queryByText('Draw me a "group" icon, a few ways.')).toBeNull());
-  },
-};
-
-/**
- * The older way (`features.tools: 'under'`): the reactions given, one emoji button, Reply, Copy and Delete under
- * every message. Delete under my own message only: the first press asks, the second deletes.
- */
-export const ToolsUnder: Story = {
-  render: () => <Live features={{ tools: 'under' }} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole('button', { name: 'Delete' })).toHaveLength(1);
-    await userEvent.click(canvas.getByRole('button', { name: 'Delete' }));
-    await expect(canvas.getByText('Draw me a "group" icon, a few ways.')).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole('button', { name: 'Press again to delete' }));
-    await waitFor(() => expect(canvas.queryByText('Draw me a "group" icon, a few ways.')).toBeNull());
-    await expect(within(canvasElement.ownerDocument.body).queryByTestId('held-message')).toBeNull();
   },
 };
 

@@ -29,7 +29,7 @@ const meta: Meta<typeof ReactionRow> = {
     align: 'left',
   },
   argTypes: {
-    size: { control: 'inline-radio', options: ['sm', 'md'] },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
     align: { control: 'inline-radio', options: ['left', 'right'] },
   },
 };

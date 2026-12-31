@@ -160,6 +160,7 @@ export * from './buttons/PinButton/PinButton';
 export * from './frame/PinnablePanel/PinnablePanel';
 // Emoji reactions: the one row, add button and box every app uses
 export * from './conversation/EmojiReactions/EmojiReactions';
+export * from './conversation/EmojiReactions/EmojiPill';
 export * from './conversation/EmojiReactions/ReactionRow';
 export * from './conversation/EmojiReactions/ReactionBox';
 export {

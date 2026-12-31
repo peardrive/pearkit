@@ -4,11 +4,13 @@ import { cn } from '@/utils/cn';
 import { Text } from '@/components/foundations/Text/Text';
 import { chipLabel, countLabel, mergeReactions, showReaction, type Reaction } from './reactionsLogic';
 
-export type ReactionSize = 'sm' | 'md';
+/** `sm` and `md` for a pointer; `lg` where a finger presses (a phone, the bar under a post). */
+export type ReactionSize = 'sm' | 'md' | 'lg';
 
 const CHIP = {
-  sm: { height: 22, emoji: 12.5, pad: 7 },
-  md: { height: 26, emoji: 14, pad: 9 },
+  sm: { height: 22, emoji: 12.5, pad: 7, count: 'micro' },
+  md: { height: 26, emoji: 14, pad: 9, count: 'micro' },
+  lg: { height: 30, emoji: 16, pad: 10, count: 'caption' },
 } as const;
 
 export interface ReactionChipProps {
@@ -42,7 +44,7 @@ export function ReactionChip({ reaction: r, onToggle, size = 'md' }: ReactionChi
       {/* emoji-ok: reaction content */}
       <Text style={{ fontSize: s.emoji, lineHeight: s.height - 4 }}>{showReaction(r.c)}</Text>
       <Text
-        variant="micro"
+        variant={s.count}
         tone={r.me ? 'foreground' : 'muted'}
         style={{ fontWeight: '600', fontVariant: ['tabular-nums'] }}
       >
