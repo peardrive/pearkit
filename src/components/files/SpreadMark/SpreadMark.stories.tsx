@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 import { View } from 'react-native';
 import { SpreadMark } from './SpreadMark';
+import { SpreadList } from './SpreadList';
 
 const meta: Meta<typeof SpreadMark> = {
   title: 'SpreadMark',
@@ -22,6 +23,26 @@ export const States: Story = {
       <SpreadMark
         spread={{
           holders: [me, { key8: 'b', name: 'Linux' }, { key8: 'c', name: 'Mac' }, { key8: 'd', name: 'Jeff' }],
+        }}
+      />
+    </View>
+  ),
+};
+
+/** The list a press opens (`SpreadList`): announced hosts first with their crown, the phone that only has it last. */
+export const DeviceList: Story = {
+  render: () => (
+    <View style={{ padding: 24, backgroundColor: '#111', width: 340 }}>
+      <SpreadList
+        spread={{
+          holders: [
+            { key8: 'p', name: 'localhost', online: false },
+            { key8: 'j', name: "Jeff's MacBook", online: true },
+            { key8: 'z', name: 'Zorin', online: true, host: true },
+            { key8: 'f', name: 'Fedora', online: true, host: true },
+            { key8: 'm', name: 'MacBook Pro', me: true },
+          ],
+          sending: [{ key8: 'w', name: 'Mac mini', fraction: 0.42 }],
         }}
       />
     </View>

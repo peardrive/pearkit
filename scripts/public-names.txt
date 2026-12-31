@@ -516,8 +516,11 @@ pearkit  SpacerProps
 pearkit  SplitAttachments
 pearkit  Spread
 pearkit  SpreadDevice
+pearkit  SpreadList
+pearkit  SpreadListProps
 pearkit  SpreadMark
 pearkit  SpreadMarkProps
+pearkit  SpreadRow
 pearkit  SpreadSending
 pearkit  SpreadView
 pearkit  StackPlace
@@ -758,6 +761,7 @@ pearkit  noteId
 pearkit  nudgeEdge
 pearkit  opensContextMenu
 pearkit  orderNumber
+pearkit  orderSpread
 pearkit  paintClipFrame
 pearkit  paintFilmstrip
 pearkit  paintInOutPin
@@ -812,6 +816,8 @@ pearkit  shortPath
 pearkit  showReaction
 pearkit  solidIcon
 pearkit  splitAttachments
+pearkit  spreadHeading
+pearkit  spreadRowStatus
 pearkit  stackPlace
 pearkit  standardAddItems
 pearkit  statusBg
