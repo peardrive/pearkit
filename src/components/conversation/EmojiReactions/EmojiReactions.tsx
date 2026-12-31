@@ -71,6 +71,8 @@ export interface EmojiReactionsProps {
   size?: ReactionSize;
   /** Which side the row starts from (a message of mine sits right). Default `left`. */
   align?: 'left' | 'right';
+  /** `false`: one line, the chips slide sideways and the add button stays in view (`ReactionRow` `wrap`). */
+  wrap?: boolean;
   className?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -94,6 +96,7 @@ export function EmojiReactions({
   more = true,
   size = 'md',
   align = 'left',
+  wrap,
   className,
   style,
 }: EmojiReactionsProps) {
@@ -114,6 +117,7 @@ export function EmojiReactions({
         max={max}
         size={size}
         align={align}
+        wrap={wrap}
         className={className}
         style={style}
       >

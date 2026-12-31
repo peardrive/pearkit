@@ -1,5 +1,5 @@
 ---
-'pearkit': major
+'pearkit': minor
 ---
 
 One way to react, everywhere: the chat's. The row of tools under a message is removed.
@@ -22,6 +22,7 @@ One way to react, everywhere: the chat's. The row of tools under a message is re
 - `EmojiPill` and `EmojiEvery`: the emoji pill (seven emoji, the person's own first, mine lit gold, the `emoji-add` button at its end) and the list of every emoji with a search. The same two are in `HeldMessage` and in `ReactionBox`; they are exported for a place that draws its own surface.
 - `ReactionBox` is that pill. Its last button shows every emoji in the pill's place, inside the window and above the keyboard. A press outside, Escape or the system's way back steps back: every emoji, the pill, closed. New props `reactions` (mine lit) and `more`. `count` and `onMore` are still accepted and no longer read (`@deprecated`), and so is `pillCount` on `EmojiReactions`, which no longer opens `EmojiPicker`.
 - A third size, `lg`, for `EmojiReactions`, `ReactionRow` and `ReactionAddButton`: chips 30 high, for a finger.
+- `wrap={false}` on `EmojiReactions` and `ReactionRow`: one line, the chips slide sideways and the add button stays at their end. `SocialBar` uses it.
 - `SocialBar` takes `reactions`, `onReact` and `recent`. With `onReact` the lone heart is not drawn and the bar is Comment, the reactions, Share. On the rail (`vertical`) the reactions are one mark with their total under it, gold when one is mine, opening the same pill.
 - `HeldMessage` takes `more` (`HeldLine`: `key`, `label`, `icon`, `danger`, `onPress`): the app's own lines in the held list, after Copy and Details and before Delete. `MessageList` and `Chat` pass them as `heldMore`.
 

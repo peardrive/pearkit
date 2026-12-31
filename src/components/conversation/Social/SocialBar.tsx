@@ -140,9 +140,10 @@ export function SocialBar({
     return (
       <View className={root} style={style}>
         {comment}
-        {/* in a box of their own: many chips fold onto a second line inside it, and the pill's window adds no gap */}
+        {/* in a box of their own, on one line: the chips that do not fit slide sideways and the add button stays at
+            their end (folded onto a second line it stood alone under them); the pill's window adds no gap */}
         <View className="shrink px-1">
-          <EmojiReactions reactions={reactions} onToggle={onReact} recent={recent} size="lg" />
+          <EmojiReactions reactions={reactions} onToggle={onReact} recent={recent} size="lg" wrap={false} />
         </View>
         {share}
         {extra}

@@ -76,6 +76,9 @@ change at once. Pearkit sends nothing.
 
 - **Sizes.** `sm` and `md` are for a pointer. `lg` is for a finger: use it on a touch screen. `SocialBar` uses `lg` by
   itself.
+- **One line or several.** Under a message many chips fold onto the next line. In a bar that holds other marks beside
+  the reactions, pass `wrap={false}`: the chips keep to one line and slide sideways, and the add button stays at their
+  end. `SocialBar` does this by itself.
 - **The heart is the like.** It is stored and sent as `'+'`. A ❤️ that came another way counts as the same heart
   (`sendReaction`, `mergeReactions`). Never store the heart emoji.
 - **Mine is gold**, on the chips and on the pill. Never the brand colour.

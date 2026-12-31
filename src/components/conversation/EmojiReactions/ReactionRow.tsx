@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/utils/cn';
 import { Text } from '@/components/foundations/Text/Text';
 import { chipLabel, countLabel, mergeReactions, showReaction, type Reaction } from './reactionsLogic';
@@ -63,6 +63,13 @@ export interface ReactionRowProps {
   size?: ReactionSize;
   /** Which side the row starts from (a message of mine sits right). Default `left`. */
   align?: 'left' | 'right';
+  /**
+   * `false`: the row keeps to one line. The chips that do not fit are reached by sliding them sideways, and what
+   * follows them (the add button) stays in view at their end. For a bar that holds other marks beside the reactions
+   * (`SocialBar`): folded onto a second line there, the add button stood alone under the chips. Default `true`:
+   * many chips fold onto the next line, as under a message.
+   */
+  wrap?: boolean;
   /** After the chips: the add button, as a rule. */
   children?: ReactNode;
   className?: string;
@@ -76,6 +83,7 @@ export function ReactionRow({
   max,
   size = 'md',
   align = 'left',
+  wrap = true,
   children,
   className,
   style,
@@ -83,6 +91,32 @@ export function ReactionRow({
   let list = mergeReactions(reactions);
   if (max && max > 0 && list.length > max) list = list.slice(0, max);
   if (!list.length && !children) return null;
+  if (!wrap)
+    return (
+      <View
+        className={cn('flex-row items-center gap-1', align === 'right' && 'justify-end', className)}
+        style={style}
+        accessibilityRole="toolbar"
+        accessibilityLabel="Reactions"
+      >
+        {list.length ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            // as wide as its chips and no wider; narrower when the line has no room, and then it slides
+            style={{ flexGrow: 0, flexShrink: 1 }}
+            contentContainerStyle={{ alignItems: 'center', gap: 4 }}
+            testID="reaction-row-slide"
+          >
+            {list.map((r) => (
+              <ReactionChip key={r.c} reaction={r} onToggle={onToggle} size={size} />
+            ))}
+          </ScrollView>
+        ) : null}
+        {children}
+      </View>
+    );
   return (
     <View
       className={cn('flex-row flex-wrap items-center gap-1', align === 'right' && 'justify-end', className)}

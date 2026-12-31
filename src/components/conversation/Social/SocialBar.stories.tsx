@@ -97,6 +97,13 @@ export const WithReactions: Story = {
     await userEvent.click(within(pill).getByRole('button', { name: '🤔' })); // emoji-ok: reaction content
     await waitFor(() => expect(page.queryByRole('toolbar', { name: 'React' })).toBeNull());
     await expect(canvas.getByRole('button', { name: '🤔, 1, yours' })).toBeInTheDocument(); // emoji-ok: reaction content
+    // with one chip more the bar is still one line: the add button stays beside the chips, never alone under them
+    const middle = (name: string) => {
+      const r = canvas.getByRole('button', { name }).getBoundingClientRect();
+      return r.top + r.height / 2;
+    };
+    for (const name of ['React', 'Share', 'Heart, 11'])
+      await expect(Math.abs(middle(name) - middle('Comment, 48'))).toBeLessThan(6);
     // Comment and Share still answer
     await userEvent.click(canvas.getByRole('button', { name: 'Comment, 48' }));
     await expect(canvas.getByText('Comment')).toBeInTheDocument();
